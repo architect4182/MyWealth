@@ -486,11 +486,8 @@ export function AddAssetModal() {
       });
       const bankObj = findBankByName(fdBank);
       const shortBank = bankObj?.shortName || fdBank;
-      const tenureLabel =
-        fdTenureMonths >= 12 && fdTenureMonths % 12 === 0
-          ? `${fdTenureMonths / 12}Y`
-          : `${fdTenureMonths}M`;
-      const depositName = trimmedName || `${shortBank} ${fdDepositType} (${tenureLabel} @ ${rate}%)`;
+      const depositName =
+        trimmedName || `${shortBank} ${fdDepositType === "FD" ? "Fixed Deposit" : "Recurring Deposit"}`;
 
       setIsSubmitting(true);
       setModal(false);

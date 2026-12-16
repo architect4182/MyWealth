@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
+import { PortfolioModals } from "@/components/Modals";
 import { Footer } from "@/components/Footer";
 import { StockLogoAvatar } from "@/components/Logos";
 import {
@@ -175,13 +176,9 @@ export default function FdRdPage() {
     try {
       const bank = findBankByName(selectedBankName);
       const shortBank = bank?.shortName || selectedBankName;
-      const tenureLabel =
-        calcTenureMonths >= 12 && calcTenureMonths % 12 === 0
-          ? `${calcTenureMonths / 12}Y`
-          : `${calcTenureMonths}M`;
 
       await addAsset({
-        name: `${shortBank} ${calcType} (${tenureLabel} @ ${effectiveRate}%)`,
+        name: `${shortBank} ${calcType === "FD" ? "Fixed Deposit" : "Recurring Deposit"}`,
         category: "FD / RD",
         quantity: 1,
         investedAmount: calcResult.depositedSoFar,
@@ -500,7 +497,10 @@ export default function FdRdPage() {
                       <div className="fdrd-card-title-group">
                         <strong className="apple-asset-name">{asset.name}</strong>
                         <span className="fdrd-card-sub">
-                          {bankName} • {meta.depositType}
+                          {meta.tenureMonths >= 12 && meta.tenureMonths % 12 === 0
+                            ? `${meta.tenureMonths / 12} Year`
+                            : `${meta.tenureMonths} Months`}{" "}
+                          • {meta.compounding.charAt(0).toUpperCase() + meta.compounding.slice(1)}
                           {meta.isSenior ? " • Senior" : ""}
                         </span>
                       </div>
@@ -576,6 +576,7 @@ export default function FdRdPage() {
         </section>
       </div>
 
+      <PortfolioModals />
       <Footer />
     </main>
   );
