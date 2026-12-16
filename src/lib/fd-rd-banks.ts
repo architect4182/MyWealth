@@ -327,7 +327,11 @@ export function calculateFdRdReturns(params: {
     const totalPrincipalMaturity = depositType === "FD" ? safeAmount : safeAmount * safeMonths;
     let maturityValue = 0;
     if (depositType === "FD") {
-      maturityValue = safeAmount * Math.pow(1 + r / n, n * tTotal);
+      // Indian banks pay simple interest for FDs <= 6 months, quarterly/periodic compound for > 6 months
+      maturityValue =
+        safeMonths <= 6
+          ? safeAmount * (1 + r * tTotal)
+          : safeAmount * Math.pow(1 + r / n, n * tTotal);
     } else {
       for (let k = 1; k <= safeMonths; k++) {
         maturityValue += safeAmount * Math.pow(1 + r / n, n * ((safeMonths - k + 1) / 12));
@@ -379,8 +383,15 @@ export function calculateFdRdReturns(params: {
   if (depositType === "FD") {
     const tTotal = safeMonths / 12;
     const tElapsed = clampedElapsedDays / 365;
-    const maturityValue = safeAmount * Math.pow(1 + r / n, n * tTotal);
-    const accruedValue = safeAmount * Math.pow(1 + r / n, n * tElapsed);
+    // Indian banks pay simple interest for FDs <= 6 months
+    const maturityValue =
+      safeMonths <= 6
+        ? safeAmount * (1 + r * tTotal)
+        : safeAmount * Math.pow(1 + r / n, n * tTotal);
+    const accruedValue =
+      safeMonths <= 6
+        ? safeAmount * (1 + r * tElapsed)
+        : safeAmount * Math.pow(1 + r / n, n * tElapsed);
     const maturityInterest = Math.max(0, maturityValue - safeAmount);
     const accruedInterest = Math.max(0, accruedValue - safeAmount);
     const effectiveYieldPct =
