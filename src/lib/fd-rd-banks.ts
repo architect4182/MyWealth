@@ -337,7 +337,8 @@ export function calculateFdRdReturns(params: {
         maturityValue += safeAmount * Math.pow(1 + r / n, n * ((safeMonths - k + 1) / 12));
       }
     }
-    const maturityInterest = Math.max(0, maturityValue - totalPrincipalMaturity);
+    const roundedMaturity = Math.ceil(maturityValue);
+    const maturityInterest = Math.max(0, roundedMaturity - totalPrincipalMaturity);
     const effectiveYieldPct =
       totalPrincipalMaturity > 0
         ? Number(((maturityInterest / totalPrincipalMaturity) * 100).toFixed(2))
@@ -349,8 +350,8 @@ export function calculateFdRdReturns(params: {
       depositedSoFar: depositType === "FD" ? safeAmount : safeAmount,
       accruedValue: depositType === "FD" ? safeAmount : safeAmount,
       accruedInterest: 0,
-      maturityValue: Number(maturityValue.toFixed(2)),
-      maturityInterest: Number(maturityInterest.toFixed(2)),
+      maturityValue: roundedMaturity,
+      maturityInterest,
       effectiveYieldPct,
       maturityDate: "",
       elapsedMonths: 0,
@@ -392,7 +393,8 @@ export function calculateFdRdReturns(params: {
       safeMonths <= 6
         ? safeAmount * (1 + r * tElapsed)
         : safeAmount * Math.pow(1 + r / n, n * tElapsed);
-    const maturityInterest = Math.max(0, maturityValue - safeAmount);
+    const roundedMaturity = Math.ceil(maturityValue);
+    const maturityInterest = Math.max(0, roundedMaturity - safeAmount);
     const accruedInterest = Math.max(0, accruedValue - safeAmount);
     const effectiveYieldPct =
       safeAmount > 0 ? Number(((maturityInterest / safeAmount) * 100).toFixed(2)) : 0;
@@ -404,8 +406,8 @@ export function calculateFdRdReturns(params: {
       depositedSoFar: safeAmount,
       accruedValue: Number(accruedValue.toFixed(2)),
       accruedInterest: Number(accruedInterest.toFixed(2)),
-      maturityValue: Number(maturityValue.toFixed(2)),
-      maturityInterest: Number(maturityInterest.toFixed(2)),
+      maturityValue: roundedMaturity,
+      maturityInterest,
       effectiveYieldPct,
       maturityDate,
       elapsedMonths,
@@ -420,7 +422,8 @@ export function calculateFdRdReturns(params: {
     maturityValue += safeAmount * Math.pow(1 + r / n, n * (monthsLeft / 12));
   }
   const totalPrincipalMaturity = safeAmount * safeMonths;
-  const maturityInterest = Math.max(0, maturityValue - totalPrincipalMaturity);
+  const roundedMaturity = Math.ceil(maturityValue);
+  const maturityInterest = Math.max(0, roundedMaturity - totalPrincipalMaturity);
 
   // Accrued to date: installments paid so far (minimum 1 if started today or earlier)
   const paidInstallments = validStart <= today ? Math.max(1, elapsedMonths) : 0;
@@ -443,8 +446,8 @@ export function calculateFdRdReturns(params: {
     depositedSoFar: Number(depositedSoFar.toFixed(2)),
     accruedValue: Number(accruedValue.toFixed(2)),
     accruedInterest: Number(accruedInterest.toFixed(2)),
-    maturityValue: Number(maturityValue.toFixed(2)),
-    maturityInterest: Number(maturityInterest.toFixed(2)),
+    maturityValue: roundedMaturity,
+    maturityInterest,
     effectiveYieldPct,
     maturityDate,
     elapsedMonths: paidInstallments,
