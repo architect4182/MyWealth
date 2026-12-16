@@ -12573,29 +12573,46 @@ html[data-theme="dark"] .modal-price-loader-badge {
 
 .fdrd-controls-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 10px;
   margin-top: 12px;
 }
 
 .fdrd-tenure-pills {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
+}
+
+.fdrd-tenure-pills .apple-filter-pill {
+  justify-content: center;
+  white-space: nowrap;
+  height: 32px;
+  padding: 0 8px;
 }
 
 .fdrd-options-right {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
   gap: 8px;
+  width: 100%;
+}
+
+.fdrd-options-right .apple-filter-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .fdrd-comp-select {
-  height: 30px;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
   padding: 0 12px;
   border-radius: 9999px;
   border: 1px solid var(--border);
