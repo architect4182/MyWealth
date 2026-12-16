@@ -307,6 +307,7 @@ export function calculateFdRdReturns(params: {
   tenureMonths: number;
   startDate?: string;
   compounding?: CompoundingFrequency;
+  customMaturity?: number;
 }): FdRdCalculation {
   const {
     depositType,
@@ -315,6 +316,7 @@ export function calculateFdRdReturns(params: {
     tenureMonths,
     startDate,
     compounding = "quarterly",
+    customMaturity,
   } = params;
 
   const safeAmount = Math.max(0, Number(amount) || 0);
@@ -337,7 +339,8 @@ export function calculateFdRdReturns(params: {
         maturityValue += safeAmount * Math.pow(1 + r / n, n * ((safeMonths - k + 1) / 12));
       }
     }
-    const roundedMaturity = Math.ceil(maturityValue);
+    const roundedMaturity =
+      customMaturity && customMaturity > 0 ? customMaturity : Math.ceil(maturityValue);
     const maturityInterest = Math.max(0, roundedMaturity - totalPrincipalMaturity);
     const effectiveYieldPct =
       totalPrincipalMaturity > 0
@@ -393,7 +396,8 @@ export function calculateFdRdReturns(params: {
       safeMonths <= 6
         ? safeAmount * (1 + r * tElapsed)
         : safeAmount * Math.pow(1 + r / n, n * tElapsed);
-    const roundedMaturity = Math.ceil(maturityValue);
+    const roundedMaturity =
+      customMaturity && customMaturity > 0 ? customMaturity : Math.ceil(maturityValue);
     const maturityInterest = Math.max(0, roundedMaturity - safeAmount);
     const accruedInterest = Math.max(0, accruedValue - safeAmount);
     const effectiveYieldPct =
@@ -422,7 +426,8 @@ export function calculateFdRdReturns(params: {
     maturityValue += safeAmount * Math.pow(1 + r / n, n * (monthsLeft / 12));
   }
   const totalPrincipalMaturity = safeAmount * safeMonths;
-  const roundedMaturity = Math.ceil(maturityValue);
+  const roundedMaturity =
+    customMaturity && customMaturity > 0 ? customMaturity : Math.ceil(maturityValue);
   const maturityInterest = Math.max(0, roundedMaturity - totalPrincipalMaturity);
 
   // Accrued to date: installments paid so far (minimum 1 if started today or earlier)
@@ -461,11 +466,15 @@ export interface FdRdMeta {
   tenureMonths: number;
   isSenior: boolean;
   compounding: CompoundingFrequency;
+  customMaturity?: number;
 }
 
 export function encodeFdRdMeta(meta: FdRdMeta): string {
   const t = meta.depositType === "RD" ? "rd" : "fd";
-  return `${t}|rate=${meta.rate}|tenure=${meta.tenureMonths}|senior=${meta.isSenior ? 1 : 0}|comp=${meta.compounding}`;
+  const base = `${t}|rate=${meta.rate}|tenure=${meta.tenureMonths}|senior=${meta.isSenior ? 1 : 0}|comp=${meta.compounding}`;
+  return meta.customMaturity && meta.customMaturity > 0
+    ? `${base}|maturity=${meta.customMaturity}`
+    : base;
 }
 
 export function parseFdRdMeta(
@@ -489,6 +498,7 @@ export function parseFdRdMeta(
   let tenureMonths = 12;
   let isSenior = false;
   let compounding: CompoundingFrequency = "quarterly";
+  let customMaturity: number | undefined;
 
   for (const p of parts.slice(1)) {
     const [k, v] = p.split("=");
@@ -498,7 +508,10 @@ export function parseFdRdMeta(
     if (k === "comp" && (v === "quarterly" || v === "monthly" || v === "yearly")) {
       compounding = v;
     }
+    if (k === "maturity" && Number.isFinite(Number(v)) && Number(v) > 0) {
+      customMaturity = Number(v);
+    }
   }
 
-  return { depositType, rate, tenureMonths, isSenior, compounding };
+  return { depositType, rate, tenureMonths, isSenior, compounding, customMaturity };
 }

@@ -106,6 +106,7 @@ export default function FdRdPage() {
         tenureMonths: meta.tenureMonths,
         startDate,
         compounding: meta.compounding,
+        customMaturity: meta.customMaturity,
       });
       const bankInfo = findBankByName(asset.brokerApp);
       return {

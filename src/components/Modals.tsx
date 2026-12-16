@@ -86,6 +86,7 @@ export function AddAssetModal() {
   const [fdCompounding, setFdCompounding] = useState<CompoundingFrequency>("quarterly");
   const [fdStartDate, setFdStartDate] = useState<string>("");
   const [fdAmount, setFdAmount] = useState<string>("");
+  const [fdCustomMaturity, setFdCustomMaturity] = useState<string>("");
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState<AssetCategory>(() => {
@@ -477,6 +478,7 @@ export function AddAssetModal() {
       }
       const autoRate = getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
       const rate = fdRate.trim() !== "" && Number(fdRate) > 0 ? Number(fdRate) : autoRate;
+      const parsedCustomMat = fdCustomMaturity.trim() !== "" && Number(fdCustomMaturity) > 0 ? Number(fdCustomMaturity) : undefined;
       const calc = calculateFdRdReturns({
         depositType: fdDepositType,
         amount: amt,
@@ -484,6 +486,7 @@ export function AddAssetModal() {
         tenureMonths: fdTenureMonths,
         startDate: fdStartDate,
         compounding: fdCompounding,
+        customMaturity: parsedCustomMat,
       });
       const bankObj = findBankByName(fdBank);
       const shortBank = bankObj?.shortName || fdBank;
@@ -514,6 +517,7 @@ export function AddAssetModal() {
             tenureMonths: fdTenureMonths,
             isSenior: fdSenior,
             compounding: fdCompounding,
+            customMaturity: parsedCustomMat,
           }),
         });
       } catch (err) {
@@ -810,6 +814,10 @@ export function AddAssetModal() {
                 fdRate.trim() !== "" && Number(fdRate) > 0
                   ? Number(fdRate)
                   : getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
+              const parsedCustomMat =
+                fdCustomMaturity.trim() !== "" && Number(fdCustomMaturity) > 0
+                  ? Number(fdCustomMaturity)
+                  : undefined;
               const preview = calculateFdRdReturns({
                 depositType: fdDepositType,
                 amount: Number(fdAmount) || 0,
@@ -817,8 +825,26 @@ export function AddAssetModal() {
                 tenureMonths: fdTenureMonths,
                 startDate: fdStartDate,
                 compounding: fdCompounding,
+                customMaturity: parsedCustomMat,
               });
               return (
+                <>
+                  <label style={{ marginTop: "-4px" }}>
+                    <span>Bank Maturity Value (Optional — leave blank for auto)</span>
+                    <div className="input-affix-wrap">
+                      <span className="input-prefix-badge">₹</span>
+                      <input
+                        type="number"
+                        min="1"
+                        step="any"
+                        value={fdCustomMaturity}
+                        onChange={(e) => setFdCustomMaturity(e.target.value)}
+                        placeholder={`Auto: ${preview.maturityValue.toLocaleString("en-IN")}`}
+                        className="input-with-prefix"
+                        style={{ paddingLeft: "30px" }}
+                      />
+                    </div>
+                  </label>
                 <div className="modal-live-summary-card">
                   <div className="summary-metric-col">
                     <span className="summary-metric-label">Deposited</span>
@@ -837,6 +863,7 @@ export function AddAssetModal() {
                     </span>
                   </div>
                 </div>
+                </>
               );
             })()}
           </>
@@ -1625,6 +1652,7 @@ function EditAssetModalInner({
           tenureMonths: meta.tenureMonths,
           startDate,
           compounding: meta.compounding,
+          customMaturity: meta.customMaturity,
         });
 
         const assetToUpdate: AssetPosition = {
@@ -1769,6 +1797,7 @@ function EditAssetModalInner({
               tenureMonths: meta.tenureMonths,
               startDate,
               compounding: meta.compounding,
+              customMaturity: meta.customMaturity,
             });
 
             return (
@@ -1951,6 +1980,28 @@ function EditAssetModalInner({
                     </select>
                   </div>
                 </div>
+
+                <label style={{ marginTop: "-4px" }}>
+                  <span>Bank Maturity Value (Optional — leave blank for auto)</span>
+                  <div className="input-affix-wrap">
+                    <span className="input-prefix-badge">₹</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      value={meta.customMaturity ? String(meta.customMaturity) : ""}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        updateMeta({
+                          customMaturity: e.target.value.trim() !== "" && val > 0 ? val : undefined,
+                        });
+                      }}
+                      placeholder={`Auto: ${preview.maturityValue.toLocaleString("en-IN")}`}
+                      className="input-with-prefix"
+                      style={{ paddingLeft: "30px" }}
+                    />
+                  </div>
+                </label>
 
                 <div className="modal-live-summary-card">
                   <div className="summary-metric-col">
