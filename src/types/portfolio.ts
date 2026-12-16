@@ -2,6 +2,7 @@ export type AssetCategory =
   | "Indian Equities"
   | "US Stocks"
   | "Mutual Funds"
+  | "FD / RD"
   | "Gold & Fixed Income"
   | "Crypto";
 
@@ -24,7 +25,7 @@ export interface AssetPosition {
   sipStartDate?: string;
   sipInstallments?: number;
   lastSipDate?: string;
-  sipStatus?: "active" | "paused";
+  sipStatus?: "active" | "paused" | (string & {});
   brokerApp?: string;
 }
 
@@ -45,7 +46,7 @@ export interface EditAssetForm {
   sipStartDate?: string;
   sipInstallments?: string;
   lastSipDate?: string;
-  sipStatus?: "active" | "paused";
+  sipStatus?: "active" | "paused" | (string & {});
   brokerApp?: string;
 }
 

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { Plus, TrendingUp, Landmark } from "lucide-react";
+import { Plus, TrendingUp, Landmark, Building2 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export function FloatingAddButton() {
@@ -96,10 +96,12 @@ export function FloatingAddButton() {
     setIsOpen((prev) => !prev);
   };
 
-  const handleSelect = (type: "stock" | "mf") => {
+  const handleSelect = (type: "stock" | "mf" | "fdrd") => {
     setIsOpen(false);
     if (type === "stock") {
       setDefaultCategory("Indian Equities");
+    } else if (type === "fdrd") {
+      setDefaultCategory("FD / RD");
     } else {
       setDefaultCategory("Mutual Funds");
     }
@@ -150,6 +152,20 @@ export function FloatingAddButton() {
             <Landmark size={19} strokeWidth={2.4} />
           </div>
           <strong className="speed-dial-title">Mutual Funds</strong>
+        </button>
+
+        {/* Option 3: FD / RD */}
+        <button
+          type="button"
+          className="speed-dial-option speed-dial-option--fdrd"
+          onClick={() => handleSelect("fdrd")}
+          role="menuitem"
+          tabIndex={isOpen ? 0 : -1}
+        >
+          <div className="speed-dial-icon-wrap speed-dial-icon--fdrd">
+            <Building2 size={19} strokeWidth={2.4} />
+          </div>
+          <strong className="speed-dial-title">FD / RD</strong>
         </button>
       </div>
 

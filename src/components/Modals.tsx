@@ -23,6 +23,16 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
 import { MarketTimingBadge } from "@/components/MarketBadge";
 import { getNextSipDate, formatLocalDate } from "@/utils/sip";
+import {
+  TOP_BANKS,
+  TENURE_PRESETS,
+  DepositType,
+  CompoundingFrequency,
+  getBankInterestRate,
+  calculateFdRdReturns,
+  encodeFdRdMeta,
+  findBankByName,
+} from "@/lib/fd-rd-banks";
 import { AssetDetailModal } from "@/components/AssetDetailModal";
 import { getQuickBrokerOptions } from "@/utils/brokers";
 import { BrokerLogoAvatar, getStockTicker } from "@/components/Logos";
@@ -60,10 +70,21 @@ export function AddAssetModal() {
   } = usePortfolio();
   const { shouldRender: shouldRenderAdd, isClosing: isClosingAdd } = useAnimatedModal(modal, modal);
 
-  // 1. Ask User First: "stock" | "mf" (initialized from defaultCategory)
-  const [assetType, setAssetType] = useState<"stock" | "mf">(() => {
+  // 1. Ask User First: "stock" | "mf" | "fdrd" (initialized from defaultCategory)
+  const [assetType, setAssetType] = useState<"stock" | "mf" | "fdrd">(() => {
+    if (defaultCategory === "FD / RD") return "fdrd";
     return defaultCategory === "Mutual Funds" ? "mf" : "stock";
   });
+
+  // FD / RD modal state
+  const [fdDepositType, setFdDepositType] = useState<DepositType>("FD");
+  const [fdBank, setFdBank] = useState<string>(TOP_BANKS[1].name);
+  const [fdTenureMonths, setFdTenureMonths] = useState<number>(12);
+  const [fdRate, setFdRate] = useState<string>("");
+  const [fdSenior, setFdSenior] = useState<boolean>(false);
+  const [fdCompounding, setFdCompounding] = useState<CompoundingFrequency>("quarterly");
+  const [fdStartDate, setFdStartDate] = useState<string>(formatLocalDate());
+  const [fdAmount, setFdAmount] = useState<string>("");
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState<AssetCategory>(() => {
@@ -138,10 +159,20 @@ export function AddAssetModal() {
         }
         setSelectedSymbol(prefillAsset.name);
       } else {
-        const at: "stock" | "mf" = defaultCategory === "Mutual Funds" ? "mf" : "stock";
-        const cat: AssetCategory = defaultCategory === "Mutual Funds"
-          ? "Mutual Funds"
-          : (defaultCategory === "US Stocks" ? "US Stocks" : "Indian Equities");
+        const at: "stock" | "mf" | "fdrd" =
+          defaultCategory === "FD / RD"
+            ? "fdrd"
+            : defaultCategory === "Mutual Funds"
+            ? "mf"
+            : "stock";
+        const cat: AssetCategory =
+          defaultCategory === "FD / RD"
+            ? "FD / RD"
+            : defaultCategory === "Mutual Funds"
+            ? "Mutual Funds"
+            : defaultCategory === "US Stocks"
+            ? "US Stocks"
+            : "Indian Equities";
 
         setAssetType(at);
         setCategory(cat);
@@ -179,7 +210,7 @@ export function AddAssetModal() {
     }
   }, [modal, defaultCategory, prefillAsset, setPrefillAsset]);
 
-  const handleSelectAssetType = (type: "stock" | "mf") => {
+  const handleSelectAssetType = (type: "stock" | "mf" | "fdrd") => {
     setIsStockSelected(false);
     setSelectedSymbol("");
     setTradeDate("");
@@ -201,6 +232,12 @@ export function AddAssetModal() {
       setCurrency("INR");
       setIsSip(false);
       setBrokerApp("");
+      setIsCustomBroker(false);
+    } else if (type === "fdrd") {
+      setCategory("FD / RD");
+      setCurrency("INR");
+      setIsSip(false);
+      setBrokerApp(fdBank);
       setIsCustomBroker(false);
     } else {
       setCategory("Mutual Funds");
@@ -429,6 +466,64 @@ export function AddAssetModal() {
     if (isSubmitting) return;
 
     const trimmedName = name.trim();
+    if (assetType === "fdrd") {
+      const amt = Number(fdAmount);
+      if (!amt || amt <= 0) {
+        setIsSubmitting(false);
+        return;
+      }
+      const autoRate = getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
+      const rate = fdRate.trim() !== "" && Number(fdRate) > 0 ? Number(fdRate) : autoRate;
+      const calc = calculateFdRdReturns({
+        depositType: fdDepositType,
+        amount: amt,
+        annualRatePct: rate,
+        tenureMonths: fdTenureMonths,
+        startDate: fdStartDate,
+        compounding: fdCompounding,
+      });
+      const bankObj = findBankByName(fdBank);
+      const shortBank = bankObj?.shortName || fdBank;
+      const tenureLabel =
+        fdTenureMonths >= 12 && fdTenureMonths % 12 === 0
+          ? `${fdTenureMonths / 12}Y`
+          : `${fdTenureMonths}M`;
+      const depositName = trimmedName || `${shortBank} ${fdDepositType} (${tenureLabel} @ ${rate}%)`;
+
+      setIsSubmitting(true);
+      setModal(false);
+      try {
+        await addAsset({
+          name: depositName,
+          category: "FD / RD",
+          quantity: 1,
+          investedAmount: calc.depositedSoFar,
+          buyPrice: calc.depositedSoFar,
+          currentPrice: calc.accruedValue,
+          currency: "INR",
+          tradeDate: fdStartDate,
+          brokerApp: fdBank,
+          isSip: fdDepositType === "RD",
+          sipAmount: fdDepositType === "RD" ? amt : undefined,
+          sipDay: fdTenureMonths,
+          sipStartDate: fdStartDate,
+          sipInstallments: calc.elapsedMonths,
+          sipStatus: encodeFdRdMeta({
+            depositType: fdDepositType,
+            rate,
+            tenureMonths: fdTenureMonths,
+            isSenior: fdSenior,
+            compounding: fdCompounding,
+          }),
+        });
+      } catch (err) {
+        console.error("Add FD/RD error:", err);
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     if (!trimmedName) return;
 
     // Immediately close modal so user cannot keep clicking and trigger duplicate DB rows
@@ -546,12 +641,16 @@ export function AddAssetModal() {
         <div className="modal-heading">
           <div>
             <h2>
-              {assetType === "mf"
+              {assetType === "fdrd"
+                ? "Add Fixed / Recurring Deposit"
+                : assetType === "mf"
                 ? "Add Mutual Fund"
                 : "Add Stock / Equity"}
             </h2>
             <p>
-              {assetType === "mf"
+              {assetType === "fdrd"
+                ? "Select a top Indian bank, tenure, and deposit amount to auto-calculate compound interest."
+                : assetType === "mf"
                 ? "Search AMFI schemes by fund house or keyword, and record your SIP or lumpsum investment."
                 : "Search Indian (NSE/BSE) or US tickers, auto-fill live price, and record your position."}
             </p>
@@ -566,6 +665,168 @@ export function AddAssetModal() {
           </button>
         </div>
 
+        {assetType === "fdrd" ? (
+          <>
+            <div className="add-stock-market-segmented">
+              <button
+                type="button"
+                className={`add-market-segmented-btn ${fdDepositType === "FD" ? "active" : ""}`}
+                onClick={() => setFdDepositType("FD")}
+              >
+                <span className="market-name">Fixed Deposit (FD)</span>
+                <span className="market-curr-tag">Lump Sum</span>
+              </button>
+              <button
+                type="button"
+                className={`add-market-segmented-btn ${fdDepositType === "RD" ? "active" : ""}`}
+                onClick={() => setFdDepositType("RD")}
+              >
+                <span className="market-name">Recurring Deposit (RD)</span>
+                <span className="market-curr-tag">Monthly</span>
+              </button>
+            </div>
+
+            <div className="form-row">
+              <label>
+                Bank / Institution
+                <select
+                  value={fdBank}
+                  onChange={(e) => {
+                    setFdBank(e.target.value);
+                    setFdRate("");
+                    const bank = findBankByName(e.target.value);
+                    if (bank) setFdCompounding(bank.defaultCompounding);
+                  }}
+                >
+                  {TOP_BANKS.map((b) => (
+                    <option key={b.id} value={b.name}>
+                      {b.name} (up to {b.highlightRate}%)
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Deposit Label (Optional)
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={`e.g. ${findBankByName(fdBank)?.shortName || "Bank"} ${fdDepositType}`}
+                />
+              </label>
+            </div>
+
+            <div className="form-row-3">
+              <label>
+                {fdDepositType === "FD" ? "Principal Amount (₹)" : "Monthly Installment (₹)"}
+                <input
+                  required
+                  type="number"
+                  min="100"
+                  step="any"
+                  value={fdAmount}
+                  onChange={(e) => setFdAmount(e.target.value)}
+                  placeholder={fdDepositType === "FD" ? "e.g. 100000" : "e.g. 5000"}
+                />
+              </label>
+
+              <label>
+                Interest Rate (% p.a.)
+                <input
+                  type="number"
+                  min="0.1"
+                  max="20"
+                  step="0.05"
+                  value={
+                    fdRate !== ""
+                      ? fdRate
+                      : String(getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior))
+                  }
+                  onChange={(e) => setFdRate(e.target.value)}
+                />
+              </label>
+
+              <label>
+                Start Date
+                <input
+                  type="date"
+                  value={fdStartDate}
+                  onChange={(e) => setFdStartDate(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <div className="fdrd-controls-row" style={{ marginTop: "-4px" }}>
+              <div className="fdrd-tenure-pills">
+                {TENURE_PRESETS.map((p) => (
+                  <button
+                    key={p.months}
+                    type="button"
+                    className={`apple-filter-pill ${fdTenureMonths === p.months ? "active" : ""}`}
+                    onClick={() => setFdTenureMonths(p.months)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <div className="fdrd-options-right">
+                <button
+                  type="button"
+                  className={`apple-filter-pill ${fdSenior ? "active" : ""}`}
+                  onClick={() => setFdSenior((v) => !v)}
+                >
+                  Senior (+0.5%)
+                </button>
+                <select
+                  className="fdrd-comp-select"
+                  value={fdCompounding}
+                  onChange={(e) => setFdCompounding(e.target.value as CompoundingFrequency)}
+                >
+                  <option value="quarterly">Quarterly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+            </div>
+
+            {(() => {
+              const rate =
+                fdRate.trim() !== "" && Number(fdRate) > 0
+                  ? Number(fdRate)
+                  : getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
+              const preview = calculateFdRdReturns({
+                depositType: fdDepositType,
+                amount: Number(fdAmount) || 0,
+                annualRatePct: rate,
+                tenureMonths: fdTenureMonths,
+                startDate: fdStartDate,
+                compounding: fdCompounding,
+              });
+              return (
+                <div className="modal-live-summary-card">
+                  <div className="summary-metric-col">
+                    <span className="summary-metric-label">Deposited</span>
+                    <span className="summary-metric-val">₹{preview.depositedSoFar.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="summary-card-divider" />
+                  <div className="summary-metric-col">
+                    <span className="summary-metric-label">Maturity ({preview.maturityDate})</span>
+                    <span className="summary-metric-val">₹{preview.maturityValue.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="summary-card-divider" />
+                  <div className="summary-metric-col">
+                    <span className="summary-metric-label">Est. Interest</span>
+                    <span className="summary-metric-val positive">
+                      +₹{preview.maturityInterest.toLocaleString("en-IN")} ({preview.effectiveYieldPct}%)
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+          </>
+        ) : (
+        <>
         {/* Sub-toggle for Stocks: India vs US */}
         {assetType === "stock" && (
           <div className="add-stock-market-segmented">
@@ -1197,6 +1458,9 @@ export function AddAssetModal() {
           </>
         )}
 
+        </>
+        )}
+
         <div className="modal-actions">
           <button
             type="button"
@@ -1280,7 +1544,7 @@ function EditAssetModalInner({
         editingAsset.category === "Mutual Funds"
           ? editingAsset.name
           : getStockTicker(editingAsset.name, editingAsset.category) || editingAsset.name;
-      if (symQuery) {
+      if (symQuery && editingAsset.category !== "FD / RD") {
         const liveReqId = ++editLiveRequestRef.current;
         setIsFetchingEditLivePrice(true);
         fetch(

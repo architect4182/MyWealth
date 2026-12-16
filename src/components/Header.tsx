@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   ChartNoAxesCombined,
   Wallet,
+  Landmark,
   Database,
   LogOut,
   User,
@@ -113,6 +114,7 @@ export const Header = React.memo(function Header({
     { name: "Overview", href: "/", icon: LayoutDashboard },
     { name: "Stocks", href: "/stocks", icon: ChartNoAxesCombined },
     { name: "Mutual Funds", href: "/mutual-funds", icon: Wallet },
+    { name: "FD / RD", href: "/fd-rd", icon: Landmark },
   ];
 
   return (

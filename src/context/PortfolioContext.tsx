@@ -27,6 +27,7 @@ function findMatchingAsset(
   items: AssetPosition[],
   incoming: { name: string; category: AssetCategory; currency: "INR" | "USD" }
 ): AssetPosition | undefined {
+  if (incoming.category === "FD / RD") return undefined;
   const incomingNorm = normalizeAssetName(incoming.name);
   const incomingTicker =
     incoming.category !== "Mutual Funds"
@@ -115,14 +116,20 @@ interface PortfolioContextType {
   mfCurrent: number;
   mfPnl: number;
   mfPnlPct: number;
+  fdRdInvested: number;
+  fdRdCurrent: number;
+  fdRdPnl: number;
+  fdRdPnlPct: number;
   equities: AssetPosition[];
   mutualFunds: AssetPosition[];
+  fdRdAssets: AssetPosition[];
   indianVal: number;
   usVal: number;
   indianProfitsOnly: number;
   usProfitsOnly: number;
   mfVal: number;
   goldVal: number;
+  fdRdVal: number;
   indianInvested: number;
   usInvested: number;
   usInvestedUSD: number;
@@ -131,10 +138,12 @@ interface PortfolioContextType {
   pctUS: number;
   pctMF: number;
   pctGold: number;
+  pctFdRd: number;
   investedPctIndian: number;
   investedPctUS: number;
   investedPctMF: number;
   investedPctGold: number;
+  investedPctFdRd: number;
   money: (val: number, cur?: "INR" | "USD") => string;
   isRefreshingPrices: boolean;
   priceRefreshMessage: string;
@@ -159,7 +168,7 @@ interface PortfolioContextType {
     sipStartDate?: string;
     sipInstallments?: number;
     lastSipDate?: string;
-    sipStatus?: "active" | "paused";
+    sipStatus?: "active" | "paused" | (string & {});
     brokerApp?: string;
     tradeDate?: string;
   }) => Promise<void>;
@@ -824,6 +833,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     [assets]
   );
   const mutualFunds = useMemo(() => assets.filter((a) => a.category === "Mutual Funds"), [assets]);
+  const fdRdAssets = useMemo(() => assets.filter((a) => a.category === "FD / RD"), [assets]);
 
   const stocksInvested = useMemo(() => {
     return equities.reduce(
@@ -856,6 +866,20 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const mfCurrent = useMemo(() => mutualFunds.reduce((acc, a) => acc + a.quantity * a.currentPrice, 0), [mutualFunds]);
   const mfPnl = mfCurrent - mfInvested;
   const mfPnlPct = mfInvested > 0 ? (mfPnl / mfInvested) * 100 : 0;
+
+  const fdRdInvested = useMemo(() => fdRdAssets.reduce((acc, a) => {
+    const cost = a.investedAmount !== undefined && a.investedAmount > 0
+      ? a.investedAmount
+      : a.quantity * a.buyPrice;
+    return acc + (a.currency === "USD" ? cost * usdInrRate : cost);
+  }, 0), [fdRdAssets, usdInrRate]);
+  const fdRdCurrent = useMemo(() => fdRdAssets.reduce((acc, a) => {
+    const val = a.quantity * a.currentPrice;
+    return acc + (a.currency === "USD" ? val * usdInrRate : val);
+  }, 0), [fdRdAssets, usdInrRate]);
+  const fdRdPnl = fdRdCurrent - fdRdInvested;
+  const fdRdPnlPct = fdRdInvested > 0 ? (fdRdPnl / fdRdInvested) * 100 : 0;
+  const fdRdVal = fdRdCurrent;
 
   const indianVal = useMemo(
     () => assets.filter((a) => a.category === "Indian Equities").reduce((s, a) => s + a.quantity * a.currentPrice, 0),
@@ -934,11 +958,13 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const pctUS = totalCurrentINR > 0 ? Number(((usVal / totalCurrentINR) * 100).toFixed(1)) : 0;
   const pctMF = totalCurrentINR > 0 ? Number(((mfVal / totalCurrentINR) * 100).toFixed(1)) : 0;
   const pctGold = totalCurrentINR > 0 ? Number(((goldVal / totalCurrentINR) * 100).toFixed(1)) : 0;
+  const pctFdRd = totalCurrentINR > 0 ? Number(((fdRdVal / totalCurrentINR) * 100).toFixed(1)) : 0;
 
   const investedPctIndian = totalInvestedINR > 0 ? Number(((indianInvested / totalInvestedINR) * 100).toFixed(1)) : 0;
   const investedPctUS = totalInvestedINR > 0 ? Number(((usInvested / totalInvestedINR) * 100).toFixed(1)) : 0;
   const investedPctMF = totalInvestedINR > 0 ? Number(((mfInvested / totalInvestedINR) * 100).toFixed(1)) : 0;
   const investedPctGold = totalInvestedINR > 0 ? Number(((goldInvested / totalInvestedINR) * 100).toFixed(1)) : 0;
+  const investedPctFdRd = totalInvestedINR > 0 ? Number(((fdRdInvested / totalInvestedINR) * 100).toFixed(1)) : 0;
 
   const money = useCallback(
     (val: number, cur: "INR" | "USD" = "INR") => {
@@ -1444,7 +1470,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     sipStartDate?: string;
     sipInstallments?: number;
     lastSipDate?: string;
-    sipStatus?: "active" | "paused";
+    sipStatus?: "active" | "paused" | (string & {});
     brokerApp?: string;
     tradeDate?: string;
   }) => {
@@ -2154,14 +2180,20 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       mfCurrent,
       mfPnl,
       mfPnlPct,
+      fdRdInvested,
+      fdRdCurrent,
+      fdRdPnl,
+      fdRdPnlPct,
       equities,
       mutualFunds,
+      fdRdAssets,
       indianVal,
       usVal,
       indianProfitsOnly,
       usProfitsOnly,
       mfVal,
       goldVal,
+      fdRdVal,
       indianInvested,
       usInvested,
       usInvestedUSD,
@@ -2170,10 +2202,12 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       pctUS,
       pctMF,
       pctGold,
+      pctFdRd,
       investedPctIndian,
       investedPctUS,
       investedPctMF,
       investedPctGold,
+      investedPctFdRd,
       money,
       isRefreshingPrices,
       priceRefreshMessage,
@@ -2246,14 +2280,20 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       mfCurrent,
       mfPnl,
       mfPnlPct,
+      fdRdInvested,
+      fdRdCurrent,
+      fdRdPnl,
+      fdRdPnlPct,
       equities,
       mutualFunds,
+      fdRdAssets,
       indianVal,
       usVal,
       indianProfitsOnly,
       usProfitsOnly,
       mfVal,
       goldVal,
+      fdRdVal,
       indianInvested,
       usInvested,
       usInvestedUSD,
@@ -2262,10 +2302,12 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       pctUS,
       pctMF,
       pctGold,
+      pctFdRd,
       investedPctIndian,
       investedPctUS,
       investedPctMF,
       investedPctGold,
+      investedPctFdRd,
       money,
       isRefreshingPrices,
       priceRefreshMessage,

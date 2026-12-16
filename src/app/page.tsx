@@ -34,10 +34,12 @@ export default function Home() {
     mfInvested,
     indianProfitsOnly,
     usProfitsOnly,
+    fdRdInvested,
     investedPctIndian,
     investedPctUS,
     investedPctMF,
     investedPctGold,
+    investedPctFdRd,
     usdInrRate,
     indianMarket,
     usMarket,
@@ -344,6 +346,13 @@ export default function Home() {
                           title={`Gold & Fixed: ${investedPctGold}%`}
                         />
                       )}
+                      {investedPctFdRd > 0 && (
+                        <div
+                          className="apple-spectrum-segment seg-fdrd"
+                          style={{ width: `${investedPctFdRd}%` }}
+                          title={`FD / RD: ${investedPctFdRd}%`}
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -404,6 +413,24 @@ export default function Home() {
                           </div>
                         </div>
                         <span className="apple-alloc-val">{money(usInvestedUSD, "USD")}</span>
+                      </div>
+                    </Link>
+
+                    <Link
+                      href="/fd-rd"
+                      style={{ textDecoration: "none", color: "inherit" }}
+                    >
+                      <div className="apple-alloc-item">
+                        <div className="apple-alloc-item-left">
+                          <span className="apple-alloc-dot dot-fdrd" />
+                          <div>
+                            <span className="apple-alloc-name">
+                              FD / RD Deposits ↗
+                            </span>
+                            <span className="apple-alloc-pct">{investedPctFdRd}% of invested</span>
+                          </div>
+                        </div>
+                        <span className="apple-alloc-val">{money(fdRdInvested)}</span>
                       </div>
                     </Link>
                   </div>
