@@ -156,9 +156,19 @@ export default function FdRdPage() {
   }, [enrichedDeposits]);
 
   const displayedDeposits = useMemo(() => {
-    if (filterTab === "fd") return enrichedDeposits.filter((d) => d.meta.depositType === "FD");
-    if (filterTab === "rd") return enrichedDeposits.filter((d) => d.meta.depositType === "RD");
-    return enrichedDeposits;
+    const list =
+      filterTab === "fd"
+        ? enrichedDeposits.filter((d) => d.meta.depositType === "FD")
+        : filterTab === "rd"
+        ? enrichedDeposits.filter((d) => d.meta.depositType === "RD")
+        : [...enrichedDeposits];
+
+    return list.sort((a, b) => {
+      if (a.meta.depositType !== b.meta.depositType) {
+        return a.meta.depositType === "FD" ? -1 : 1;
+      }
+      return a.asset.name.localeCompare(b.asset.name);
+    });
   }, [enrichedDeposits, filterTab]);
 
   const handleBankSelect = (bankName: string) => {
