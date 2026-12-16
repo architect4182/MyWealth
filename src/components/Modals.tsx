@@ -31,6 +31,7 @@ import {
   getBankInterestRate,
   calculateFdRdReturns,
   encodeFdRdMeta,
+  parseFdRdMeta,
   findBankByName,
 } from "@/lib/fd-rd-banks";
 import { AssetDetailModal } from "@/components/AssetDetailModal";
@@ -795,10 +796,11 @@ export function AddAssetModal() {
                   className="fdrd-comp-select"
                   value={fdCompounding}
                   onChange={(e) => setFdCompounding(e.target.value as CompoundingFrequency)}
+                  aria-label="Compounding frequency"
                 >
-                  <option value="quarterly">Quarterly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="yearly">Yearly</option>
+                  <option value="quarterly">Compounding: Quarterly</option>
+                  <option value="monthly">Compounding: Monthly</option>
+                  <option value="yearly">Compounding: Yearly</option>
                 </select>
               </div>
             </div>
@@ -1609,7 +1611,44 @@ function EditAssetModalInner({
     setEditingAsset(null);
 
     try {
-      if (draft.isSip) {
+      if (draft.category === "FD / RD") {
+        const meta = parseFdRdMeta(draft.sipStatus, draft.isSip);
+        const amt =
+          meta.depositType === "RD"
+            ? Number(draft.sipAmount || draft.investedAmount || draft.buyPrice) || 0
+            : Number(draft.investedAmount || draft.buyPrice) || 0;
+        const startDate = draft.sipStartDate || draft.tradeDate || formatLocalDate();
+        const calc = calculateFdRdReturns({
+          depositType: meta.depositType,
+          amount: amt,
+          annualRatePct: meta.rate,
+          tenureMonths: meta.tenureMonths,
+          startDate,
+          compounding: meta.compounding,
+        });
+
+        const assetToUpdate: AssetPosition = {
+          id: draft.id,
+          name: trimmedName,
+          category: "FD / RD",
+          quantity: 1,
+          investedAmount: calc.depositedSoFar,
+          buyPrice: calc.depositedSoFar,
+          currentPrice: calc.accruedValue,
+          currency: "INR",
+          date: formatLocalDate(),
+          tradeDate: startDate,
+          isSip: meta.depositType === "RD",
+          sipAmount: meta.depositType === "RD" ? amt : undefined,
+          sipDay: meta.tenureMonths,
+          sipStartDate: startDate,
+          sipInstallments: calc.elapsedMonths,
+          sipStatus: encodeFdRdMeta(meta),
+          brokerApp: draft.brokerApp?.trim() || undefined,
+        };
+
+        await updateAsset(assetToUpdate);
+      } else if (draft.isSip) {
         const amount = Number(draft.sipAmount) || 0;
         const userInv = Number(draft.investedAmount);
         const finalSipInvested = Number.isFinite(userInv) && userInv > 0 ? userInv : amount;
@@ -1704,6 +1743,238 @@ function EditAssetModalInner({
           </button>
         </div>
 
+        {editingAsset.category === "FD / RD" ? (
+          (() => {
+            const meta = parseFdRdMeta(editingAsset.sipStatus, editingAsset.isSip);
+            const bankName = editingAsset.brokerApp || TOP_BANKS[1].name;
+            const startDate = editingAsset.sipStartDate || editingAsset.tradeDate || "";
+            const amtStr =
+              meta.depositType === "RD"
+                ? editingAsset.sipAmount || editingAsset.investedAmount || ""
+                : editingAsset.investedAmount || "";
+            const updateMeta = (patch: Partial<typeof meta>, extra?: Partial<EditAssetForm>) => {
+              const nextMeta = { ...meta, ...patch };
+              setEditingAsset({
+                ...editingAsset,
+                isSip: nextMeta.depositType === "RD",
+                sipDay: String(nextMeta.tenureMonths),
+                sipStatus: encodeFdRdMeta(nextMeta),
+                ...extra,
+              });
+            };
+            const preview = calculateFdRdReturns({
+              depositType: meta.depositType,
+              amount: Number(amtStr) || 0,
+              annualRatePct: meta.rate,
+              tenureMonths: meta.tenureMonths,
+              startDate,
+              compounding: meta.compounding,
+            });
+
+            return (
+              <>
+                <div className="add-stock-market-segmented">
+                  <div
+                    className={`segmented-sliding-glider ${meta.depositType === "RD" ? "glider-us" : "glider-in"}`}
+                    aria-hidden="true"
+                  />
+                  <button
+                    type="button"
+                    className={`add-market-segmented-btn ${meta.depositType === "FD" ? "active" : ""}`}
+                    onClick={() => updateMeta({ depositType: "FD" })}
+                  >
+                    <span className="market-name">Fixed Deposit (FD)</span>
+                    <span className="market-curr-tag">Lump Sum</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`add-market-segmented-btn ${meta.depositType === "RD" ? "active" : ""}`}
+                    onClick={() => updateMeta({ depositType: "RD" })}
+                  >
+                    <span className="market-name">Recurring Deposit (RD)</span>
+                    <span className="market-curr-tag">Monthly</span>
+                  </button>
+                </div>
+
+                <div className="form-row">
+                  <label>
+                    Bank / Institution
+                    <select
+                      value={bankName}
+                      onChange={(e) => {
+                        const nextBank = e.target.value;
+                        const bankObj = findBankByName(nextBank);
+                        const nextRate = getBankInterestRate(
+                          nextBank,
+                          meta.depositType,
+                          meta.tenureMonths,
+                          meta.isSenior
+                        );
+                        updateMeta(
+                          {
+                            rate: nextRate,
+                            compounding: bankObj?.defaultCompounding || meta.compounding,
+                          },
+                          { brokerApp: nextBank }
+                        );
+                      }}
+                    >
+                      {TOP_BANKS.map((b) => (
+                        <option key={b.id} value={b.name}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    Deposit Name
+                    <input
+                      required
+                      value={editingAsset.name}
+                      onChange={(e) =>
+                        setEditingAsset({ ...editingAsset, name: e.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <div className="form-row-3">
+                  <label>
+                    <span>{meta.depositType === "FD" ? "Principal Amount" : "Monthly Installment"}</span>
+                    <div className="input-affix-wrap">
+                      <span className="input-prefix-badge">₹</span>
+                      <input
+                        required
+                        type="number"
+                        min="100"
+                        step="any"
+                        value={amtStr}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setEditingAsset({
+                            ...editingAsset,
+                            investedAmount: v,
+                            sipAmount: meta.depositType === "RD" ? v : editingAsset.sipAmount,
+                          });
+                        }}
+                        className="input-with-prefix"
+                        style={{ paddingLeft: "30px" }}
+                      />
+                    </div>
+                  </label>
+
+                  <label>
+                    <span>Interest Rate</span>
+                    <div className="input-affix-wrap">
+                      <input
+                        type="number"
+                        min="0.1"
+                        max="20"
+                        step="0.05"
+                        value={String(meta.rate)}
+                        onChange={(e) =>
+                          updateMeta({ rate: Number(e.target.value) || 0 })
+                        }
+                        className="input-with-suffix"
+                        style={{ paddingRight: "48px" }}
+                      />
+                      <span className="input-suffix-badge">% p.a.</span>
+                    </div>
+                  </label>
+
+                  <label>
+                    <span>Start Date</span>
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) =>
+                        setEditingAsset({
+                          ...editingAsset,
+                          tradeDate: e.target.value,
+                          sipStartDate: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <div className="fdrd-controls-row" style={{ marginTop: "-2px" }}>
+                  <div className="fdrd-tenure-pills">
+                    {TENURE_PRESETS.map((p) => (
+                      <button
+                        key={p.months}
+                        type="button"
+                        className={`apple-filter-pill ${meta.tenureMonths === p.months ? "active" : ""}`}
+                        onClick={() => {
+                          const nextRate = getBankInterestRate(
+                            bankName,
+                            meta.depositType,
+                            p.months,
+                            meta.isSenior
+                          );
+                          updateMeta({ tenureMonths: p.months, rate: nextRate });
+                        }}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="fdrd-options-right">
+                    <button
+                      type="button"
+                      className={`apple-filter-pill ${meta.isSenior ? "active" : ""}`}
+                      onClick={() => {
+                        const nextSenior = !meta.isSenior;
+                        const nextRate = getBankInterestRate(
+                          bankName,
+                          meta.depositType,
+                          meta.tenureMonths,
+                          nextSenior
+                        );
+                        updateMeta({ isSenior: nextSenior, rate: nextRate });
+                      }}
+                    >
+                      Senior (+0.5%)
+                    </button>
+                    <select
+                      className="fdrd-comp-select"
+                      value={meta.compounding}
+                      onChange={(e) =>
+                        updateMeta({ compounding: e.target.value as CompoundingFrequency })
+                      }
+                      aria-label="Compounding frequency"
+                    >
+                      <option value="quarterly">Compounding: Quarterly</option>
+                      <option value="monthly">Compounding: Monthly</option>
+                      <option value="yearly">Compounding: Yearly</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="modal-live-summary-card">
+                  <div className="summary-metric-col">
+                    <span className="summary-metric-label">Deposited</span>
+                    <span className="summary-metric-val">₹{preview.depositedSoFar.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="summary-card-divider" />
+                  <div className="summary-metric-col">
+                    <span className="summary-metric-label">Maturity ({preview.maturityDate || "—"})</span>
+                    <span className="summary-metric-val">₹{preview.maturityValue.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div className="summary-card-divider" />
+                  <div className="summary-metric-col">
+                    <span className="summary-metric-label">Est. Interest</span>
+                    <span className="summary-metric-val positive">
+                      +₹{preview.maturityInterest.toLocaleString("en-IN")} ({preview.effectiveYieldPct}%)
+                    </span>
+                  </div>
+                </div>
+              </>
+            );
+          })()
+        ) : (
+        <>
         {/* Holding Identity Card (Type, Market, Category Locked) */}
         <div
           style={{
@@ -2326,6 +2597,8 @@ function EditAssetModalInner({
               </div>
             )}
           </>
+        )}
+        </>
         )}
 
         <div className="modal-actions">

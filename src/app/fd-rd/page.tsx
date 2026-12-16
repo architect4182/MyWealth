@@ -398,9 +398,9 @@ export default function FdRdPage() {
                     onChange={(e) => setCompounding(e.target.value as CompoundingFrequency)}
                     aria-label="Compounding frequency"
                   >
-                    <option value="quarterly">Quarterly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="yearly">Yearly</option>
+                    <option value="quarterly">Compounding: Quarterly</option>
+                    <option value="monthly">Compounding: Monthly</option>
+                    <option value="yearly">Compounding: Yearly</option>
                   </select>
                 </div>
               </div>
