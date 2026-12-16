@@ -83,7 +83,7 @@ export function AddAssetModal() {
   const [fdRate, setFdRate] = useState<string>("");
   const [fdSenior, setFdSenior] = useState<boolean>(false);
   const [fdCompounding, setFdCompounding] = useState<CompoundingFrequency>("quarterly");
-  const [fdStartDate, setFdStartDate] = useState<string>(formatLocalDate());
+  const [fdStartDate, setFdStartDate] = useState<string>("");
   const [fdAmount, setFdAmount] = useState<string>("");
 
   const [name, setName] = useState("");
@@ -183,12 +183,14 @@ export function AddAssetModal() {
         setSelectedSymbol("");
       }
       setTradeDate("");
+      setFdStartDate((prev) => prev || formatLocalDate());
       investedEditedRef.current = false;
       buyPriceEditedRef.current = Boolean(prefillAsset?.price);
     } else {
       setIsStockSelected(false);
       setSelectedSymbol("");
       setTradeDate("");
+      setFdStartDate((prev) => prev || formatLocalDate());
       investedEditedRef.current = false;
       buyPriceEditedRef.current = false;
       setName("");
