@@ -706,7 +706,7 @@ export function AddAssetModal() {
                 >
                   {TOP_BANKS.map((b) => (
                     <option key={b.id} value={b.name}>
-                      {b.name} (up to {b.highlightRate}%)
+                      {b.name}
                     </option>
                   ))}
                 </select>
@@ -725,36 +725,46 @@ export function AddAssetModal() {
 
             <div className="form-row-3">
               <label>
-                {fdDepositType === "FD" ? "Principal Amount (₹)" : "Monthly Installment (₹)"}
-                <input
-                  required
-                  type="number"
-                  min="100"
-                  step="any"
-                  value={fdAmount}
-                  onChange={(e) => setFdAmount(e.target.value)}
-                  placeholder={fdDepositType === "FD" ? "e.g. 100000" : "e.g. 5000"}
-                />
+                <span>{fdDepositType === "FD" ? "Principal Amount" : "Monthly Installment"}</span>
+                <div className="input-affix-wrap">
+                  <span className="input-prefix-badge">₹</span>
+                  <input
+                    required
+                    type="number"
+                    min="100"
+                    step="any"
+                    value={fdAmount}
+                    onChange={(e) => setFdAmount(e.target.value)}
+                    placeholder={fdDepositType === "FD" ? "100000" : "5000"}
+                    className="input-with-prefix"
+                    style={{ paddingLeft: "30px" }}
+                  />
+                </div>
               </label>
 
               <label>
-                Interest Rate (% p.a.)
-                <input
-                  type="number"
-                  min="0.1"
-                  max="20"
-                  step="0.05"
-                  value={
-                    fdRate !== ""
-                      ? fdRate
-                      : String(getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior))
-                  }
-                  onChange={(e) => setFdRate(e.target.value)}
-                />
+                <span>Interest Rate</span>
+                <div className="input-affix-wrap">
+                  <input
+                    type="number"
+                    min="0.1"
+                    max="20"
+                    step="0.05"
+                    value={
+                      fdRate !== ""
+                        ? fdRate
+                        : String(getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior))
+                    }
+                    onChange={(e) => setFdRate(e.target.value)}
+                    className="input-with-suffix"
+                    style={{ paddingRight: "48px" }}
+                  />
+                  <span className="input-suffix-badge">% p.a.</span>
+                </div>
               </label>
 
               <label>
-                Start Date
+                <span>Start Date</span>
                 <input
                   type="date"
                   value={fdStartDate}

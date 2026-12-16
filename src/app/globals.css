@@ -4468,6 +4468,142 @@ select:focus {
 }
 
 /* 3. Tablets Landscape & Below (< 1024px) */
+.fdrd-holdings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fdrd-holding-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  padding: 18px 20px !important;
+  min-height: 0 !important;
+  contain-intrinsic-size: auto !important;
+}
+
+.fdrd-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fdrd-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fdrd-card-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fdrd-card-title-group .apple-asset-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.fdrd-card-sub {
+  font-size: 12px;
+  color: var(--foreground-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fdrd-card-valuation {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-val-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--foreground-muted);
+  margin-bottom: 3px;
+}
+
+.fdrd-val-primary {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.fdrd-val-maturity {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--apple-blue);
+}
+
+.fdrd-card-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fdrd-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.fdrd-ledger-row span {
+  color: var(--foreground-muted);
+}
+
+.fdrd-ledger-row strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.fdrd-ledger-row strong.positive {
+  color: #10B981;
+}
+
+.fdrd-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1180px) {
+  .fdrd-holdings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .fdrd-holdings-grid {
+    grid-template-columns: 1fr;
+  }
+  .fdrd-card-valuation {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 1024px) {
 
   .apple-portfolio-app,
@@ -12622,6 +12758,142 @@ html[data-theme="dark"] .modal-price-loader-badge {
 .fdrd-action-btn.danger:hover {
   border-color: rgba(239, 68, 68, 0.45);
   color: #EF4444;
+}
+
+.fdrd-holdings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fdrd-holding-card {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  padding: 18px 20px !important;
+  min-height: 0 !important;
+  contain-intrinsic-size: auto !important;
+}
+
+.fdrd-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fdrd-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fdrd-card-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fdrd-card-title-group .apple-asset-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.fdrd-card-sub {
+  font-size: 12px;
+  color: var(--foreground-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fdrd-card-valuation {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-val-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--foreground-muted);
+  margin-bottom: 3px;
+}
+
+.fdrd-val-primary {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.fdrd-val-maturity {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--apple-blue);
+}
+
+.fdrd-card-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fdrd-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.fdrd-ledger-row span {
+  color: var(--foreground-muted);
+}
+
+.fdrd-ledger-row strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.fdrd-ledger-row strong.positive {
+  color: #10B981;
+}
+
+.fdrd-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1180px) {
+  .fdrd-holdings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .fdrd-holdings-grid {
+    grid-template-columns: 1fr;
+  }
+  .fdrd-card-valuation {
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 1024px) {

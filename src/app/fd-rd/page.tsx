@@ -17,6 +17,7 @@ import {
 import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { Footer } from "@/components/Footer";
+import { StockLogoAvatar } from "@/components/Logos";
 import {
   TOP_BANKS,
   TENURE_PRESETS,
@@ -207,14 +208,6 @@ export default function FdRdPage() {
     }
   };
 
-  const sortedTopBanks = useMemo(() => {
-    return [...TOP_BANKS].sort((a, b) => {
-      const rateA = getBankInterestRate(a.name, calcType, calcTenureMonths, isSenior);
-      const rateB = getBankInterestRate(b.name, calcType, calcTenureMonths, isSenior);
-      return rateB - rateA;
-    });
-  }, [calcType, calcTenureMonths, isSenior]);
-
   return (
     <main className="apple-portfolio-app">
       <DynamicIsland />
@@ -297,10 +290,15 @@ export default function FdRdPage() {
                 </div>
 
                 {/* FD / RD Segmented Toggle */}
-                <div className="add-stock-market-segmented" style={{ margin: 0, width: "auto", minWidth: "150px" }}>
+                <div className="add-stock-market-segmented" style={{ margin: 0, width: "auto", minWidth: "210px" }}>
+                  <div
+                    className={`segmented-sliding-glider ${calcType === "RD" ? "glider-us" : "glider-in"}`}
+                    aria-hidden="true"
+                  />
                   <button
                     type="button"
-                    className={`add-market-sub-pill ${calcType === "FD" ? "active" : ""}`}
+                    className={`add-market-segmented-btn ${calcType === "FD" ? "active" : ""}`}
+                    style={{ padding: "0 12px" }}
                     onClick={() => {
                       setCalcType("FD");
                       if (calcAmount === "5000") setCalcAmount("100000");
@@ -310,7 +308,8 @@ export default function FdRdPage() {
                   </button>
                   <button
                     type="button"
-                    className={`add-market-sub-pill ${calcType === "RD" ? "active" : ""}`}
+                    className={`add-market-segmented-btn ${calcType === "RD" ? "active" : ""}`}
+                    style={{ padding: "0 12px" }}
                     onClick={() => {
                       setCalcType("RD");
                       if (calcAmount === "100000") setCalcAmount("5000");
@@ -331,7 +330,7 @@ export default function FdRdPage() {
                   >
                     {TOP_BANKS.map((b) => (
                       <option key={b.id} value={b.name}>
-                        {b.name} (up to {b.highlightRate}%)
+                        {b.name}
                       </option>
                     ))}
                   </select>
@@ -438,75 +437,7 @@ export default function FdRdPage() {
             </div>
           </div>
 
-          {/* 2. TOP BANKS INTEREST RATE COMPARISON */}
-          <section className="apple-trending-section" style={{ marginTop: "4px" }}>
-            <div className="apple-trending-header">
-              <div className="apple-trending-title-group">
-                <div className="apple-trending-icon-badge">
-                  <Landmark size={18} />
-                </div>
-                <div>
-                  <div className="apple-trending-title-row">
-                    <h3 className="apple-trending-title">
-                      Top Indian Banks • {calcType} Rates ({calcTenureMonths >= 12 && calcTenureMonths % 12 === 0 ? `${calcTenureMonths / 12}Y` : `${calcTenureMonths}M`})
-                    </h3>
-                    <span className="apple-trending-top-badge">
-                      {isSenior ? "Senior Citizen" : "Regular"}
-                    </span>
-                  </div>
-                  <p className="apple-trending-subtitle">
-                    Click any bank to apply its slab rate to the calculator above
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="fdrd-banks-grid">
-              {sortedTopBanks.map((bank) => {
-                const rate = getBankInterestRate(bank.name, calcType, calcTenureMonths, isSenior);
-                const preview = calculateFdRdReturns({
-                  depositType: calcType,
-                  amount: Number(calcAmount) || (calcType === "FD" ? 100000 : 5000),
-                  annualRatePct: rate,
-                  tenureMonths: calcTenureMonths,
-                  startDate: calcStartDate,
-                  compounding: bank.defaultCompounding,
-                });
-                const isSelected = selectedBankName === bank.name;
-
-                return (
-                  <button
-                    key={bank.id}
-                    type="button"
-                    className={`fdrd-bank-card ${isSelected ? "active" : ""}`}
-                    onClick={() => handleBankSelect(bank.name)}
-                  >
-                    <div className="fdrd-bank-card-top">
-                      <span
-                        className="fdrd-bank-avatar"
-                        style={{ backgroundColor: bank.badgeColor }}
-                      >
-                        {bank.shortName.slice(0, 3).toUpperCase()}
-                      </span>
-                      <div className="fdrd-bank-title-wrap">
-                        <strong>{bank.shortName}</strong>
-                        <span>{bank.type}</span>
-                      </div>
-                      <span className="fdrd-bank-rate-pill">
-                        {rate.toFixed(2)}%
-                      </span>
-                    </div>
-                    <div className="fdrd-bank-card-bottom">
-                      <span>Est. Maturity</span>
-                      <strong>{money(preview.maturityValue)}</strong>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 3. YOUR FD & RD HOLDINGS */}
+          {/* 2. YOUR FD & RD HOLDINGS */}
           <div className="apple-controls-bar" style={{ marginTop: "8px" }}>
             <div className="apple-filter-group">
               <button
@@ -554,59 +485,55 @@ export default function FdRdPage() {
               </button>
             </div>
           ) : (
-            <div className="apple-holdings-grid">
+            <div className="fdrd-holdings-grid">
               {displayedDeposits.map(({ asset, meta, calc, bankName, bankInfo, startDate }) => (
                 <div key={asset.id} className="apple-asset-card fdrd-holding-card">
-                  <div className="apple-card-top">
-                    <div className="apple-card-identity">
-                      <div
-                        className="fdrd-bank-avatar"
-                        style={{
-                          backgroundColor: bankInfo?.badgeColor || "#004643",
-                          width: "38px",
-                          height: "38px",
-                          fontSize: "11px",
-                        }}
-                      >
-                        {(bankInfo?.shortName || bankName).slice(0, 3).toUpperCase()}
+                  <div className="fdrd-card-top">
+                    <div className="fdrd-card-identity">
+                      <div className="apple-asset-avatar" style={{ width: "42px", height: "42px", borderRadius: "12px", flexShrink: 0 }}>
+                        <StockLogoAvatar
+                          name={bankName}
+                          ticker={bankInfo?.shortName || ""}
+                          category="FD / RD"
+                        />
                       </div>
-                      <div className="apple-card-title-group">
+                      <div className="fdrd-card-title-group">
                         <strong className="apple-asset-name">{asset.name}</strong>
-                        <span className="apple-asset-sub">
-                          {bankName} • {meta.depositType} • {meta.rate.toFixed(2)}% p.a.
-                          {meta.isSenior ? " (Senior)" : ""}
+                        <span className="fdrd-card-sub">
+                          {bankName} • {meta.depositType}
+                          {meta.isSenior ? " • Senior" : ""}
                         </span>
                       </div>
                     </div>
                     <span className="fdrd-bank-rate-pill">
-                      <Percent size={10} /> {meta.rate.toFixed(2)}%
+                      <Percent size={10} /> {meta.rate.toFixed(2)}% p.a.
                     </span>
                   </div>
 
-                  <div className="apple-card-valuation">
+                  <div className="fdrd-card-valuation">
                     <div>
-                      <span className="apple-val-label">Accrued Value Today</span>
-                      <div className="apple-val-primary">{money(calc.accruedValue)}</div>
+                      <span className="fdrd-val-label">Accrued Value Today</span>
+                      <div className="fdrd-val-primary">{money(calc.accruedValue)}</div>
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      <span className="apple-val-label">Maturity ({calc.maturityDate})</span>
-                      <div className="apple-cmp-price">{money(calc.maturityValue)}</div>
+                      <span className="fdrd-val-label">Maturity ({calc.maturityDate})</span>
+                      <div className="fdrd-val-maturity">{money(calc.maturityValue)}</div>
                     </div>
                   </div>
 
-                  <div className="apple-card-ledger">
-                    <div className="apple-ledger-row">
+                  <div className="fdrd-card-ledger">
+                    <div className="fdrd-ledger-row">
                       <span>{meta.depositType === "RD" ? "Deposited So Far" : "Principal"}</span>
                       <strong>{money(calc.depositedSoFar)}</strong>
                     </div>
-                    <div className="apple-ledger-row">
+                    <div className="fdrd-ledger-row">
                       <span>Interest Earned</span>
                       <strong className="positive">+{money(calc.accruedInterest)}</strong>
                     </div>
-                    <div className="apple-ledger-row">
+                    <div className="fdrd-ledger-row">
                       <span>Tenure ({meta.compounding})</span>
                       <strong>
-                        {meta.tenureMonths} months • {calc.progressPct}% elapsed
+                        {meta.tenureMonths} mo • {calc.progressPct}% elapsed
                       </strong>
                     </div>
                   </div>
@@ -619,7 +546,7 @@ export default function FdRdPage() {
                     />
                   </div>
 
-                  <div className="apple-card-footer">
+                  <div className="fdrd-card-footer">
                     <span className="apple-broker-pill">
                       <Calendar size={11} /> Started {startDate}
                     </span>
