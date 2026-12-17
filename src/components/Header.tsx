@@ -149,19 +149,19 @@ export const Header = React.memo(function Header({
                 <>
                   <span
                     className={`apple-live-dot ${indianMarket.isOpen
-                        ? "pre-mkt"
-                        : indianMarket.status === "HOLIDAY"
-                          ? "holiday"
-                          : "closed"
+                      ? "pre-mkt"
+                      : indianMarket.status === "HOLIDAY"
+                        ? "holiday"
+                        : "closed"
                       }`}
                   />
                   <span className="apple-market-code">NSE</span>
                   <span
                     className={`apple-market-state ${indianMarket.isOpen
-                        ? "live"
-                        : indianMarket.status === "HOLIDAY"
-                          ? "holiday"
-                          : "closed"
+                      ? "live"
+                      : indianMarket.status === "HOLIDAY"
+                        ? "holiday"
+                        : "closed"
                       }`}
                   >
                     {indianMarket.status === "PRE-MARKET"
@@ -191,19 +191,19 @@ export const Header = React.memo(function Header({
                 <>
                   <span
                     className={`apple-live-dot ${usMarket.isOpen
-                        ? "pre-mkt"
-                        : usMarket.status === "HOLIDAY"
-                          ? "holiday"
-                          : "closed"
+                      ? "pre-mkt"
+                      : usMarket.status === "HOLIDAY"
+                        ? "holiday"
+                        : "closed"
                       }`}
                   />
                   <span className="apple-market-code">NYSE</span>
                   <span
                     className={`apple-market-state ${usMarket.isOpen
-                        ? "live"
-                        : usMarket.status === "HOLIDAY"
-                          ? "holiday"
-                          : "closed"
+                      ? "live"
+                      : usMarket.status === "HOLIDAY"
+                        ? "holiday"
+                        : "closed"
                       }`}
                   >
                     {usMarket.status === "PRE-MARKET"
@@ -293,8 +293,9 @@ export const Header = React.memo(function Header({
         </div>
       </header>
 
-      {/* Bottom Floating iOS Liquid Glass Dock */}
+      {/* Bottom Floating iOS 26 Clear Liquid Glass Dock */}
       <nav className="ios-bottom-dock" aria-label="Main Navigation">
+        <span className="ios-dock-sheen" aria-hidden="true" />
         {navigation.map(({ name, href, icon: Icon }) => {
           const isTabActive = pathname === href;
           return (
