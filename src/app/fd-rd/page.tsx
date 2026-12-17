@@ -155,21 +155,115 @@ export default function FdRdPage() {
     };
   }, [enrichedDeposits]);
 
-  const displayedDeposits = useMemo(() => {
-    const list =
-      filterTab === "fd"
-        ? enrichedDeposits.filter((d) => d.meta.depositType === "FD")
-        : filterTab === "rd"
-        ? enrichedDeposits.filter((d) => d.meta.depositType === "RD")
-        : [...enrichedDeposits];
+  const fdList = useMemo(
+    () => enrichedDeposits.filter((d) => d.meta.depositType === "FD"),
+    [enrichedDeposits]
+  );
+  const rdList = useMemo(
+    () => enrichedDeposits.filter((d) => d.meta.depositType === "RD"),
+    [enrichedDeposits]
+  );
 
-    return list.sort((a, b) => {
-      if (a.meta.depositType !== b.meta.depositType) {
-        return a.meta.depositType === "FD" ? -1 : 1;
-      }
-      return a.asset.name.localeCompare(b.asset.name);
-    });
-  }, [enrichedDeposits, filterTab]);
+  const displayedDeposits = useMemo(() => {
+    if (filterTab === "fd") return fdList;
+    if (filterTab === "rd") return rdList;
+    return enrichedDeposits;
+  }, [enrichedDeposits, fdList, rdList, filterTab]);
+
+  const renderDepositCard = ({
+    asset,
+    meta,
+    calc,
+    bankName,
+    bankInfo,
+    startDate,
+  }: (typeof enrichedDeposits)[number]) => (
+    <div key={asset.id} className="apple-asset-card fdrd-holding-card">
+      <div className="fdrd-card-top">
+        <div className="fdrd-card-identity">
+          <div className="apple-asset-avatar" style={{ width: "42px", height: "42px", borderRadius: "12px", flexShrink: 0 }}>
+            <StockLogoAvatar
+              name={bankName}
+              ticker={bankInfo?.shortName || ""}
+              category="FD / RD"
+            />
+          </div>
+          <div className="fdrd-card-title-group">
+            <strong className="apple-asset-name">{asset.name}</strong>
+            <span className="fdrd-card-sub">
+              {meta.tenureMonths >= 12 && meta.tenureMonths % 12 === 0
+                ? `${meta.tenureMonths / 12} Year`
+                : `${meta.tenureMonths} Months`}{" "}
+              • {meta.compounding.charAt(0).toUpperCase() + meta.compounding.slice(1)}
+              {meta.isSenior ? " • Senior" : ""}
+            </span>
+          </div>
+        </div>
+        <span className="fdrd-bank-rate-pill">
+          <Percent size={10} /> {meta.rate.toFixed(2)}% p.a.
+        </span>
+      </div>
+
+      <div className="fdrd-card-valuation">
+        <div>
+          <span className="fdrd-val-label">Accrued Value Today</span>
+          <div className="fdrd-val-primary">{money(calc.accruedValue)}</div>
+        </div>
+        <div style={{ textAlign: "right" }}>
+          <span className="fdrd-val-label">Maturity ({calc.maturityDate})</span>
+          <div className="fdrd-val-maturity">{money(calc.maturityValue)}</div>
+        </div>
+      </div>
+
+      <div className="fdrd-card-ledger">
+        <div className="fdrd-ledger-row">
+          <span>{meta.depositType === "RD" ? "Deposited So Far" : "Principal"}</span>
+          <strong>{money(calc.depositedSoFar)}</strong>
+        </div>
+        <div className="fdrd-ledger-row">
+          <span>Interest Earned</span>
+          <strong className="positive">+{money(calc.accruedInterest)}</strong>
+        </div>
+        <div className="fdrd-ledger-row">
+          <span>Tenure ({meta.compounding})</span>
+          <strong>
+            {meta.tenureMonths} mo • {calc.progressPct}% elapsed
+          </strong>
+        </div>
+      </div>
+
+      <div className="fdrd-progress-track" title={`${calc.progressPct}% of tenure completed`}>
+        <div
+          className="fdrd-progress-fill"
+          style={{ width: `${calc.progressPct}%` }}
+        />
+      </div>
+
+      <div className="fdrd-card-footer">
+        <span className="apple-broker-pill">
+          <Calendar size={11} /> Started {startDate}
+        </span>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <button
+            type="button"
+            className="fdrd-action-btn"
+            onClick={() => startEditing(asset)}
+            title="Edit deposit"
+          >
+            <Pencil size={13} />
+          </button>
+          <button
+            type="button"
+            className="fdrd-action-btn danger"
+            onClick={() => setDeletingAsset(asset)}
+            title="Delete deposit"
+          >
+            <Trash2 size={13} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 
   const handleBankSelect = (bankName: string) => {
     setSelectedBankName(bankName);
@@ -493,95 +587,44 @@ export default function FdRdPage() {
               </button>
             </div>
           ) : (
-            <div className="fdrd-holdings-grid">
-              {displayedDeposits.map(({ asset, meta, calc, bankName, bankInfo, startDate }) => (
-                <div key={asset.id} className="apple-asset-card fdrd-holding-card">
-                  <div className="fdrd-card-top">
-                    <div className="fdrd-card-identity">
-                      <div className="apple-asset-avatar" style={{ width: "42px", height: "42px", borderRadius: "12px", flexShrink: 0 }}>
-                        <StockLogoAvatar
-                          name={bankName}
-                          ticker={bankInfo?.shortName || ""}
-                          category="FD / RD"
-                        />
-                      </div>
-                      <div className="fdrd-card-title-group">
-                        <strong className="apple-asset-name">{asset.name}</strong>
-                        <span className="fdrd-card-sub">
-                          {meta.tenureMonths >= 12 && meta.tenureMonths % 12 === 0
-                            ? `${meta.tenureMonths / 12} Year`
-                            : `${meta.tenureMonths} Months`}{" "}
-                          • {meta.compounding.charAt(0).toUpperCase() + meta.compounding.slice(1)}
-                          {meta.isSenior ? " • Senior" : ""}
-                        </span>
-                      </div>
+            <div className="fdrd-sections-stack">
+              {filterTab !== "rd" && fdList.length > 0 && (
+                <div className="fdrd-section-block">
+                  <div className="fdrd-section-head">
+                    <div className="fdrd-section-title">
+                      <Building2 size={16} />
+                      <h3>Fixed Deposits (FD)</h3>
+                      <span className="fdrd-section-count">{fdList.length}</span>
                     </div>
-                    <span className="fdrd-bank-rate-pill">
-                      <Percent size={10} /> {meta.rate.toFixed(2)}% p.a.
+                    <span className="fdrd-section-sub">
+                      Principal: {money(fdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))} • Maturity:{" "}
+                      {money(fdList.reduce((s, d) => s + d.calc.maturityValue, 0))}
                     </span>
                   </div>
-
-                  <div className="fdrd-card-valuation">
-                    <div>
-                      <span className="fdrd-val-label">Accrued Value Today</span>
-                      <div className="fdrd-val-primary">{money(calc.accruedValue)}</div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <span className="fdrd-val-label">Maturity ({calc.maturityDate})</span>
-                      <div className="fdrd-val-maturity">{money(calc.maturityValue)}</div>
-                    </div>
-                  </div>
-
-                  <div className="fdrd-card-ledger">
-                    <div className="fdrd-ledger-row">
-                      <span>{meta.depositType === "RD" ? "Deposited So Far" : "Principal"}</span>
-                      <strong>{money(calc.depositedSoFar)}</strong>
-                    </div>
-                    <div className="fdrd-ledger-row">
-                      <span>Interest Earned</span>
-                      <strong className="positive">+{money(calc.accruedInterest)}</strong>
-                    </div>
-                    <div className="fdrd-ledger-row">
-                      <span>Tenure ({meta.compounding})</span>
-                      <strong>
-                        {meta.tenureMonths} mo • {calc.progressPct}% elapsed
-                      </strong>
-                    </div>
-                  </div>
-
-                  {/* Tenure Progress Bar */}
-                  <div className="fdrd-progress-track" title={`${calc.progressPct}% of tenure completed`}>
-                    <div
-                      className="fdrd-progress-fill"
-                      style={{ width: `${calc.progressPct}%` }}
-                    />
-                  </div>
-
-                  <div className="fdrd-card-footer">
-                    <span className="apple-broker-pill">
-                      <Calendar size={11} /> Started {startDate}
-                    </span>
-                    <div style={{ display: "flex", gap: "8px" }}>
-                      <button
-                        type="button"
-                        className="fdrd-action-btn"
-                        onClick={() => startEditing(asset)}
-                        title="Edit deposit"
-                      >
-                        <Pencil size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        className="fdrd-action-btn danger"
-                        onClick={() => setDeletingAsset(asset)}
-                        title="Delete deposit"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
+                  <div className="fdrd-holdings-grid">
+                    {fdList.map(renderDepositCard)}
                   </div>
                 </div>
-              ))}
+              )}
+
+              {filterTab !== "fd" && rdList.length > 0 && (
+                <div className="fdrd-section-block">
+                  <div className="fdrd-section-head">
+                    <div className="fdrd-section-title">
+                      <Clock size={16} />
+                      <h3>Recurring Deposits (RD)</h3>
+                      <span className="fdrd-section-count">{rdList.length}</span>
+                    </div>
+                    <span className="fdrd-section-sub">
+                      Deposited: {money(rdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))} • Maturity:{" "}
+                      {money(rdList.reduce((s, d) => s + d.calc.maturityValue, 0))}
+                    </span>
+                  </div>
+                  <div className="fdrd-holdings-grid">
+                    {rdList.map(renderDepositCard)}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>
