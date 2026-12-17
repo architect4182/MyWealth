@@ -353,6 +353,42 @@ export default function FdRdPage() {
                 </span>
               </div>
 
+              <div className="fdrd-hero-split-grid">
+                <div className="fdrd-hero-split-card">
+                  <div className="fdrd-hero-split-head">
+                    <span>Fixed Deposits (FD)</span>
+                    <span className="fdrd-section-count">{fdList.length}</span>
+                  </div>
+                  <div className="fdrd-hero-split-nums">
+                    <div>
+                      <small>Principal</small>
+                      <strong>{money(fdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))}</strong>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <small>Maturity</small>
+                      <strong className="positive">{money(fdList.reduce((s, d) => s + d.calc.maturityValue, 0))}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="fdrd-hero-split-card">
+                  <div className="fdrd-hero-split-head">
+                    <span>Recurring Deposits (RD)</span>
+                    <span className="fdrd-section-count">{rdList.length}</span>
+                  </div>
+                  <div className="fdrd-hero-split-nums">
+                    <div>
+                      <small>Deposited</small>
+                      <strong>{money(rdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))}</strong>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <small>Maturity</small>
+                      <strong className="positive">{money(rdList.reduce((s, d) => s + d.calc.maturityValue, 0))}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="apple-hero-stat-chips">
                 <div className="apple-stat-chip">
                   <span className="apple-stat-chip-label">Deposited Principal</span>

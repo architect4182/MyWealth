@@ -4468,6 +4468,61 @@ select:focus {
 }
 
 /* 3. Tablets Landscape & Below (< 1024px) */
+.fdrd-hero-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fdrd-hero-split-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-hero-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fdrd-hero-split-nums small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--foreground-muted);
+}
+
+.fdrd-hero-split-nums strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums strong.positive {
+  color: #10B981;
+}
+
+@media (max-width: 560px) {
+  .fdrd-hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
@@ -4652,7 +4707,62 @@ select:focus {
 }
 
 @media (max-width: 1180px) {
-  .fdrd-sections-stack {
+  .fdrd-hero-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fdrd-hero-split-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-hero-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fdrd-hero-split-nums small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--foreground-muted);
+}
+
+.fdrd-hero-split-nums strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums strong.positive {
+  color: #10B981;
+}
+
+@media (max-width: 560px) {
+  .fdrd-hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fdrd-sections-stack {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -4715,7 +4825,62 @@ select:focus {
 }
 
 @media (max-width: 720px) {
-  .fdrd-sections-stack {
+  .fdrd-hero-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fdrd-hero-split-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-hero-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fdrd-hero-split-nums small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--foreground-muted);
+}
+
+.fdrd-hero-split-nums strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums strong.positive {
+  color: #10B981;
+}
+
+@media (max-width: 560px) {
+  .fdrd-hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fdrd-sections-stack {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -12965,6 +13130,61 @@ html[data-theme="dark"] .modal-price-loader-badge {
   color: #EF4444;
 }
 
+.fdrd-hero-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fdrd-hero-split-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-hero-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fdrd-hero-split-nums small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--foreground-muted);
+}
+
+.fdrd-hero-split-nums strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums strong.positive {
+  color: #10B981;
+}
+
+@media (max-width: 560px) {
+  .fdrd-hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
@@ -13149,7 +13369,62 @@ html[data-theme="dark"] .modal-price-loader-badge {
 }
 
 @media (max-width: 1180px) {
-  .fdrd-sections-stack {
+  .fdrd-hero-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fdrd-hero-split-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-hero-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fdrd-hero-split-nums small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--foreground-muted);
+}
+
+.fdrd-hero-split-nums strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums strong.positive {
+  color: #10B981;
+}
+
+@media (max-width: 560px) {
+  .fdrd-hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fdrd-sections-stack {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -13212,7 +13487,62 @@ html[data-theme="dark"] .modal-price-loader-badge {
 }
 
 @media (max-width: 720px) {
-  .fdrd-sections-stack {
+  .fdrd-hero-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fdrd-hero-split-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.fdrd-hero-split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fdrd-hero-split-nums small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--foreground-muted);
+}
+
+.fdrd-hero-split-nums strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.fdrd-hero-split-nums strong.positive {
+  color: #10B981;
+}
+
+@media (max-width: 560px) {
+  .fdrd-hero-split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fdrd-sections-stack {
   display: flex;
   flex-direction: column;
   gap: 24px;
