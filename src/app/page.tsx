@@ -438,7 +438,23 @@ export default function Home() {
               </div>
 
               {/* 4. PORTFOLIO INTELLIGENCE & INSIGHTS (Derived from user's real investments) */}
-              {assets.length === 0 ? (
+              {isLoading ? (
+                <div className="ios-loading-container" style={{ marginTop: "8px" }}>
+                  <div className="ios-loading-card">
+                    <div className="ios-spinner" role="status" aria-label="Loading">
+                      <div /><div /><div /><div /><div /><div />
+                      <div /><div /><div /><div /><div /><div />
+                    </div>
+                    <span className="ios-loading-title">Loading Portfolio</span>
+                    <span className="ios-loading-subtitle">Syncing from database…</span>
+                  </div>
+                  <div className="ios-skeleton-wrap">
+                    <div className="ios-skeleton-row" style={{ width: "100%" }} />
+                    <div className="ios-skeleton-row" style={{ width: "95%" }} />
+                    <div className="ios-skeleton-row" style={{ width: "98%" }} />
+                  </div>
+                </div>
+              ) : assets.length === 0 ? (
                 <div className="empty-state" style={{ marginTop: "8px" }}>
                   <div className="empty-icon">
                     <BarChart3 size={24} />

@@ -44,6 +44,7 @@ export default function FdRdPage() {
     fdRdAssets,
     money,
     pctFdRd,
+    isLoading,
     setDefaultCategory,
     setModal,
     startEditing,
@@ -566,7 +567,23 @@ export default function FdRdPage() {
             </div>
           </div>
 
-          {displayedDeposits.length === 0 ? (
+          {isLoading ? (
+            <div className="ios-loading-container">
+              <div className="ios-loading-card">
+                <div className="ios-spinner" role="status" aria-label="Loading">
+                  <div /><div /><div /><div /><div /><div />
+                  <div /><div /><div /><div /><div /><div />
+                </div>
+                <span className="ios-loading-title">Loading Deposits</span>
+                <span className="ios-loading-subtitle">Checking database…</span>
+              </div>
+              <div className="ios-skeleton-wrap">
+                <div className="ios-skeleton-row" style={{ width: "100%" }} />
+                <div className="ios-skeleton-row" style={{ width: "95%" }} />
+                <div className="ios-skeleton-row" style={{ width: "98%" }} />
+              </div>
+            </div>
+          ) : displayedDeposits.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">
                 <Landmark size={24} />
