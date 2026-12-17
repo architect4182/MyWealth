@@ -13073,21 +13073,47 @@ html[data-theme="dark"] .fdrd-action-btn {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 16px;
+  justify-content: center;
+  gap: 0;
+  height: 42px;
+  min-width: 42px;
+  padding: 0 12px;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 600;
   color: #1E293B;
+  background: transparent;
   white-space: nowrap;
   border: 1px solid transparent;
-  transition: background 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease, box-shadow 0.24s ease, transform 0.16s ease, border-color 0.2s ease;
+  cursor: pointer;
+  transition: background 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s ease, box-shadow 0.24s ease, transform 0.16s ease, border-color 0.2s ease, padding 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.ios-dock-pill:hover {
+.ios-dock-icon {
+  flex-shrink: 0;
+}
+
+.ios-dock-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-left: 0;
+  transition: max-width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, margin-left 0.24s ease;
+}
+
+.ios-dock-pill:hover,
+.ios-dock-pill:focus-visible {
   color: #004643;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.34);
+  padding: 0 15px;
+}
+
+.ios-dock-pill:hover .ios-dock-label,
+.ios-dock-pill:focus-visible .ios-dock-label {
+  max-width: 120px;
+  opacity: 1;
+  margin-left: 7px;
 }
 
 .ios-dock-pill:active {
@@ -13109,6 +13135,39 @@ html[data-theme="dark"] .fdrd-action-btn {
     0 1px 3px rgba(15, 23, 42, 0.06),
     inset 0 1.5px 1px rgba(255, 255, 255, 1),
     inset 0 -1px 1px rgba(0, 70, 67, 0.08);
+}
+
+.ios-dock-divider {
+  position: relative;
+  z-index: 1;
+  width: 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: rgba(15, 23, 42, 0.14);
+  flex-shrink: 0;
+}
+
+.ios-dock-add-btn {
+  background: radial-gradient(
+    120% 130% at 30% 15%,
+    rgba(20, 122, 116, 0.92) 0%,
+    rgba(0, 70, 67, 0.96) 100%
+  );
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 6px 16px rgba(0, 70, 67, 0.28),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
+}
+
+.ios-dock-add-btn:hover,
+.ios-dock-add-btn:focus-visible {
+  background: radial-gradient(
+    120% 130% at 30% 15%,
+    rgba(20, 138, 131, 0.98) 0%,
+    rgba(0, 84, 80, 1) 100%
+  );
+  color: #FFFFFF !important;
 }
 
 html[data-theme="dark"] .ios-bottom-dock {
@@ -13140,9 +13199,24 @@ html[data-theme="dark"] .ios-dock-pill {
   color: #CBD5E1;
 }
 
-html[data-theme="dark"] .ios-dock-pill:hover {
+html[data-theme="dark"] .ios-dock-pill:hover,
+html[data-theme="dark"] .ios-dock-pill:focus-visible {
   color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .ios-dock-divider {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="dark"] .ios-dock-add-btn {
+  background: radial-gradient(
+    120% 130% at 30% 15%,
+    rgba(45, 212, 191, 0.34) 0%,
+    rgba(15, 118, 110, 0.55) 100%
+  );
+  border-color: rgba(94, 234, 212, 0.45);
+  color: #FFFFFF !important;
 }
 
 html[data-theme="dark"] .ios-dock-pill.active {

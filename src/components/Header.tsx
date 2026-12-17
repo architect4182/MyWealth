@@ -14,6 +14,7 @@ import {
   Loader2,
   Sun,
   Moon,
+  Plus,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { MyWealthLogo } from "@/components/MyWealthLogo";
@@ -105,6 +106,8 @@ export const Header = React.memo(function Header({
     usdInrRate,
     setDbModal,
     setMarketModal,
+    setModal,
+    setDefaultCategory,
     currentUserId,
     isLoggingOut,
     handleLogout,
@@ -304,12 +307,34 @@ export const Header = React.memo(function Header({
               href={href}
               className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
               style={{ textDecoration: "none" }}
+              aria-label={name}
+              title={name}
             >
-              <Icon size={16} strokeWidth={isTabActive ? 2.4 : 1.9} />
+              <Icon size={18} strokeWidth={isTabActive ? 2.4 : 1.9} className="ios-dock-icon" />
               <span className="ios-dock-label">{name}</span>
             </Link>
           );
         })}
+        <span className="ios-dock-divider" aria-hidden="true" />
+        <button
+          type="button"
+          className="ios-dock-pill ios-dock-add-btn"
+          aria-label="Add Investment"
+          title="Add Investment"
+          onClick={() => {
+            if (pathname === "/fd-rd") {
+              setDefaultCategory("FD / RD");
+            } else if (pathname === "/mutual-funds") {
+              setDefaultCategory("Mutual Funds");
+            } else {
+              setDefaultCategory("Indian Equities");
+            }
+            setModal(true);
+          }}
+        >
+          <Plus size={18} strokeWidth={2.5} className="ios-dock-icon" />
+          <span className="ios-dock-label">Add</span>
+        </button>
       </nav>
     </>
   );
