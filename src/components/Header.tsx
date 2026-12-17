@@ -187,12 +187,13 @@ export const Header = React.memo(function Header({
             <MyWealthLogo size={42} textSize={18} />
           </Link>
 
-          {/* Dual Live Stock Market Timings Capsule */}
-          <div
-            className="apple-market-header-capsule"
-            onClick={() => setMarketModal(true)}
-            title="Stock Market Trading Sessions • Click for live hours & schedule"
-          >
+          {/* Dual Live Stock Market Timings Capsule (Stocks page only) */}
+          {pathname === "/stocks" && (
+            <div
+              className="apple-market-header-capsule"
+              onClick={() => setMarketModal(true)}
+              title="Stock Market Trading Sessions • Click for live hours & schedule"
+            >
             <div
               className="apple-market-capsule-item"
               title={`${indianMarket.marketName}: ${indianMarket.label} • ${indianMarket.detail}`}
@@ -278,11 +279,12 @@ export const Header = React.memo(function Header({
                 </>
               )}
             </div>
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Right: Theme Toggle + Currency Toggle + DB Setup */}
-        <div className="apple-header-right">
+        <div className="apple-header-right">fix t
           <IosThemeToggle
             isDark={theme === "dark"}
             onToggle={toggleTheme}

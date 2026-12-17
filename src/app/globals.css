@@ -13394,4 +13394,110 @@ html[data-theme="dark"] .ios-dock-pill.active {
     font-size: 12px;
     gap: 5px;
   }
+
+  /* Stock Detail & Investment Modals Mobile Responsive Fix */
+  .modal-overlay {
+    padding: 10px 8px !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+  }
+
+  .stock-detail-modal,
+  .investment-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    max-height: 90dvh !important;
+    padding: 16px 14px 20px !important;
+    border-radius: 22px 22px 16px 16px !important;
+    margin: auto 0 0 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .stock-modal-panoramic-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .stock-modal-panoramic-body > *,
+  .stock-unified-chart-card,
+  .stock-position-outer-card,
+  .stock-hero-price-card,
+  .stock-range-card,
+  .stock-chart-wrapper {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .stock-unified-chart-card .stock-period-segmented-bar {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    padding: 3px !important;
+    width: 100% !important;
+  }
+
+  .stock-unified-chart-card .stock-period-tab {
+    padding: 6px 2px !important;
+    font-size: 11px !important;
+    text-align: center !important;
+    min-width: 0 !important;
+  }
+
+  .stock-chart-svg-wrap {
+    min-height: 170px !important;
+  }
+
+  .stock-chart-footer-bar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .stock-bento-grid.three-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .stock-bento-grid.three-col > :last-child {
+    grid-column: span 2 !important;
+  }
+
+  .stock-position-broker-banner {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .stock-invest-apps-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .stock-detail-modal,
+  .investment-modal {
+    padding: 14px 12px 18px !important;
+  }
+
+  .stock-bento-grid,
+  .stock-bento-grid.three-col {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stock-bento-grid.three-col > :last-child,
+  .stock-bento-card.span-2 {
+    grid-column: span 1 !important;
+  }
+
+  .stock-hero-price-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .stock-price-digits {
+    font-size: 24px !important;
+  }
 }
