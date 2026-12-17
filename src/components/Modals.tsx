@@ -3136,6 +3136,19 @@ export function OperationResultModal() {
     Boolean(rawOperationResult?.isOpen)
   );
 
+  useEffect(() => {
+    if (!rawOperationResult?.isOpen) return;
+    const timer = window.setTimeout(() => {
+      closeOperationResult();
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [
+    rawOperationResult?.isOpen,
+    rawOperationResult?.title,
+    rawOperationResult?.message,
+    closeOperationResult,
+  ]);
+
   if (!shouldRender || !operationResult) return null;
 
   const isSuccess = operationResult.type === "success";

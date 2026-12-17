@@ -13416,6 +13416,20 @@ html[data-theme="dark"] .ios-dock-pill.active {
     box-sizing: border-box !important;
   }
 
+  .investment-modal > *,
+  .stock-detail-modal > * {
+    flex-shrink: 0 !important;
+  }
+
+  .add-stock-market-segmented {
+    flex-shrink: 0 !important;
+    min-height: 48px !important;
+  }
+
+  .add-market-segmented-btn {
+    min-height: 40px !important;
+  }
+
   .stock-modal-panoramic-body {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 14px !important;
@@ -13477,6 +13491,14 @@ html[data-theme="dark"] .ios-dock-pill.active {
 }
 
 @media (max-width: 420px) {
+  .add-stock-market-segmented {
+    min-height: 42px !important;
+  }
+
+  .add-market-segmented-btn {
+    min-height: 36px !important;
+  }
+
   .stock-detail-modal,
   .investment-modal {
     padding: 14px 12px 18px !important;
