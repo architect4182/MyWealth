@@ -118,200 +118,198 @@ export const Header = React.memo(function Header({
   ];
 
   return (
-    <header className="apple-island-header">
-      {/* Left: Brand + Market Status */}
-      <div className="apple-header-left">
-        <Link href="/" style={{ textDecoration: "none", color: "inherit" }}>
-          <MyWealthLogo size={42} textSize={18} />
-        </Link>
+    <>
+      <header className="apple-island-header">
+        {/* Left: Brand + Market Status */}
+        <div className="apple-header-left">
+          <Link href="/" style={{ textDecoration: "none", color: "inherit" }}>
+            <MyWealthLogo size={42} textSize={18} />
+          </Link>
 
-        {/* Dual Live Stock Market Timings Capsule */}
-        <div
-          className="apple-market-header-capsule"
-          onClick={() => setMarketModal(true)}
-          title="Stock Market Trading Sessions • Click for live hours & schedule"
-        >
+          {/* Dual Live Stock Market Timings Capsule */}
           <div
-            className="apple-market-capsule-item"
-            title={`${indianMarket.marketName}: ${indianMarket.label} • ${indianMarket.detail}`}
+            className="apple-market-header-capsule"
+            onClick={() => setMarketModal(true)}
+            title="Stock Market Trading Sessions • Click for live hours & schedule"
           >
-            {indianMarket.status === "LIVE" ? (
-              <>
-                <span className="apple-live-radar-wrap">
-                  <span className="apple-live-radar-ping" />
-                  <span className="apple-live-radar-core" />
-                </span>
-                <span className="apple-market-code">NSE</span>
-                <span className="apple-market-state live">LIVE</span>
-              </>
-            ) : (
-              <>
-                <span
-                  className={`apple-live-dot ${
-                    indianMarket.isOpen
-                      ? "pre-mkt"
+            <div
+              className="apple-market-capsule-item"
+              title={`${indianMarket.marketName}: ${indianMarket.label} • ${indianMarket.detail}`}
+            >
+              {indianMarket.status === "LIVE" ? (
+                <>
+                  <span className="apple-live-radar-wrap">
+                    <span className="apple-live-radar-ping" />
+                    <span className="apple-live-radar-core" />
+                  </span>
+                  <span className="apple-market-code">NSE</span>
+                  <span className="apple-market-state live">LIVE</span>
+                </>
+              ) : (
+                <>
+                  <span
+                    className={`apple-live-dot ${indianMarket.isOpen
+                        ? "pre-mkt"
+                        : indianMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                      }`}
+                  />
+                  <span className="apple-market-code">NSE</span>
+                  <span
+                    className={`apple-market-state ${indianMarket.isOpen
+                        ? "live"
+                        : indianMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                      }`}
+                  >
+                    {indianMarket.status === "PRE-MARKET"
+                      ? "PRE"
                       : indianMarket.status === "HOLIDAY"
-                      ? "holiday"
-                      : "closed"
-                  }`}
-                />
-                <span className="apple-market-code">NSE</span>
-                <span
-                  className={`apple-market-state ${
-                    indianMarket.isOpen
-                      ? "live"
-                      : indianMarket.status === "HOLIDAY"
-                      ? "holiday"
-                      : "closed"
-                  }`}
-                >
-                  {indianMarket.status === "PRE-MARKET"
-                    ? "PRE"
-                    : indianMarket.status === "HOLIDAY"
-                    ? "HOLIDAY"
-                    : "CLOSED"}
-                </span>
-              </>
-            )}
-          </div>
-          <span className="apple-capsule-divider">|</span>
-          <div
-            className="apple-market-capsule-item"
-            title={`${usMarket.marketName}: ${usMarket.label} • ${usMarket.detail}`}
-          >
-            {usMarket.status === "LIVE" ? (
-              <>
-                <span className="apple-live-radar-wrap">
-                  <span className="apple-live-radar-ping" />
-                  <span className="apple-live-radar-core" />
-                </span>
-                <span className="apple-market-code">NYSE</span>
-                <span className="apple-market-state live">LIVE</span>
-              </>
-            ) : (
-              <>
-                <span
-                  className={`apple-live-dot ${
-                    usMarket.isOpen
-                      ? "pre-mkt"
-                      : usMarket.status === "HOLIDAY"
-                      ? "holiday"
-                      : "closed"
-                  }`}
-                />
-                <span className="apple-market-code">NYSE</span>
-                <span
-                  className={`apple-market-state ${
-                    usMarket.isOpen
-                      ? "live"
-                      : usMarket.status === "HOLIDAY"
-                      ? "holiday"
-                      : "closed"
-                  }`}
-                >
-                  {usMarket.status === "PRE-MARKET"
-                    ? "PRE"
-                    : usMarket.status === "AFTER-HOURS"
-                    ? "AFTER"
-                    : usMarket.status === "HOLIDAY"
-                    ? "HOLIDAY"
-                    : "CLOSED"}
-                </span>
-              </>
-            )}
+                        ? "HOLIDAY"
+                        : "CLOSED"}
+                  </span>
+                </>
+              )}
+            </div>
+            <span className="apple-capsule-divider">|</span>
+            <div
+              className="apple-market-capsule-item"
+              title={`${usMarket.marketName}: ${usMarket.label} • ${usMarket.detail}`}
+            >
+              {usMarket.status === "LIVE" ? (
+                <>
+                  <span className="apple-live-radar-wrap">
+                    <span className="apple-live-radar-ping" />
+                    <span className="apple-live-radar-core" />
+                  </span>
+                  <span className="apple-market-code">NYSE</span>
+                  <span className="apple-market-state live">LIVE</span>
+                </>
+              ) : (
+                <>
+                  <span
+                    className={`apple-live-dot ${usMarket.isOpen
+                        ? "pre-mkt"
+                        : usMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                      }`}
+                  />
+                  <span className="apple-market-code">NYSE</span>
+                  <span
+                    className={`apple-market-state ${usMarket.isOpen
+                        ? "live"
+                        : usMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                      }`}
+                  >
+                    {usMarket.status === "PRE-MARKET"
+                      ? "PRE"
+                      : usMarket.status === "AFTER-HOURS"
+                        ? "AFTER"
+                        : usMarket.status === "HOLIDAY"
+                          ? "HOLIDAY"
+                          : "CLOSED"}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Center: Apple Segmented Pill Switcher (Route Navigation) */}
-      <nav className="apple-segmented-nav" aria-label="Main Navigation">
+        {/* Right: Theme Toggle + Currency Toggle + DB Setup */}
+        <div className="apple-header-right">
+          <IosThemeToggle
+            isDark={theme === "dark"}
+            onToggle={toggleTheme}
+          />
+          <IosCurrencyToggle
+            checked={showUsdInRupees}
+            onToggle={toggleUsdInRupees}
+            rate={usdInrRate}
+          />
+          <button
+            type="button"
+            className="apple-circle-icon-btn"
+            title="PostgreSQL Configuration"
+            onClick={() => setDbModal(true)}
+          >
+            <Database size={15} />
+          </button>
+          {currentUserId ? (
+            <div
+              className="apple-user-combo-pill"
+              title={`Signed in as ${currentUserId.toUpperCase()} (Click to sign out)`}
+              suppressHydrationWarning
+            >
+              <div
+                className="apple-combo-user-part"
+                onClick={() => handleLogout()}
+                style={{ cursor: "pointer" }}
+                title="Click to sign out"
+              >
+                <User size={13} strokeWidth={2.2} />
+                <span className="apple-user-label" suppressHydrationWarning>
+                  {currentUserId.toUpperCase()}
+                </span>
+              </div>
+              <span className="apple-combo-divider" aria-hidden="true" />
+              <button
+                type="button"
+                className="apple-combo-signout-btn"
+                title={isLoggingOut ? "Signing out…" : `Sign Out (${currentUserId.toUpperCase()})`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleLogout();
+                }}
+                disabled={isLoggingOut}
+                aria-label="Sign out"
+                suppressHydrationWarning
+              >
+                {isLoggingOut ? <Loader2 size={13} className="apple-auth-spin" /> : <LogOut size={13} strokeWidth={2.2} />}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="apple-circle-icon-btn apple-signout-btn"
+              title={isLoggingOut ? "Signing out…" : "Lock & Sign Out"}
+              onClick={() => handleLogout()}
+              disabled={isLoggingOut}
+              aria-label="Sign out"
+              suppressHydrationWarning
+            >
+              {isLoggingOut ? <Loader2 size={14} className="apple-auth-spin" /> : <LogOut size={14} />}
+            </button>
+          )}
+        </div>
+
+        {/* Route Navigation Luminous Micro-Glow Track */}
+        <div className="apple-header-glow-track" aria-hidden="true">
+          <div key={pathname} className="apple-header-glow-pulse" />
+        </div>
+      </header>
+
+      {/* Bottom Floating iOS Liquid Glass Dock */}
+      <nav className="ios-bottom-dock" aria-label="Main Navigation">
         {navigation.map(({ name, href, icon: Icon }) => {
           const isTabActive = pathname === href;
           return (
             <Link
               key={name}
               href={href}
-              className={`apple-nav-pill ${isTabActive ? "active" : ""}`}
+              className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
               style={{ textDecoration: "none" }}
             >
-              <Icon size={14} strokeWidth={isTabActive ? 2.4 : 1.8} />
-              <span className="apple-nav-pill-text">{name}</span>
+              <Icon size={16} strokeWidth={isTabActive ? 2.4 : 1.9} />
+              <span className="ios-dock-label">{name}</span>
             </Link>
           );
         })}
       </nav>
-
-      {/* Right: Theme Toggle + Currency Toggle + DB Setup */}
-      <div className="apple-header-right">
-        <IosThemeToggle
-          isDark={theme === "dark"}
-          onToggle={toggleTheme}
-        />
-        <IosCurrencyToggle
-          checked={showUsdInRupees}
-          onToggle={toggleUsdInRupees}
-          rate={usdInrRate}
-        />
-        <button
-          type="button"
-          className="apple-circle-icon-btn"
-          title="PostgreSQL Configuration"
-          onClick={() => setDbModal(true)}
-        >
-          <Database size={15} />
-        </button>
-        {currentUserId ? (
-          <div
-            className="apple-user-combo-pill"
-            title={`Signed in as ${currentUserId.toUpperCase()} (Click to sign out)`}
-            suppressHydrationWarning
-          >
-            <div
-              className="apple-combo-user-part"
-              onClick={() => handleLogout()}
-              style={{ cursor: "pointer" }}
-              title="Click to sign out"
-            >
-              <User size={13} strokeWidth={2.2} />
-              <span className="apple-user-label" suppressHydrationWarning>
-                {currentUserId.toUpperCase()}
-              </span>
-            </div>
-            <span className="apple-combo-divider" aria-hidden="true" />
-            <button
-              type="button"
-              className="apple-combo-signout-btn"
-              title={isLoggingOut ? "Signing out…" : `Sign Out (${currentUserId.toUpperCase()})`}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleLogout();
-              }}
-              disabled={isLoggingOut}
-              aria-label="Sign out"
-              suppressHydrationWarning
-            >
-              {isLoggingOut ? <Loader2 size={13} className="apple-auth-spin" /> : <LogOut size={13} strokeWidth={2.2} />}
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="apple-circle-icon-btn apple-signout-btn"
-            title={isLoggingOut ? "Signing out…" : "Lock & Sign Out"}
-            onClick={() => handleLogout()}
-            disabled={isLoggingOut}
-            aria-label="Sign out"
-            suppressHydrationWarning
-          >
-            {isLoggingOut ? <Loader2 size={14} className="apple-auth-spin" /> : <LogOut size={14} />}
-          </button>
-        )}
-      </div>
-
-      {/* Route Navigation Luminous Micro-Glow Track */}
-      <div className="apple-header-glow-track" aria-hidden="true">
-        <div key={pathname} className="apple-header-glow-pulse" />
-      </div>
-    </header>
+    </>
   );
 });
