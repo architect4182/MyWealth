@@ -194,97 +194,97 @@ export const Header = React.memo(function Header({
               onClick={() => setMarketModal(true)}
               title="Stock Market Trading Sessions • Click for live hours & schedule"
             >
-            <div
-              className="apple-market-capsule-item"
-              title={`${indianMarket.marketName}: ${indianMarket.label} • ${indianMarket.detail}`}
-            >
-              {indianMarket.status === "LIVE" ? (
-                <>
-                  <span className="apple-live-radar-wrap">
-                    <span className="apple-live-radar-ping" />
-                    <span className="apple-live-radar-core" />
-                  </span>
-                  <span className="apple-market-code">NSE</span>
-                  <span className="apple-market-state live">LIVE</span>
-                </>
-              ) : (
-                <>
-                  <span
-                    className={`apple-live-dot ${indianMarket.isOpen
-                      ? "pre-mkt"
-                      : indianMarket.status === "HOLIDAY"
-                        ? "holiday"
-                        : "closed"
-                      }`}
-                  />
-                  <span className="apple-market-code">NSE</span>
-                  <span
-                    className={`apple-market-state ${indianMarket.isOpen
-                      ? "live"
-                      : indianMarket.status === "HOLIDAY"
-                        ? "holiday"
-                        : "closed"
-                      }`}
-                  >
-                    {indianMarket.status === "PRE-MARKET"
-                      ? "PRE"
-                      : indianMarket.status === "HOLIDAY"
-                        ? "HOLIDAY"
-                        : "CLOSED"}
-                  </span>
-                </>
-              )}
-            </div>
-            <span className="apple-capsule-divider">|</span>
-            <div
-              className="apple-market-capsule-item"
-              title={`${usMarket.marketName}: ${usMarket.label} • ${usMarket.detail}`}
-            >
-              {usMarket.status === "LIVE" ? (
-                <>
-                  <span className="apple-live-radar-wrap">
-                    <span className="apple-live-radar-ping" />
-                    <span className="apple-live-radar-core" />
-                  </span>
-                  <span className="apple-market-code">NYSE</span>
-                  <span className="apple-market-state live">LIVE</span>
-                </>
-              ) : (
-                <>
-                  <span
-                    className={`apple-live-dot ${usMarket.isOpen
-                      ? "pre-mkt"
-                      : usMarket.status === "HOLIDAY"
-                        ? "holiday"
-                        : "closed"
-                      }`}
-                  />
-                  <span className="apple-market-code">NYSE</span>
-                  <span
-                    className={`apple-market-state ${usMarket.isOpen
-                      ? "live"
-                      : usMarket.status === "HOLIDAY"
-                        ? "holiday"
-                        : "closed"
-                      }`}
-                  >
-                    {usMarket.status === "PRE-MARKET"
-                      ? "PRE"
-                      : usMarket.status === "AFTER-HOURS"
-                        ? "AFTER"
-                        : usMarket.status === "HOLIDAY"
+              <div
+                className="apple-market-capsule-item"
+                title={`${indianMarket.marketName}: ${indianMarket.label} • ${indianMarket.detail}`}
+              >
+                {indianMarket.status === "LIVE" ? (
+                  <>
+                    <span className="apple-live-radar-wrap">
+                      <span className="apple-live-radar-ping" />
+                      <span className="apple-live-radar-core" />
+                    </span>
+                    <span className="apple-market-code">NSE</span>
+                    <span className="apple-market-state live">LIVE</span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={`apple-live-dot ${indianMarket.isOpen
+                        ? "pre-mkt"
+                        : indianMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                        }`}
+                    />
+                    <span className="apple-market-code">NSE</span>
+                    <span
+                      className={`apple-market-state ${indianMarket.isOpen
+                        ? "live"
+                        : indianMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                        }`}
+                    >
+                      {indianMarket.status === "PRE-MARKET"
+                        ? "PRE"
+                        : indianMarket.status === "HOLIDAY"
                           ? "HOLIDAY"
                           : "CLOSED"}
-                  </span>
-                </>
-              )}
-            </div>
+                    </span>
+                  </>
+                )}
+              </div>
+              <span className="apple-capsule-divider">|</span>
+              <div
+                className="apple-market-capsule-item"
+                title={`${usMarket.marketName}: ${usMarket.label} • ${usMarket.detail}`}
+              >
+                {usMarket.status === "LIVE" ? (
+                  <>
+                    <span className="apple-live-radar-wrap">
+                      <span className="apple-live-radar-ping" />
+                      <span className="apple-live-radar-core" />
+                    </span>
+                    <span className="apple-market-code">NYSE</span>
+                    <span className="apple-market-state live">LIVE</span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={`apple-live-dot ${usMarket.isOpen
+                        ? "pre-mkt"
+                        : usMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                        }`}
+                    />
+                    <span className="apple-market-code">NYSE</span>
+                    <span
+                      className={`apple-market-state ${usMarket.isOpen
+                        ? "live"
+                        : usMarket.status === "HOLIDAY"
+                          ? "holiday"
+                          : "closed"
+                        }`}
+                    >
+                      {usMarket.status === "PRE-MARKET"
+                        ? "PRE"
+                        : usMarket.status === "AFTER-HOURS"
+                          ? "AFTER"
+                          : usMarket.status === "HOLIDAY"
+                            ? "HOLIDAY"
+                            : "CLOSED"}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>
 
         {/* Right: Theme Toggle + Currency Toggle + DB Setup */}
-        <div className="apple-header-right">fix t
+        <div className="apple-header-right">
           <IosThemeToggle
             isDark={theme === "dark"}
             onToggle={toggleTheme}
@@ -357,91 +357,91 @@ export const Header = React.memo(function Header({
       </header>
 
       {/* Bottom Floating iOS 26 Clear Liquid Glass Dock */}
-        <div
-          ref={dockWrapRef}
-          className={`ios-dock-wrap ${!isDockVisible && !addMenuOpen ? "is-hidden" : ""}`}
-        >
-          {addMenuOpen && (
-            <div className="ios-dock-add-menu" role="menu" aria-label="Add investment options">
-              <button
-                type="button"
-                role="menuitem"
-                className="ios-dock-add-item"
-                onClick={() => handleOpenAddType("Indian Equities")}
-              >
-                <span className="ios-dock-add-item-icon stocks">
-                  <TrendingUp size={16} strokeWidth={2.3} />
-                </span>
-                <span className="ios-dock-add-item-text">
-                  <strong>Stocks &amp; Equities</strong>
-                  <small>NSE / BSE &amp; US Stocks</small>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="menuitem"
-                className="ios-dock-add-item"
-                onClick={() => handleOpenAddType("Mutual Funds")}
-              >
-                <span className="ios-dock-add-item-icon mf">
-                  <Wallet size={16} strokeWidth={2.3} />
-                </span>
-                <span className="ios-dock-add-item-text">
-                  <strong>Mutual Funds</strong>
-                  <small>SIP &amp; Lumpsum AMFI</small>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="menuitem"
-                className="ios-dock-add-item"
-                onClick={() => handleOpenAddType("FD / RD")}
-              >
-                <span className="ios-dock-add-item-icon fdrd">
-                  <Building2 size={16} strokeWidth={2.3} />
-                </span>
-                <span className="ios-dock-add-item-text">
-                  <strong>FD / RD Deposits</strong>
-                  <small>Fixed &amp; Recurring Bank Rates</small>
-                </span>
-              </button>
-            </div>
-          )}
-
-          <nav className="ios-bottom-dock" aria-label="Main Navigation">
-            <span className="ios-dock-sheen" aria-hidden="true" />
-            {navigation.map(({ name, href, icon: Icon }) => {
-              const isTabActive = pathname === href;
-              return (
-                <Link
-                  key={name}
-                  href={href}
-                  className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
-                  style={{ textDecoration: "none" }}
-                  aria-label={name}
-                  title={name}
-                >
-                  <Icon size={18} strokeWidth={isTabActive ? 2.4 : 1.9} className="ios-dock-icon" />
-                  <span className="ios-dock-label">{name}</span>
-                </Link>
-              );
-            })}
-            <span className="ios-dock-divider" aria-hidden="true" />
+      <div
+        ref={dockWrapRef}
+        className={`ios-dock-wrap ${!isDockVisible && !addMenuOpen ? "is-hidden" : ""}`}
+      >
+        {addMenuOpen && (
+          <div className="ios-dock-add-menu" role="menu" aria-label="Add investment options">
             <button
               type="button"
-              className={`ios-dock-pill ios-dock-add-btn ${addMenuOpen ? "is-open" : ""}`}
-              aria-label={addMenuOpen ? "Close Add Menu" : "Add Investment"}
-              aria-expanded={addMenuOpen}
-              title="Add Investment"
-              onClick={() => setAddMenuOpen((prev) => !prev)}
+              role="menuitem"
+              className="ios-dock-add-item"
+              onClick={() => handleOpenAddType("Indian Equities")}
             >
-              <Plus size={18} strokeWidth={2.5} className="ios-dock-icon ios-dock-plus-icon" />
-              <span className="ios-dock-label">{addMenuOpen ? "Close" : "Add"}</span>
+              <span className="ios-dock-add-item-icon stocks">
+                <TrendingUp size={16} strokeWidth={2.3} />
+              </span>
+              <span className="ios-dock-add-item-text">
+                <strong>Stocks &amp; Equities</strong>
+                <small>NSE / BSE &amp; US Stocks</small>
+              </span>
             </button>
-          </nav>
-        </div>
-      </>
-      );
+
+            <button
+              type="button"
+              role="menuitem"
+              className="ios-dock-add-item"
+              onClick={() => handleOpenAddType("Mutual Funds")}
+            >
+              <span className="ios-dock-add-item-icon mf">
+                <Wallet size={16} strokeWidth={2.3} />
+              </span>
+              <span className="ios-dock-add-item-text">
+                <strong>Mutual Funds</strong>
+                <small>SIP &amp; Lumpsum AMFI</small>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              className="ios-dock-add-item"
+              onClick={() => handleOpenAddType("FD / RD")}
+            >
+              <span className="ios-dock-add-item-icon fdrd">
+                <Building2 size={16} strokeWidth={2.3} />
+              </span>
+              <span className="ios-dock-add-item-text">
+                <strong>FD / RD Deposits</strong>
+                <small>Fixed &amp; Recurring Bank Rates</small>
+              </span>
+            </button>
+          </div>
+        )}
+
+        <nav className="ios-bottom-dock" aria-label="Main Navigation">
+          <span className="ios-dock-sheen" aria-hidden="true" />
+          {navigation.map(({ name, href, icon: Icon }) => {
+            const isTabActive = pathname === href;
+            return (
+              <Link
+                key={name}
+                href={href}
+                className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
+                style={{ textDecoration: "none" }}
+                aria-label={name}
+                title={name}
+              >
+                <Icon size={18} strokeWidth={isTabActive ? 2.4 : 1.9} className="ios-dock-icon" />
+                <span className="ios-dock-label">{name}</span>
+              </Link>
+            );
+          })}
+          <span className="ios-dock-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className={`ios-dock-pill ios-dock-add-btn ${addMenuOpen ? "is-open" : ""}`}
+            aria-label={addMenuOpen ? "Close Add Menu" : "Add Investment"}
+            aria-expanded={addMenuOpen}
+            title="Add Investment"
+            onClick={() => setAddMenuOpen((prev) => !prev)}
+          >
+            <Plus size={18} strokeWidth={2.5} className="ios-dock-icon ios-dock-plus-icon" />
+            <span className="ios-dock-label">{addMenuOpen ? "Close" : "Add"}</span>
+          </button>
+        </nav>
+      </div>
+    </>
+  );
 });
