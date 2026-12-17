@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -15,6 +15,8 @@ import {
   Sun,
   Moon,
   Plus,
+  TrendingUp,
+  Building2,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { MyWealthLogo } from "@/components/MyWealthLogo";
@@ -96,6 +98,62 @@ export const Header = React.memo(function Header({
   setShowSidePanel?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const pathname = usePathname();
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [isDockVisible, setIsDockVisible] = useState(true);
+  const dockWrapRef = useRef<HTMLDivElement>(null);
+  const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    setAddMenuOpen(false);
+    setIsDockVisible(true);
+  }, [pathname]);
+
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY || document.documentElement.scrollTop || 0;
+        const diff = currentY - lastScrollYRef.current;
+        if (!addMenuOpen) {
+          if (diff > 6 && currentY > 40) {
+            setIsDockVisible(false);
+          } else if (diff < -6 || currentY <= 40) {
+            setIsDockVisible(true);
+          }
+        }
+        lastScrollYRef.current = currentY;
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [addMenuOpen]);
+
+  useEffect(() => {
+    if (!addMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dockWrapRef.current && !dockWrapRef.current.contains(e.target as Node)) {
+        setAddMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAddMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [addMenuOpen]);
+
+  const handleOpenAddType = (cat: "Indian Equities" | "Mutual Funds" | "FD / RD") => {
+    setAddMenuOpen(false);
+    setDefaultCategory(cat);
+    setModal(true);
+  };
   const {
     indianMarket,
     usMarket,
@@ -297,45 +355,91 @@ export const Header = React.memo(function Header({
       </header>
 
       {/* Bottom Floating iOS 26 Clear Liquid Glass Dock */}
-      <nav className="ios-bottom-dock" aria-label="Main Navigation">
-        <span className="ios-dock-sheen" aria-hidden="true" />
-        {navigation.map(({ name, href, icon: Icon }) => {
-          const isTabActive = pathname === href;
-          return (
-            <Link
-              key={name}
-              href={href}
-              className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
-              style={{ textDecoration: "none" }}
-              aria-label={name}
-              title={name}
-            >
-              <Icon size={18} strokeWidth={isTabActive ? 2.4 : 1.9} className="ios-dock-icon" />
-              <span className="ios-dock-label">{name}</span>
-            </Link>
-          );
-        })}
-        <span className="ios-dock-divider" aria-hidden="true" />
-        <button
-          type="button"
-          className="ios-dock-pill ios-dock-add-btn"
-          aria-label="Add Investment"
-          title="Add Investment"
-          onClick={() => {
-            if (pathname === "/fd-rd") {
-              setDefaultCategory("FD / RD");
-            } else if (pathname === "/mutual-funds") {
-              setDefaultCategory("Mutual Funds");
-            } else {
-              setDefaultCategory("Indian Equities");
-            }
-            setModal(true);
-          }}
+        <div
+          ref={dockWrapRef}
+          className={`ios-dock-wrap ${!isDockVisible && !addMenuOpen ? "is-hidden" : ""}`}
         >
-          <Plus size={18} strokeWidth={2.5} className="ios-dock-icon" />
-          <span className="ios-dock-label">Add</span>
-        </button>
-      </nav>
-    </>
-  );
+          {addMenuOpen && (
+            <div className="ios-dock-add-menu" role="menu" aria-label="Add investment options">
+              <button
+                type="button"
+                role="menuitem"
+                className="ios-dock-add-item"
+                onClick={() => handleOpenAddType("Indian Equities")}
+              >
+                <span className="ios-dock-add-item-icon stocks">
+                  <TrendingUp size={16} strokeWidth={2.3} />
+                </span>
+                <span className="ios-dock-add-item-text">
+                  <strong>Stocks &amp; Equities</strong>
+                  <small>NSE / BSE &amp; US Stocks</small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                className="ios-dock-add-item"
+                onClick={() => handleOpenAddType("Mutual Funds")}
+              >
+                <span className="ios-dock-add-item-icon mf">
+                  <Wallet size={16} strokeWidth={2.3} />
+                </span>
+                <span className="ios-dock-add-item-text">
+                  <strong>Mutual Funds</strong>
+                  <small>SIP &amp; Lumpsum AMFI</small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                className="ios-dock-add-item"
+                onClick={() => handleOpenAddType("FD / RD")}
+              >
+                <span className="ios-dock-add-item-icon fdrd">
+                  <Building2 size={16} strokeWidth={2.3} />
+                </span>
+                <span className="ios-dock-add-item-text">
+                  <strong>FD / RD Deposits</strong>
+                  <small>Fixed &amp; Recurring Bank Rates</small>
+                </span>
+              </button>
+            </div>
+          )}
+
+          <nav className="ios-bottom-dock" aria-label="Main Navigation">
+            <span className="ios-dock-sheen" aria-hidden="true" />
+            {navigation.map(({ name, href, icon: Icon }) => {
+              const isTabActive = pathname === href;
+              return (
+                <Link
+                  key={name}
+                  href={href}
+                  className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
+                  style={{ textDecoration: "none" }}
+                  aria-label={name}
+                  title={name}
+                >
+                  <Icon size={18} strokeWidth={isTabActive ? 2.4 : 1.9} className="ios-dock-icon" />
+                  <span className="ios-dock-label">{name}</span>
+                </Link>
+              );
+            })}
+            <span className="ios-dock-divider" aria-hidden="true" />
+            <button
+              type="button"
+              className={`ios-dock-pill ios-dock-add-btn ${addMenuOpen ? "is-open" : ""}`}
+              aria-label={addMenuOpen ? "Close Add Menu" : "Add Investment"}
+              aria-expanded={addMenuOpen}
+              title="Add Investment"
+              onClick={() => setAddMenuOpen((prev) => !prev)}
+            >
+              <Plus size={18} strokeWidth={2.5} className="ios-dock-icon ios-dock-plus-icon" />
+              <span className="ios-dock-label">{addMenuOpen ? "Close" : "Add"}</span>
+            </button>
+          </nav>
+        </div>
+      </>
+      );
 });
