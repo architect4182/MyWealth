@@ -30,15 +30,37 @@ async function queryClearbitDomain(query: string, preferIndian = false): Promise
       { next: { revalidate: 86400 } }
     );
     if (!res.ok) return null;
-    const data = (await res.json()) as Array<{ domain?: string; name?: string }>;
+    const data = (await res.json()) as Array<{ domain?: string; name?: string; logo?: string | null }>;
     if (!Array.isArray(data) || data.length === 0) return null;
+    // Only consider entries that actually have a logo (avoids dead domains with logo: null)
+    const withLogo = data.filter((item) => item?.domain && item?.logo);
+    if (withLogo.length === 0) return null;
     if (preferIndian) {
-      const indianMatch = data.find(
+      const indianMatch = withLogo.find(
         (item) => item?.domain && /(\.in|\.co\.in|\.sbi)$/i.test(item.domain)
       );
       if (indianMatch?.domain) return indianMatch.domain.toLowerCase();
     }
-    return data[0]?.domain ? data[0].domain.toLowerCase() : null;
+    return withLogo[0]?.domain ? withLogo[0].domain.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function queryWikipediaBrandDomain(query: string, preferIndian = false): Promise<string | null> {
+  if (!query || query.length < 2) return null;
+  try {
+    const res = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+        query
+      )}&srlimit=1&format=json&origin=*`,
+      { headers: { "User-Agent": "MyWealth/1.0" } }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const title = String(data?.query?.search?.[0]?.title || "").trim();
+    if (!title || title.toLowerCase() === query.toLowerCase()) return null;
+    return await queryClearbitDomain(title, preferIndian);
   } catch {
     return null;
   }
@@ -120,7 +142,8 @@ export async function GET(req: NextRequest) {
       (firstWord && firstWord.toLowerCase() !== cleaned.toLowerCase()
         ? await queryClearbitDomain(firstWord, preferIndian)
         : null) ||
-      (await queryYahooWebsiteDomain(ticker || cleaned));
+      (await queryYahooWebsiteDomain(ticker || cleaned)) ||
+      (await queryWikipediaBrandDomain(cleaned, preferIndian));
   }
 
   domainCache.set(cacheKey, resolved);
