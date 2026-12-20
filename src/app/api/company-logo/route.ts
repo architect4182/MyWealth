@@ -133,8 +133,14 @@ export async function GET(req: NextRequest) {
   if (category === "Mutual Funds") {
     resolved =
       (await queryClearbitDomain(`${cleaned} Mutual Fund`, true)) ||
-      (await queryClearbitDomain(cleaned, true)) ||
-      (firstWord ? await queryClearbitDomain(`${firstWord} Mutual Fund`, true) : null);
+      (await queryClearbitDomain(`${cleaned} Fund`, true)) ||
+      (await queryClearbitDomain(`${cleaned} AMC`, true)) ||
+      (firstWord
+        ? (await queryClearbitDomain(`${firstWord} Mutual Fund`, true)) ||
+          (await queryClearbitDomain(`${firstWord} Fund`, true))
+        : null) ||
+      (await queryWikipediaBrandDomain(`${cleaned} Mutual Fund`, true)) ||
+      (await queryClearbitDomain(cleaned, true));
   } else {
     resolved =
       (await queryClearbitDomain(cleaned, preferIndian)) ||

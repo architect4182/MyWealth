@@ -3140,7 +3140,7 @@ export function OperationResultModal() {
     if (!rawOperationResult?.isOpen) return;
     const timer = window.setTimeout(() => {
       closeOperationResult();
-    }, 3000);
+    }, 2000);
     return () => window.clearTimeout(timer);
   }, [
     rawOperationResult?.isOpen,
