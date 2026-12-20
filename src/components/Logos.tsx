@@ -136,6 +136,14 @@ export function getCompanyDomain(name: string, ticker: string = "", category?: A
     infosys: "infosys.com",
     wipro: "wipro.com",
     zomato: "zomato.com",
+    atomberg: "atomberg.com",
+    atombergtechnologies: "atomberg.com",
+    esds: "esds.co.in",
+    esdssoftwaresolution: "esds.co.in",
+    esdssoftwaresolutionl: "esds.co.in",
+    oravel: "oyorooms.com",
+    oravelstays: "oyorooms.com",
+    oyo: "oyorooms.com",
     eternal: "zomato.com",
     swiggy: "swiggy.com",
     paytm: "paytm.com",
@@ -269,6 +277,9 @@ export function getCompanyDomain(name: string, ticker: string = "", category?: A
     ["punjab national", "pnbindia.in"],
     ["bank of baroda", "bankofbaroda.in"],
     ["india post", "indiapost.gov.in"],
+    ["atomberg", "atomberg.com"],
+    ["esds", "esds.co.in"],
+    ["oravel", "oyorooms.com"],
     ["hsbc ", "hsbc.com"],
     ["pgim ", "pgim.com"],
     ["zerodha ", "zerodhafundhouse.com"],
@@ -320,6 +331,7 @@ export { getStockTicker } from "@/utils/tickers";
  * Enables instantaneous display for previously seen logos without network flicker
  */
 const loadedLogosCache = new Set<string>();
+const resolvedDomainsCache = new Map<string, string>();
 
 /**
  * Domains whose CompanyEnrich endpoint returns a generic grey monogram circle
@@ -382,9 +394,19 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
   ticker?: string;
   category?: AssetCategory;
 }) {
-  const domain = getCompanyDomain(name, ticker, category);
+  const initialDomain = getCompanyDomain(name, ticker, category);
+  const resolveCacheKey = `${name.toLowerCase()}|${ticker.toLowerCase()}`;
+  const [domain, setDomain] = useState<string>(
+    () => resolvedDomainsCache.get(resolveCacheKey) || initialDomain
+  );
   const [imgError, setImgError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(() => (domain ? loadedLogosCache.has(domain) : false));
+  const triedDynamicResolveRef = React.useRef(false);
+
+  useEffect(() => {
+    triedDynamicResolveRef.current = false;
+    setDomain(resolvedDomainsCache.get(resolveCacheKey) || initialDomain);
+  }, [resolveCacheKey, initialDomain]);
 
   // Dedicated crisp HDFC Mutual Fund AMC emblem (distinct from HDFC Bank stock)
   if (domain === "hdfcfund.com") {
@@ -527,14 +549,27 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
           decoding="async"
           onLoad={(e) => {
             const img = e.currentTarget;
-            // Reject Google S2's 16x16 default globe placeholder and fall back cleanly
-            if (
-              logoUrl.includes("google.com/s2/favicons") &&
-              img.naturalWidth <= 16 &&
-              img.naturalHeight <= 16
-            ) {
+            // Reject 16x16 or smaller default placeholder icons and try dynamic resolution
+            if (img.naturalWidth <= 16 && img.naturalHeight <= 16) {
               if (!useFallbackLogo && fallbackLogoUrl && fallbackLogoUrl !== logoUrl) {
                 setUseFallbackLogo(true);
+              } else if (!triedDynamicResolveRef.current && name) {
+                triedDynamicResolveRef.current = true;
+                fetch(
+                  `/api/company-logo?name=${encodeURIComponent(name)}&ticker=${encodeURIComponent(ticker)}`
+                )
+                  .then((r) => r.json())
+                  .then((d) => {
+                    if (d?.domain && d.domain !== domain) {
+                      resolvedDomainsCache.set(resolveCacheKey, d.domain);
+                      setDomain(d.domain);
+                      setUseFallbackLogo(false);
+                      setImgError(false);
+                    } else {
+                      setImgError(true);
+                    }
+                  })
+                  .catch(() => setImgError(true));
               } else {
                 setImgError(true);
               }
@@ -546,6 +581,23 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
           onError={() => {
             if (!useFallbackLogo && fallbackLogoUrl && fallbackLogoUrl !== logoUrl) {
               setUseFallbackLogo(true);
+            } else if (!triedDynamicResolveRef.current && name) {
+              triedDynamicResolveRef.current = true;
+              fetch(
+                `/api/company-logo?name=${encodeURIComponent(name)}&ticker=${encodeURIComponent(ticker)}`
+              )
+                .then((r) => r.json())
+                .then((d) => {
+                  if (d?.domain && d.domain !== domain) {
+                    resolvedDomainsCache.set(resolveCacheKey, d.domain);
+                    setDomain(d.domain);
+                    setUseFallbackLogo(false);
+                    setImgError(false);
+                  } else {
+                    setImgError(true);
+                  }
+                })
+                .catch(() => setImgError(true));
             } else {
               setImgError(true);
             }
