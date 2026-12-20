@@ -14,6 +14,8 @@ import {
   ChartNoAxesCombined,
   Repeat,
   Clock,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import { AssetPosition, AssetCategory } from "@/types/portfolio";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -153,6 +155,8 @@ export function HoldingsTableAndCards({
     setModal,
     setDefaultCategory,
     openAssetDetail,
+    startEditing,
+    setDeletingAsset,
   } = usePortfolio();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -566,9 +570,37 @@ export function HoldingsTableAndCards({
                     <span className="bento-card-broker-text">Direct Portfolio</span>
                   )}
 
-                  <span className="bento-card-inspect-link">
-                    Inspect Holding →
-                  </span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <button
+                      type="button"
+                      className="fdrd-action-btn"
+                      style={{ width: "26px", height: "26px" }}
+                      title={`Edit ${item.name}`}
+                      aria-label={`Edit ${item.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        startEditing(item);
+                      }}
+                    >
+                      <Pencil size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      className="fdrd-action-btn danger"
+                      style={{ width: "26px", height: "26px" }}
+                      title={`Delete ${item.name}`}
+                      aria-label={`Delete ${item.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeletingAsset(item);
+                      }}
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                    <span className="bento-card-inspect-link">
+                      Inspect Holding →
+                    </span>
+                  </div>
                 </div>
               </div>
             );
