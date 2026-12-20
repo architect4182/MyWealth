@@ -32,16 +32,15 @@ async function queryClearbitDomain(query: string, preferIndian = false): Promise
     if (!res.ok) return null;
     const data = (await res.json()) as Array<{ domain?: string; name?: string; logo?: string | null }>;
     if (!Array.isArray(data) || data.length === 0) return null;
-    // Only consider entries that actually have a logo (avoids dead domains with logo: null)
-    const withLogo = data.filter((item) => item?.domain && item?.logo);
-    if (withLogo.length === 0) return null;
+    const valid = data.filter((item) => Boolean(item?.domain));
+    if (valid.length === 0) return null;
     if (preferIndian) {
-      const indianMatch = withLogo.find(
+      const indianMatch = valid.find(
         (item) => item?.domain && /(\.in|\.co\.in|\.sbi)$/i.test(item.domain)
       );
       if (indianMatch?.domain) return indianMatch.domain.toLowerCase();
     }
-    return withLogo[0]?.domain ? withLogo[0].domain.toLowerCase() : null;
+    return valid[0]?.domain ? valid[0].domain.toLowerCase() : null;
   } catch {
     return null;
   }
@@ -139,11 +138,11 @@ export async function GET(req: NextRequest) {
   } else {
     resolved =
       (await queryClearbitDomain(cleaned, preferIndian)) ||
+      (await queryYahooWebsiteDomain(ticker || cleaned)) ||
+      (await queryWikipediaBrandDomain(cleaned, preferIndian)) ||
       (firstWord && firstWord.toLowerCase() !== cleaned.toLowerCase()
         ? await queryClearbitDomain(firstWord, preferIndian)
-        : null) ||
-      (await queryYahooWebsiteDomain(ticker || cleaned)) ||
-      (await queryWikipediaBrandDomain(cleaned, preferIndian));
+        : null);
   }
 
   domainCache.set(cacheKey, resolved);
