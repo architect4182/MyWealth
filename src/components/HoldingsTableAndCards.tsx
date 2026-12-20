@@ -382,10 +382,13 @@ export function HoldingsTableAndCards({
                 ? item.investedAmount
                 : item.quantity * item.buyPrice;
             const currentVal = item.quantity * item.currentPrice;
-            const pnl = currentVal - investedVal;
-            const pnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
+            const rawPnl = currentVal - investedVal;
+            const pnl = Math.abs(rawPnl) < 0.005 ? 0 : rawPnl;
+            const rawPnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
+            const pnlPct = Math.abs(rawPnlPct) < 0.005 ? 0 : rawPnlPct;
             const unitGain = item.currentPrice - item.buyPrice;
-            const unitGainPct = item.buyPrice > 0 ? (unitGain / item.buyPrice) * 100 : 0;
+            const rawUnitGainPct = item.buyPrice > 0 ? (unitGain / item.buyPrice) * 100 : 0;
+            const unitGainPct = Math.abs(rawUnitGainPct) < 0.005 ? 0 : rawUnitGainPct;
             const cmpStr =
               item.currency === "USD"
                 ? `$${item.currentPrice.toFixed(2)}`
@@ -631,8 +634,10 @@ export function HoldingsTableAndCards({
                     ? item.investedAmount
                     : (item.quantity * item.buyPrice);
                   const currentVal = item.quantity * item.currentPrice;
-                  const pnl = currentVal - investedVal;
-                  const pnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
+                  const rawPnl = currentVal - investedVal;
+                  const pnl = Math.abs(rawPnl) < 0.005 ? 0 : rawPnl;
+                  const rawPnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
+                  const pnlPct = Math.abs(rawPnlPct) < 0.005 ? 0 : rawPnlPct;
 
                   return (
                     <tr
