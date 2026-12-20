@@ -2,9 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 
 const domainCache = new Map<string, string | null>();
 
-function cleanCompanyQuery(raw: string): string {
-  return raw
-    .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, " ")
+function cleanCompanyQuery(raw: string, category?: string): string {
+  const base = raw.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, " ");
+  if (category === "Mutual Funds") {
+    return base
+      .replace(
+        /\b(direct|regular|plan|option|growth|idcw|dividend|payout|reinvestment|nifty|sensex|50|100|150|250|500|index|flexi|cap|mid|midcap|small|smallcap|large|largecap|elss|bluechip|focused|contra|balanced|advantage|hybrid|debt|liquid|overnight|opportunities|digital|india|fund|scheme|mutual|amc)\b/gi,
+        ""
+      )
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  return base
     .replace(
       /\b(limited|ltd|corporation|corp|incorporated|inc|holdings|company|co|group|plc|pvt|private|l)\b/gi,
       ""
@@ -13,7 +22,7 @@ function cleanCompanyQuery(raw: string): string {
     .trim();
 }
 
-async function queryClearbitDomain(query: string): Promise<string | null> {
+async function queryClearbitDomain(query: string, preferIndian = false): Promise<string | null> {
   if (!query || query.length < 2) return null;
   try {
     const res = await fetch(
@@ -22,8 +31,14 @@ async function queryClearbitDomain(query: string): Promise<string | null> {
     );
     if (!res.ok) return null;
     const data = (await res.json()) as Array<{ domain?: string; name?: string }>;
-    const first = Array.isArray(data) ? data[0] : null;
-    return first?.domain ? first.domain.toLowerCase() : null;
+    if (!Array.isArray(data) || data.length === 0) return null;
+    if (preferIndian) {
+      const indianMatch = data.find(
+        (item) => item?.domain && /(\.in|\.co\.in|\.sbi)$/i.test(item.domain)
+      );
+      if (indianMatch?.domain) return indianMatch.domain.toLowerCase();
+    }
+    return data[0]?.domain ? data[0].domain.toLowerCase() : null;
   } catch {
     return null;
   }
@@ -59,12 +74,12 @@ async function queryYahooWebsiteDomain(query: string): Promise<string | null> {
     const altName = String(quote?.shortname || quote?.longname || "");
     const parenMatch = altName.match(/\(([^)]+)\)/);
     if (parenMatch?.[1]) {
-      const fromParen = await queryClearbitDomain(parenMatch[1].trim());
+      const fromParen = await queryClearbitDomain(parenMatch[1].trim(), true);
       if (fromParen) return fromParen;
     }
     const cleanedAlt = cleanCompanyQuery(altName);
     if (cleanedAlt) {
-      return await queryClearbitDomain(cleanedAlt);
+      return await queryClearbitDomain(cleanedAlt, true);
     }
     return null;
   } catch {
@@ -76,8 +91,9 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const name = (searchParams.get("name") || "").trim();
   const ticker = (searchParams.get("ticker") || "").trim();
+  const category = (searchParams.get("category") || "").trim();
 
-  const cacheKey = `${name.toLowerCase()}|${ticker.toLowerCase()}`;
+  const cacheKey = `${name.toLowerCase()}|${ticker.toLowerCase()}|${category.toLowerCase()}`;
   if (!name && !ticker) {
     return NextResponse.json({ success: false, domain: null }, { status: 400 });
   }
@@ -87,15 +103,25 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: Boolean(cached), domain: cached });
   }
 
-  const cleaned = cleanCompanyQuery(name);
+  const preferIndian =
+    category === "Indian Equities" || category === "Mutual Funds" || category === "FD / RD";
+  const cleaned = cleanCompanyQuery(name, category);
   const firstWord = cleaned.split(/\s+/)[0] || "";
 
-  let resolved =
-    (await queryClearbitDomain(cleaned)) ||
-    (firstWord && firstWord.toLowerCase() !== cleaned.toLowerCase()
-      ? await queryClearbitDomain(firstWord)
-      : null) ||
-    (await queryYahooWebsiteDomain(ticker || cleaned));
+  let resolved: string | null = null;
+  if (category === "Mutual Funds") {
+    resolved =
+      (await queryClearbitDomain(`${cleaned} Mutual Fund`, true)) ||
+      (await queryClearbitDomain(cleaned, true)) ||
+      (firstWord ? await queryClearbitDomain(`${firstWord} Mutual Fund`, true) : null);
+  } else {
+    resolved =
+      (await queryClearbitDomain(cleaned, preferIndian)) ||
+      (firstWord && firstWord.toLowerCase() !== cleaned.toLowerCase()
+        ? await queryClearbitDomain(firstWord, preferIndian)
+        : null) ||
+      (await queryYahooWebsiteDomain(ticker || cleaned));
+  }
 
   domainCache.set(cacheKey, resolved);
 

@@ -151,7 +151,7 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
   category?: AssetCategory;
 }) {
   const initialDomain = getCompanyDomain(name, ticker, category);
-  const resolveCacheKey = `${name.toLowerCase()}|${ticker.toLowerCase()}`;
+  const resolveCacheKey = `${name.toLowerCase()}|${ticker.toLowerCase()}|${category || ""}`;
   const [domain, setDomain] = useState<string>(
     () => resolvedDomainsCache.get(resolveCacheKey) || initialDomain
   );
@@ -160,9 +160,47 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
   const triedDynamicResolveRef = React.useRef(false);
 
   useEffect(() => {
+    let active = true;
     triedDynamicResolveRef.current = false;
-    setDomain(resolvedDomainsCache.get(resolveCacheKey) || initialDomain);
-  }, [resolveCacheKey, initialDomain]);
+    const cached = resolvedDomainsCache.get(resolveCacheKey);
+    if (cached) {
+      setDomain(cached);
+      return () => {
+        active = false;
+      };
+    }
+
+    setDomain(initialDomain);
+    if (!name || category === "Gold & Fixed Income" || category === "Crypto") {
+      return () => {
+        active = false;
+      };
+    }
+
+    // Proactively resolve authentic domain via API so placeholder images never mask real logos
+    triedDynamicResolveRef.current = true;
+    fetch(
+      `/api/company-logo?name=${encodeURIComponent(name)}&ticker=${encodeURIComponent(
+        ticker
+      )}&category=${encodeURIComponent(category || "")}`
+    )
+      .then((r) => r.json())
+      .then((d) => {
+        if (!active) return;
+        if (d?.domain && d.domain !== initialDomain) {
+          resolvedDomainsCache.set(resolveCacheKey, d.domain);
+          setDomain(d.domain);
+          setImgError(false);
+        } else if (d?.domain) {
+          resolvedDomainsCache.set(resolveCacheKey, d.domain);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [resolveCacheKey, initialDomain, name, ticker, category]);
 
   // Dedicated crisp HDFC Mutual Fund AMC emblem (distinct from HDFC Bank stock)
   if (domain === "hdfcfund.com") {
