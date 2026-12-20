@@ -38,19 +38,35 @@ async function queryYahooWebsiteDomain(query: string): Promise<string | null> {
     );
     if (!searchRes.ok) return null;
     const searchData = await searchRes.json();
-    const symbol = searchData?.quotes?.[0]?.symbol;
+    const quote = searchData?.quotes?.[0];
+    const symbol = quote?.symbol;
     if (!symbol) return null;
 
     const profileRes = await fetch(
       `https://query1.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=assetProfile`,
       { headers: { "User-Agent": "Mozilla/5.0" } }
     );
-    if (!profileRes.ok) return null;
-    const profileData = await profileRes.json();
-    const website = profileData?.quoteSummary?.result?.[0]?.assetProfile?.website;
-    if (!website || typeof website !== "string") return null;
-    const hostname = new URL(website).hostname.replace(/^www\./i, "").toLowerCase();
-    return hostname || null;
+    if (profileRes.ok) {
+      const profileData = await profileRes.json();
+      const website = profileData?.quoteSummary?.result?.[0]?.assetProfile?.website;
+      if (website && typeof website === "string") {
+        const hostname = new URL(website).hostname.replace(/^www\./i, "").toLowerCase();
+        if (hostname) return hostname;
+      }
+    }
+
+    // Fallback: try Clearbit with Yahoo's shortname/longname (e.g. "PRISM LIFE (OYO)" -> "OYO")
+    const altName = String(quote?.shortname || quote?.longname || "");
+    const parenMatch = altName.match(/\(([^)]+)\)/);
+    if (parenMatch?.[1]) {
+      const fromParen = await queryClearbitDomain(parenMatch[1].trim());
+      if (fromParen) return fromParen;
+    }
+    const cleanedAlt = cleanCompanyQuery(altName);
+    if (cleanedAlt) {
+      return await queryClearbitDomain(cleanedAlt);
+    }
+    return null;
   } catch {
     return null;
   }

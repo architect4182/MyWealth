@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { AssetPosition, AssetCategory } from "@/types/portfolio";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { StockLogoAvatar, getStockTicker } from "@/components/Logos";
+import { StockLogoAvatar, getStockTicker, useResolvedStockTicker } from "@/components/Logos";
 import { MarketTimingBadge, getAssetMarketStatus } from "@/components/MarketBadge";
 import { getNextSipDate } from "@/utils/sip";
 import { getBrokerDestinationUrl } from "@/utils/brokers";
@@ -126,6 +126,11 @@ function getMarketSessionRank(category: AssetCategory, now: Date | null): number
 }
 
 export type SortField = "auto" | "pnl" | "value" | "invested" | "price" | "name";
+
+function ResolvedTickerText({ name, category }: { name: string; category?: string }) {
+  const ticker = useResolvedStockTicker(name, category);
+  return <>{ticker}</>;
+}
 
 export function HoldingsTableAndCards({
   assets,
@@ -435,7 +440,7 @@ export function HoldingsTableAndCards({
                         )}
                       </div>
                       <div className="bento-card-subtitle">
-                        <span>{ticker}</span>
+                        <span><ResolvedTickerText name={item.name} category={item.category} /></span>
                         <span>•</span>
                         <span>{item.category}</span>
                         {item.isSip && (
@@ -695,7 +700,9 @@ export function HoldingsTableAndCards({
                                 alignItems: "center",
                               }}
                             >
-                              <span className="apple-ticker-pill">{ticker}</span>
+                              <span className="apple-ticker-pill">
+                                <ResolvedTickerText name={item.name} category={item.category} />
+                              </span>
                               <span className="apple-category-pill">
                                 {item.category}
                               </span>

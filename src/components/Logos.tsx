@@ -18,313 +18,35 @@ export const COMPANY_LOGO_API = "https://api.companyenrich.com/logo";
  */
 export function getCompanyDomain(name: string, ticker: string = "", category?: AssetCategory): string {
   const trimmed = (name || ticker || "").trim();
-  if (!trimmed) return "google.com";
+  if (!trimmed) return "";
 
   // 1. Direct domain match (e.g. youtube.com, amazon.com)
   if (/^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?$/.test(trimmed)) {
     return trimmed.toLowerCase();
   }
 
-  const lowerName = trimmed.toLowerCase();
-  const isMutualFund =
-    category === "Mutual Funds" ||
-    /\b(mutual fund|direct plan|regular plan|idcw|growth option|index fund|flexi cap|mid cap|small cap|large cap|elss)\b/i.test(trimmed);
-
-  // 1b. Dedicated Mutual Fund AMC Domains (distinct from Parent Bank/Stock logos!)
-  if (isMutualFund) {
-    const mfAmcRules: Array<[string, string]> = [
-      ["hdfc", "hdfcfund.com"],
-      ["icici", "icicipruamc.com"],
-      ["sbi", "sbimf.com"],
-      ["axis", "axismf.com"],
-      ["kotak", "kotakmf.com"],
-      ["tata", "tatamutualfund.com"],
-      ["bajaj", "bajajamc.com"],
-      ["parag parikh", "ppfas.com"],
-      ["ppfas", "ppfas.com"],
-      ["navi", "navi.com"],
-      ["quant", "quantmutual.com"],
-      ["mirae", "miraeassetmf.co.in"],
-      ["nippon", "nipponindiaim.com"],
-      ["motilal", "motilaloswalmf.com"],
-      ["uti", "utimf.com"],
-      ["dsp", "dspim.com"],
-      ["bandhan", "bandhanmutual.com"],
-      ["edelweiss", "edelweissmf.com"],
-      ["aditya birla", "adityabirlacapital.com"],
-      ["canara robeco", "canararobeco.com"],
-      ["franklin", "franklintempletonindia.com"],
-      ["sundaram", "sundarammutual.com"],
-      ["whiteoak", "whiteoakamc.com"],
-      ["hsbc", "hsbc.com"],
-      ["pgim", "pgim.com"],
-      ["zerodha", "zerodhafundhouse.com"],
-      ["groww", "groww.in"],
-      ["360 one", "360.one"],
-      ["helios", "heliosmf.in"],
-      ["union", "unionmf.com"],
-      ["lic mf", "licmf.com"],
-    ];
-    for (const [needle, amcDomain] of mfAmcRules) {
-      if (lowerName.includes(needle)) {
-        return amcDomain;
-      }
-    }
-  }
-
   // 2. Clean legal entities, punctuation, and fund terms
   const clean = trimmed
     .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, " ")
     .replace(
-      /\b(limited|ltd|corporation|corp|incorporated|inc|holdings|company|co|group|plc|pvt|private|class a|class b|class c|shares|share|fund|etf)\b/gi,
+      /\b(limited|ltd|corporation|corp|incorporated|inc|holdings|company|co|group|plc|pvt|private|class a|class b|class c|shares|share|fund|etf|direct|regular|plan|growth|idcw|mutual|index|l)\b/gi,
       ""
     )
     .replace(/\s+/g, "")
     .toLowerCase();
 
-  // 3. Known alternate TLDs, brand prefixes, or parent brand entities
-  const domainOverrides: Record<string, string> = {
-    // Indian Banks & Financials
-    sbi: "sbi.co.in",
-    statebankofindia: "sbi.co.in",
-    sbin: "sbi.co.in",
-    hdfcbank: "hdfcbank.com",
-    icicibank: "icicibank.com",
-    axisbank: "axisbank.com",
-    kotakbank: "kotak.com",
-    kotakmahindrabank: "kotak.com",
-    idfcfirstbank: "idfcfirstbank.com",
-    idfcfirst: "idfcfirstbank.com",
-    indusindbank: "indusind.com",
-    indusind: "indusind.com",
-    yesbank: "yesbank.in",
-    punjabnationalbank: "pnbindia.in",
-    punjabnationalbankpnb: "pnbindia.in",
-    pnb: "pnbindia.in",
-    bankofbaroda: "bankofbaroda.in",
-    bankofbarodabob: "bankofbaroda.in",
-    bob: "bankofbaroda.in",
-    indiapost: "indiapost.gov.in",
-    indiapostpostoffice: "indiapost.gov.in",
-    bajfinance: "bajajfinserv.in",
-    bajajfinance: "bajajfinserv.in",
-    jiofin: "jio.com",
-    jiofinancialservices: "jio.com",
-    ireda: "ireda.in",
-    indianrenewableenergydev: "ireda.in",
-    indianrenewabledev: "ireda.in",
-    irfc: "irfc.co.in",
-    indianrailwayfinance: "irfc.co.in",
-    // Indian Equities
-    airtel: "airtel.in",
-    bhartiairtel: "airtel.in",
-    bhartiartl: "airtel.in",
-    reliance: "ril.com",
-    relianceindustries: "ril.com",
-    jio: "jio.com",
-    jioplatforms: "jio.com",
-    tcs: "tcs.com",
-    tataconsultancyservices: "tcs.com",
-    tatamotors: "tatamotors.com",
-    tmpv: "tatamotors.com",
-    tmcv: "tatamotors.com",
-    tatapower: "tatapower.com",
-    tatasteel: "tatasteel.com",
-    tataconsum: "tataconsumer.com",
-    tataconsumerproducts: "tataconsumer.com",
-    infy: "infosys.com",
-    infosys: "infosys.com",
-    wipro: "wipro.com",
-    zomato: "zomato.com",
-    atomberg: "atomberg.com",
-    atombergtechnologies: "atomberg.com",
-    esds: "esds.co.in",
-    esdssoftwaresolution: "esds.co.in",
-    esdssoftwaresolutionl: "esds.co.in",
-    oravel: "oyorooms.com",
-    oravelstays: "oyorooms.com",
-    oyo: "oyorooms.com",
-    eternal: "zomato.com",
-    swiggy: "swiggy.com",
-    paytm: "paytm.com",
-    one97communicationspaytm: "paytm.com",
-    one97commpaytm: "paytm.com",
-    itc: "itcportal.com",
-    lt: "larsentoubro.com",
-    larsentoubro: "larsentoubro.com",
-    hindunilvr: "hul.co.in",
-    hindustanunilever: "hul.co.in",
-    sunpharma: "sunpharma.com",
-    sunpharmaceutical: "sunpharma.com",
-    maruti: "marutisuzuki.com",
-    marutisuzuki: "marutisuzuki.com",
-    titan: "titan.co.in",
-    mm: "mahindra.com",
-    mahindramahindra: "mahindra.com",
-    adanient: "adani.com",
-    adanienterprises: "adani.com",
-    adaniports: "adaniports.com",
-    adaniportssez: "adaniports.com",
-    powergrid: "powergrid.in",
-    ntpc: "ntpc.co.in",
-    ongc: "ongcindia.com",
-    coalindia: "coalindia.in",
-    hal: "hal-india.co.in",
-    hindustanaeronautics: "hal-india.co.in",
-    bel: "bel-india.in",
-    bharatelectronics: "bel-india.in",
-    irctc: "irctc.co.in",
-    // Indian Mutual Fund AMCs
-    navi: "navi.com",
-    ppfas: "ppfas.com",
-    paragparikh: "ppfas.com",
-    quant: "quantmutual.com",
-    mirae: "miraeassetmf.co.in",
-    miraeasset: "miraeassetmf.co.in",
-    sbimf: "sbimf.com",
-    nippon: "nipponindiaim.com",
-    nipponindia: "nipponindiaim.com",
-    icicipru: "icicipruamc.com",
-    iciciprudential: "icicipruamc.com",
-    hdfcmf: "hdfcfund.com",
-    axismf: "axismf.com",
-    moswal: "motilaloswalmf.com",
-    motilaloswal: "motilaloswalmf.com",
-    utimf: "utimf.com",
-    uti: "utimf.com",
-    tatamf: "tatamutualfund.com",
-    kotakmf: "kotakmf.com",
-    dspmf: "dspim.com",
-    dsp: "dspim.com",
-    bandhan: "bandhanmutual.com",
-    edelweiss: "edelweissmf.com",
-    canararobeco: "canararobeco.com",
-    adityabirla: "adityabirlacapital.com",
-    whiteoak: "whiteoakamc.com",
-    sundaram: "sundarammutual.com",
-    franklin: "franklintempletonindia.com",
-    helios: "heliosmf.in",
-    zerodha: "zerodhafundhouse.com",
-    groww: "groww.in",
-    // US Equities & ETFs
-    alphabet: "google.com",
-    google: "google.com",
-    googl: "google.com",
-    meta: "meta.com",
-    metaplatforms: "meta.com",
-    broadcom: "broadcom.com",
-    avgo: "broadcom.com",
-    jpmorgan: "jpmorganchase.com",
-    jpm: "jpmorganchase.com",
-    jpmorganchase: "jpmorganchase.com",
-    berkshirehathaway: "berkshirehathaway.com",
-    brkb: "berkshirehathaway.com",
-    brka: "berkshirehathaway.com",
-    vanguard: "corporate.vanguard.com",
-    voo: "corporate.vanguard.com",
-    vti: "corporate.vanguard.com",
-    vgt: "corporate.vanguard.com",
-    vxus: "corporate.vanguard.com",
-    vug: "corporate.vanguard.com",
-    vtv: "corporate.vanguard.com",
-    vym: "corporate.vanguard.com",
-    vea: "corporate.vanguard.com",
-    vwo: "corporate.vanguard.com",
-    bnd: "corporate.vanguard.com",
-    qqq: "invesco.com",
-    qqqm: "invesco.com",
-    invesco: "invesco.com",
-    spy: "ssga.com",
-    splg: "ssga.com",
-    spdr: "ssga.com",
-    ishares: "ishares.com",
-    blackrock: "blackrock.com",
-    schwab: "schwab.com",
-    schd: "schwab.com",
-  };
-
   const tKey = ticker.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (domainOverrides[tKey]) return domainOverrides[tKey];
-  if (domainOverrides[clean]) return domainOverrides[clean];
-
-  // Match well-known Mutual Fund AMC & ETF prefixes when full scheme title includes index/plan words
-  const prefixRules: Array<[string, string]> = [
-    ["parag parikh", "ppfas.com"],
-    ["ppfas", "ppfas.com"],
-    ["navi ", "navi.com"],
-    ["quant ", "quantmutual.com"],
-    ["mirae asset", "miraeassetmf.co.in"],
-    ["sbi ", "sbimf.com"],
-    ["nippon india", "nipponindiaim.com"],
-    ["icici prudential", "icicibank.com"],
-    ["hdfc ", "hdfcbank.com"],
-    ["axis ", "axisbank.com"],
-    ["motilal oswal", "motilaloswalmf.com"],
-    ["uti ", "utimf.com"],
-    ["kotak ", "kotak.com"],
-    ["dsp ", "dspim.com"],
-    ["bandhan ", "bandhanmutual.com"],
-    ["edelweiss ", "edelweissmf.com"],
-    ["aditya birla", "adityabirlacapital.com"],
-    ["canara robeco", "canararobeco.com"],
-    ["franklin ", "franklintempletonindia.com"],
-    ["sundaram ", "sundarammutual.com"],
-    ["whiteoak", "whiteoakamc.com"],
-    ["bajaj finserv", "bajajfinserv.in"],
-    ["idfc", "idfcfirstbank.com"],
-    ["indusind", "indusind.com"],
-    ["yes bank", "yesbank.in"],
-    ["punjab national", "pnbindia.in"],
-    ["bank of baroda", "bankofbaroda.in"],
-    ["india post", "indiapost.gov.in"],
-    ["atomberg", "atomberg.com"],
-    ["esds", "esds.co.in"],
-    ["oravel", "oyorooms.com"],
-    ["hsbc ", "hsbc.com"],
-    ["pgim ", "pgim.com"],
-    ["zerodha ", "zerodhafundhouse.com"],
-    ["groww ", "groww.in"],
-    ["360 one", "360.one"],
-    ["helios ", "heliosmf.in"],
-    ["union ", "unionmf.com"],
-    ["lic mf", "licmf.com"],
-    ["tata digital", "tata.com"],
-    ["tata nifty", "tata.com"],
-    ["tata small", "tata.com"],
-    ["tata mid", "tata.com"],
-    ["tata flexi", "tata.com"],
-    ["zomato", "zomato.com"],
-    ["eternal", "zomato.com"],
-    ["paytm", "paytm.com"],
-    ["one 97", "paytm.com"],
-    ["mahindra & mahindra", "mahindra.com"],
-    ["adani ports", "adaniports.com"],
-    ["adani enterprises", "adani.com"],
-    ["indian renewable", "ireda.in"],
-    ["indian railway finance", "irfc.co.in"],
-    ["vanguard", "corporate.vanguard.com"],
-    ["ishares", "ishares.com"],
-    ["spdr", "ssga.com"],
-    ["invesco", "invesco.com"],
-    ["charles schwab", "schwab.com"],
-    ["berkshire hathaway", "berkshirehathaway.com"],
-  ];
-
-  for (const [needle, targetDomain] of prefixRules) {
-    if (lowerName.startsWith(needle) || lowerName.includes(needle)) {
-      return targetDomain;
-    }
-  }
+  void category;
 
   if (clean.length >= 2) return `${clean}.com`;
   if (tKey.length >= 2) return `${tKey}.com`;
-  return "google.com";
+  return "";
 }
 
 /**
  * Dynamically extract ticker / abbreviation from company or fund name
  */
-export { getStockTicker } from "@/utils/tickers";
+export { getStockTicker, useResolvedStockTicker } from "@/utils/tickers";
 
 /**
  * In-memory cache for successfully loaded logo domains
@@ -332,15 +54,6 @@ export { getStockTicker } from "@/utils/tickers";
  */
 const loadedLogosCache = new Set<string>();
 const resolvedDomainsCache = new Map<string, string>();
-
-/**
- * Domains whose CompanyEnrich endpoint returns a generic grey monogram circle
- * instead of an actual brand emblem; use FinancialModelingPrep stock logo instead.
- */
-const FMP_LOGO_TICKER_OVERRIDES: Record<string, string> = {
-  "berkshirehathaway.com": "BRK-B",
-  "corporate.vanguard.com": "VOO",
-};
 
 const AVATAR_PALETTES = [
   { bg: "#E0E8E5", color: "#004643", border: "transparent" },
@@ -485,12 +198,9 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
     .replace(/\.(NS|BO)$/i, "")
     .replace(/\./g, "-");
   const fmpLogoUrl =
-    normalizedUsTicker && (category === "US Stocks" || FMP_LOGO_TICKER_OVERRIDES[domain])
-      ? `https://financialmodelingprep.com/image-stock/${normalizedUsTicker || FMP_LOGO_TICKER_OVERRIDES[domain]
-      }.png`
-      : domain && FMP_LOGO_TICKER_OVERRIDES[domain]
-        ? `https://financialmodelingprep.com/image-stock/${FMP_LOGO_TICKER_OVERRIDES[domain]}.png`
-        : "";
+    normalizedUsTicker && category === "US Stocks"
+      ? `https://financialmodelingprep.com/image-stock/${normalizedUsTicker}.png`
+      : "";
   const companyEnrichUrl = domain ? `${COMPANY_LOGO_API}/${domain}` : "";
   const googleFaviconUrl = domain
     ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`

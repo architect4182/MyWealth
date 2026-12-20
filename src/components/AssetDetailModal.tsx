@@ -24,7 +24,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { StockLogoAvatar, getStockTicker, BrokerLogoAvatar } from "@/components/Logos";
+import { StockLogoAvatar, getStockTicker, useResolvedStockTicker, BrokerLogoAvatar } from "@/components/Logos";
 import { getBrokersForCategory, getBrokerDestinationUrl } from "@/utils/brokers";
 import { MarketTimingBadge } from "@/components/MarketBadge";
 import { getNextSipDate } from "@/utils/sip";
@@ -134,9 +134,11 @@ function AssetDetailModalInner({
     return viewingAsset?.category === "US Stocks" ? usMarket : indianMarket;
   }, [viewingAsset?.category, indianMarket, usMarket]);
 
-  const ticker = useMemo(() => {
-    return viewingAsset ? getStockTicker(viewingAsset.name, viewingAsset.category) : "";
-  }, [viewingAsset]);
+  const resolvedTicker = useResolvedStockTicker(
+    viewingAsset?.name || "",
+    viewingAsset?.category
+  );
+  const ticker = viewingAsset ? resolvedTicker : "";
 
   const categoryBrokers = useMemo(() => {
     return viewingAsset ? getBrokersForCategory(viewingAsset.category) : [];
