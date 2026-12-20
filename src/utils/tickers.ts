@@ -1,14 +1,12 @@
-import { useState, useEffect } from "react";
-
 /**
  * Dynamic Stock and Mutual Fund Ticker Engine
  * Resolves authentic market symbols via /api/search-assets without hardcoded ticker lists.
  */
 
-const resolvedTickersCache = new Map<string, string>();
+export const resolvedTickersCache = new Map<string, string>();
 const inFlightTickerRequests = new Map<string, Promise<string | null>>();
 
-function tickerCacheKey(name: string, category?: string): string {
+export function tickerCacheKey(name: string, category?: string): string {
   return `${name.trim().toLowerCase()}|${(category || "").toLowerCase()}`;
 }
 
@@ -135,44 +133,4 @@ export async function resolveStockTickerAsync(
 
   inFlightTickerRequests.set(key, promise);
   return promise;
-}
-
-/**
- * React hook that returns the immediate ticker and updates automatically once
- * /api/search-assets resolves the authentic exchange symbol.
- */
-export function useResolvedStockTicker(name: string, category?: string): string {
-  const [ticker, setTicker] = useState<string>(() => getStockTicker(name, category));
-
-  useEffect(() => {
-    let active = true;
-    const immediate = getStockTicker(name, category);
-    setTicker(immediate);
-
-    if (!name || category === "Mutual Funds" || category === "FD / RD") {
-      return () => {
-        active = false;
-      };
-    }
-
-    const key = tickerCacheKey(name, category);
-    if (resolvedTickersCache.has(key)) {
-      setTicker(resolvedTickersCache.get(key)!);
-      return () => {
-        active = false;
-      };
-    }
-
-    resolveStockTickerAsync(name, category).then((resolved) => {
-      if (active && resolved) {
-        setTicker(resolved);
-      }
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [name, category]);
-
-  return ticker;
 }

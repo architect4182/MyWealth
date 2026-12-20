@@ -46,7 +46,50 @@ export function getCompanyDomain(name: string, ticker: string = "", category?: A
 /**
  * Dynamically extract ticker / abbreviation from company or fund name
  */
-export { getStockTicker, useResolvedStockTicker } from "@/utils/tickers";
+import {
+  getStockTicker,
+  resolveStockTickerAsync,
+  resolvedTickersCache,
+  tickerCacheKey,
+} from "@/utils/tickers";
+
+export { getStockTicker };
+
+export function useResolvedStockTicker(name: string, category?: string): string {
+  const [ticker, setTicker] = useState<string>(() => getStockTicker(name, category));
+
+  useEffect(() => {
+    let active = true;
+    const immediate = getStockTicker(name, category);
+    setTicker(immediate);
+
+    if (!name || category === "Mutual Funds" || category === "FD / RD") {
+      return () => {
+        active = false;
+      };
+    }
+
+    const key = tickerCacheKey(name, category);
+    if (resolvedTickersCache.has(key)) {
+      setTicker(resolvedTickersCache.get(key)!);
+      return () => {
+        active = false;
+      };
+    }
+
+    resolveStockTickerAsync(name, category).then((resolved) => {
+      if (active && resolved) {
+        setTicker(resolved);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [name, category]);
+
+  return ticker;
+}
 
 /**
  * In-memory cache for successfully loaded logo domains
