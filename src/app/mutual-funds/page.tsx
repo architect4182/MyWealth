@@ -19,7 +19,7 @@ import { Footer } from "@/components/Footer";
 
 export default function MutualFundsPage() {
   const {
-    mutualFunds,
+    mutualFunds: rawMutualFunds,
     mfCurrent,
     mfInvested,
     mfPnl,
@@ -33,6 +33,24 @@ export default function MutualFundsPage() {
     activeSipCount,
   } = usePortfolio();
   const [mfSubTab, setMfSubTab] = useState<"all" | "equity" | "focused" | "sip">("all");
+
+  // Portfolio rows can come from older local caches or database rows with
+  // nullable numeric fields. Keep one malformed MF row from crashing this page.
+  const mutualFunds = useMemo(
+    () =>
+      rawMutualFunds.map((fund) => ({
+        ...fund,
+        name: typeof fund.name === "string" && fund.name.trim() ? fund.name : "Unnamed Mutual Fund",
+        quantity: Number.isFinite(Number(fund.quantity)) ? Number(fund.quantity) : 0,
+        buyPrice: Number.isFinite(Number(fund.buyPrice)) ? Number(fund.buyPrice) : 0,
+        currentPrice: Number.isFinite(Number(fund.currentPrice)) ? Number(fund.currentPrice) : 0,
+        investedAmount:
+          fund.investedAmount !== undefined && Number.isFinite(Number(fund.investedAmount))
+            ? Number(fund.investedAmount)
+            : undefined,
+      })),
+    [rawMutualFunds]
+  );
 
   const mfSipList = useMemo(() => mutualFunds.filter((f) => f.isSip), [mutualFunds]);
   const mfLumpsumList = useMemo(() => mutualFunds.filter((f) => !f.isSip), [mutualFunds]);
