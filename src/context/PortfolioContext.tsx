@@ -1186,6 +1186,9 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     const syncAllAssets = !silent || isInitialSync;
 
     const isEligibleForLiveCall = (asset: AssetPosition): boolean => {
+      // FD/RD values are calculated from their deposit terms and must never be
+      // sent to the stock quote API (which rejects this category with 400).
+      if (asset.category === "FD / RD") return false;
       if (syncAllAssets) return true;
       if (asset.category === "US Stocks") return usOpen;
       if (asset.category === "Indian Equities" || asset.category === "Gold & Fixed Income") return indianOpen;
@@ -1432,16 +1435,18 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         ? "INDIA"
         : "";
     try {
-      const url =
-        category === "Mutual Funds"
-          ? `/api/stock-price?query=${encodeURIComponent(queryKey)}&category=Mutual%20Funds`
-          : `/api/stock-price?query=${encodeURIComponent(queryKey)}&symbol=${encodeURIComponent(queryKey)}&category=${encodeURIComponent(category)}${marketType ? `&market=${marketType}` : ""}`;
-      const priceRes = await fetch(url, { cache: "no-store" });
-      const priceJson = await priceRes.json().catch(() => null);
-      if (priceJson?.price && typeof priceJson.price === "number" && priceJson.price > 0) {
-        syncAssetCurrentPrice(targetId, priceJson.price);
-        if (!targetId.startsWith("temp-")) {
-          await flushPendingPricesToDb();
+      if (category !== "FD / RD") {
+        const url =
+          category === "Mutual Funds"
+            ? `/api/stock-price?query=${encodeURIComponent(queryKey)}&category=Mutual%20Funds`
+            : `/api/stock-price?query=${encodeURIComponent(queryKey)}&symbol=${encodeURIComponent(queryKey)}&category=${encodeURIComponent(category)}${marketType ? `&market=${marketType}` : ""}`;
+        const priceRes = await fetch(url, { cache: "no-store" });
+        const priceJson = await priceRes.json().catch(() => null);
+        if (priceJson?.price && typeof priceJson.price === "number" && priceJson.price > 0) {
+          syncAssetCurrentPrice(targetId, priceJson.price);
+          if (!targetId.startsWith("temp-")) {
+            await flushPendingPricesToDb();
+          }
         }
       }
     } catch {
