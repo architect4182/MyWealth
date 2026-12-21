@@ -202,6 +202,30 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
     };
   }, [resolveCacheKey, initialDomain, name, ticker, category]);
 
+  const normalizedUsTicker = ticker
+    .trim()
+    .toUpperCase()
+    .replace(/\.(NS|BO)$/i, "")
+    .replace(/\./g, "-");
+  const fmpLogoUrl =
+    normalizedUsTicker && category === "US Stocks"
+      ? `https://financialmodelingprep.com/image-stock/${normalizedUsTicker}.png`
+      : "";
+  const companyEnrichUrl = domain ? `${COMPANY_LOGO_API}/${domain}` : "";
+  const googleFaviconUrl = domain
+    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`
+    : "";
+  const primaryLogoUrl = fmpLogoUrl || companyEnrichUrl;
+  const fallbackLogoUrl = fmpLogoUrl ? companyEnrichUrl : googleFaviconUrl;
+  const [useFallbackLogo, setUseFallbackLogo] = useState(false);
+  const logoUrl = useFallbackLogo ? fallbackLogoUrl : primaryLogoUrl;
+
+  useEffect(() => {
+    setImgError(false);
+    setUseFallbackLogo(false);
+    setIsLoaded(domain ? loadedLogosCache.has(domain) : false);
+  }, [domain, primaryLogoUrl]);
+
   // Dedicated crisp HDFC Mutual Fund AMC emblem (distinct from HDFC Bank stock)
   if (domain === "hdfcfund.com") {
     return (
@@ -273,29 +297,6 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
 
   const monogram = getCompanyMonogram(name, ticker);
   const palette = getPaletteForEntity(ticker || name || "company");
-  const normalizedUsTicker = ticker
-    .trim()
-    .toUpperCase()
-    .replace(/\.(NS|BO)$/i, "")
-    .replace(/\./g, "-");
-  const fmpLogoUrl =
-    normalizedUsTicker && category === "US Stocks"
-      ? `https://financialmodelingprep.com/image-stock/${normalizedUsTicker}.png`
-      : "";
-  const companyEnrichUrl = domain ? `${COMPANY_LOGO_API}/${domain}` : "";
-  const googleFaviconUrl = domain
-    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`
-    : "";
-  const primaryLogoUrl = fmpLogoUrl || companyEnrichUrl;
-  const fallbackLogoUrl = fmpLogoUrl ? companyEnrichUrl : googleFaviconUrl;
-  const [useFallbackLogo, setUseFallbackLogo] = useState(false);
-  const logoUrl = useFallbackLogo ? fallbackLogoUrl : primaryLogoUrl;
-
-  useEffect(() => {
-    setImgError(false);
-    setUseFallbackLogo(false);
-    setIsLoaded(domain ? loadedLogosCache.has(domain) : false);
-  }, [domain, primaryLogoUrl]);
 
   return (
     <div
