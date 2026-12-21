@@ -305,8 +305,6 @@ function AssetDetailModalInner({
     return [];
   }, [chartData, viewingAsset, referencePrice, activeCurrentPrice]);
 
-  if (!viewingAsset) return null;
-
   const displayPrice = hoveredPoint ? hoveredPoint.price : activeCurrentPrice;
 
   // Change computation
@@ -404,6 +402,10 @@ function AssetDetailModalInner({
     if (points.length === 0) return 0;
     return points.reduce((maxIdx, p, idx, arr) => (p.price > arr[maxIdx].price ? idx : maxIdx), 0);
   }, [points]);
+
+  // Keep every hook above this guard so opening/closing an asset detail modal
+  // cannot change the hook count between renders.
+  if (!viewingAsset) return null;
 
   const lastCoordinate = coordinates.length > 0 ? coordinates[coordinates.length - 1] : null;
   const peakCoordinate = coordinates[highestIndex] || lastCoordinate;
