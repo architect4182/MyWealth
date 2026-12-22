@@ -7507,7 +7507,13 @@ body {
   color: #0E2422 !important;
 }
 
-.apple-trending-icon-badge,
+.apple-trending-icon-badge {
+  background: linear-gradient(135deg, #004643 0%, #0F766E 55%, #10B981 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 70, 67, 0.24) !important;
+}
+
 .apple-trending-top-badge {
   background: rgba(0, 70, 67, 0.12) !important;
   color: #004643 !important;
@@ -12224,7 +12230,13 @@ html[data-theme="dark"] .apple-count-caption {
   color: #94A3B8 !important;
 }
 
-html[data-theme="dark"] .apple-trending-icon-badge,
+html[data-theme="dark"] .apple-trending-icon-badge {
+  background: linear-gradient(135deg, #065F46 0%, #0D9488 55%, #14B8A6 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.22) !important;
+}
+
 html[data-theme="dark"] .apple-trending-top-badge,
 html[data-theme="dark"] .apple-market-pill,
 html[data-theme="dark"] .apple-val-usd-pill,
