@@ -11751,15 +11751,15 @@ html[data-theme="dark"] .liquid-glass-theme-toggle {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --background: #090D10;
-  --background-subtle: #111820;
-  --canvas-ambient: #090D10;
+  --background: #000000;
+  --background-subtle: #0A0A0A;
+  --canvas-ambient: #000000;
 
-  --glass-bg: #111820;
-  --glass-bg-hover: #17212B;
-  --glass-bg-elevated: #161F29;
-  --glass-bg-subtle: #0D1319;
-  --glass-bg-modal: #111820;
+  --glass-bg: #0A0A0A;
+  --glass-bg-hover: #161616;
+  --glass-bg-elevated: #111111;
+  --glass-bg-subtle: #050505;
+  --glass-bg-modal: #0A0A0A;
 
   --glass-border: rgba(45, 212, 191, 0.22);
   --glass-border-subtle: rgba(255, 255, 255, 0.08);
@@ -11784,16 +11784,16 @@ html[data-theme="dark"] {
 html[data-theme="dark"] body,
 html[data-theme="dark"] .apple-portfolio-app,
 html[data-theme="dark"] .apple-stage-layout {
-  background: #090D10 !important;
+  background: #000000 !important;
   color: #F1F5F9 !important;
 }
 
 /* 1. Top Navigation Header & Toggles */
 html[data-theme="dark"] .apple-island-header {
   background: linear-gradient(135deg,
-      rgba(17, 24, 32, 0.88) 0%,
-      rgba(14, 20, 27, 0.82) 55%,
-      rgba(17, 27, 34, 0.88) 100%) !important;
+      rgba(10, 10, 10, 0.88) 0%,
+      rgba(6, 6, 6, 0.82) 55%,
+      rgba(10, 10, 10, 0.88) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-bottom: 1px solid rgba(45, 212, 191, 0.2) !important;
   box-shadow: 0 12px 36px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
@@ -11805,7 +11805,7 @@ html[data-theme="dark"] .apple-island-header::before {
 }
 
 html[data-theme="dark"] .apple-segmented-nav {
-  background: rgba(9, 13, 16, 0.72) !important;
+  background: rgba(0, 0, 0, 0.72) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4) !important;
 }
@@ -11820,7 +11820,7 @@ html[data-theme="dark"] .apple-nav-pill:hover {
 }
 
 html[data-theme="dark"] .apple-nav-pill.active {
-  background: linear-gradient(180deg, rgba(22, 33, 42, 0.98) 0%, rgba(16, 25, 32, 0.96) 100%) !important;
+  background: linear-gradient(180deg, rgba(16, 16, 16, 0.98) 0%, rgba(10, 10, 10, 0.96) 100%) !important;
   color: #2DD4BF !important;
   border: 1px solid rgba(45, 212, 191, 0.3) !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
@@ -11831,7 +11831,7 @@ html[data-theme="dark"] .ios-toggle-pill,
 html[data-theme="dark"] .apple-circle-icon-btn,
 html[data-theme="dark"] .apple-user-combo-pill,
 html[data-theme="dark"] .apple-user-pill {
-  background: rgba(22, 31, 41, 0.85) !important;
+  background: rgba(14, 14, 14, 0.85) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.3) !important;
   color: #F1F5F9 !important;
@@ -11841,7 +11841,7 @@ html[data-theme="dark"] .apple-market-header-capsule:hover,
 html[data-theme="dark"] .ios-toggle-pill:hover,
 html[data-theme="dark"] .apple-circle-icon-btn:hover,
 html[data-theme="dark"] .apple-user-combo-pill:hover {
-  background: rgba(30, 42, 54, 0.95) !important;
+  background: rgba(24, 24, 24, 0.95) !important;
   border-color: rgba(45, 212, 191, 0.38) !important;
   color: #2DD4BF !important;
 }
@@ -11884,9 +11884,9 @@ html[data-theme="dark"] .overview-performance-card,
 html[data-theme="dark"] .apple-minimal-analysis-card,
 html[data-theme="dark"] .empty-state {
   background: linear-gradient(145deg,
-      rgba(17, 24, 32, 0.94) 0%,
-      rgba(13, 19, 25, 0.96) 60%,
-      rgba(15, 26, 30, 0.94) 100%) !important;
+      rgba(10, 10, 10, 0.94) 0%,
+      rgba(5, 5, 5, 0.96) 60%,
+      rgba(8, 8, 8, 0.94) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-bottom: 1px solid rgba(45, 212, 191, 0.18) !important;
   box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
@@ -11894,14 +11894,14 @@ html[data-theme="dark"] .empty-state {
 }
 
 html[data-theme="dark"] .apple-hero-refresh-btn {
-  background: rgba(22, 31, 41, 0.9) !important;
+  background: rgba(14, 14, 14, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #F1F5F9 !important;
   box-shadow: none !important;
 }
 
 html[data-theme="dark"] .apple-hero-refresh-btn:hover:not(:disabled) {
-  background: rgba(30, 42, 54, 1) !important;
+  background: rgba(24, 24, 24, 1) !important;
   border-color: rgba(45, 212, 191, 0.4) !important;
   color: #2DD4BF !important;
 }
@@ -12023,7 +12023,7 @@ html[data-theme="dark"] .apple-filter-pill.active-auto {
 }
 
 html[data-theme="dark"] .apple-search-input {
-  background: rgba(9, 13, 16, 0.7) !important;
+  background: rgba(0, 0, 0, 0.7) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #F1F5F9 !important;
 }
@@ -12033,7 +12033,7 @@ html[data-theme="dark"] .apple-search-input::placeholder {
 }
 
 html[data-theme="dark"] .apple-view-toggle {
-  background: rgba(9, 13, 16, 0.7) !important;
+  background: rgba(0, 0, 0, 0.7) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
@@ -12042,7 +12042,7 @@ html[data-theme="dark"] .apple-view-btn {
 }
 
 html[data-theme="dark"] .apple-view-btn.active {
-  background: #1E293B !important;
+  background: #1A1A1A !important;
   color: #2DD4BF !important;
 }
 
@@ -12057,7 +12057,7 @@ html[data-theme="dark"] .apple-island-header::before {
 
 html[data-theme="dark"] .apple-bento-asset-card,
 html[data-theme="dark"] .apple-trending-card {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
 }
@@ -12105,7 +12105,7 @@ html[data-theme="dark"] .bento-card-divider {
 }
 
 html[data-theme="dark"] .bento-card-metrics-panel {
-  background: rgba(9, 13, 16, 0.5) !important;
+  background: rgba(0, 0, 0, 0.5) !important;
   border: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
 
@@ -12136,7 +12136,7 @@ html[data-theme="dark"] .apple-broker-pill {
 
 html[data-theme="dark"] .apple-holdings-table-wrap,
 html[data-theme="dark"] .apple-table-panel {
-  background: #111820 !important;
+  background: #0A0A0A !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
 }
@@ -12148,7 +12148,7 @@ html[data-theme="dark"] .apple-table-panel::before {
 html[data-theme="dark"] .apple-holdings-table th,
 html[data-theme="dark"] .apple-table-panel thead,
 html[data-theme="dark"] .apple-table-panel th {
-  background: #0D1319 !important;
+  background: #050505 !important;
   color: #94A3B8 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
@@ -12159,7 +12159,7 @@ html[data-theme="dark"] .apple-table-panel .sortable-th:hover {
 
 html[data-theme="dark"] .apple-holdings-table td,
 html[data-theme="dark"] .apple-table-panel td {
-  background: #111820 !important;
+  background: #0A0A0A !important;
   color: #F1F5F9 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
@@ -12199,7 +12199,7 @@ html[data-theme="dark"] .apple-return-pill.negative {
 }
 
 html[data-theme="dark"] .apple-table-footer {
-  background: #0D1319 !important;
+  background: #050505 !important;
   color: #94A3B8 !important;
   border-top-color: rgba(255, 255, 255, 0.08) !important;
 }
@@ -12230,7 +12230,7 @@ html[data-theme="dark"] .apple-avatar-shell {
 
 /* Trending Stocks / MFs Section (Exact Classes) */
 html[data-theme="dark"] .apple-trending-section {
-  background: #111820 !important;
+  background: #0A0A0A !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
   color: #F1F5F9 !important;
@@ -12273,19 +12273,19 @@ html[data-theme="dark"] .apple-trending-divider {
 }
 
 html[data-theme="dark"] .apple-trending-skeleton-card {
-  background: #161F29 !important;
+  background: #111111 !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 /* 4. Dynamic Island, Speed Dial & Footer */
 html[data-theme="dark"] .apple-dynamic-island {
-  background: rgba(17, 24, 32, 0.92) !important;
+  background: rgba(10, 10, 10, 0.92) !important;
   border: 1px solid rgba(45, 212, 191, 0.25) !important;
   color: #F1F5F9 !important;
 }
 
 html[data-theme="dark"] .speed-dial-option {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
 }
@@ -12296,7 +12296,7 @@ html[data-theme="dark"] .apple-floating-add-btn.open::before {
 }
 
 html[data-theme="dark"] .apple-floating-add-btn.open {
-  background: #1E293B !important;
+  background: #1A1A1A !important;
   color: #F1F5F9 !important;
   border: 1.5px solid rgba(45, 212, 191, 0.45) !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6) !important;
@@ -12311,7 +12311,7 @@ html[data-theme="dark"] .speed-dial-sub {
 }
 
 html[data-theme="dark"] .apple-footer {
-  background: #0D1319 !important;
+  background: #050505 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
   color: #94A3B8 !important;
@@ -12345,14 +12345,14 @@ html[data-theme="dark"] .apple-footer-shield-icon {
 }
 
 html[data-theme="dark"] .apple-footer-github-btn {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #F1F5F9 !important;
   box-shadow: none !important;
 }
 
 html[data-theme="dark"] .apple-footer-github-btn:hover {
-  background: #1E293B !important;
+  background: #1A1A1A !important;
   border-color: rgba(45, 212, 191, 0.4) !important;
 }
 
@@ -12377,7 +12377,7 @@ html[data-theme="dark"] .modal-overlay {
 
 html[data-theme="dark"] .investment-modal,
 html[data-theme="dark"] .stock-detail-modal {
-  background: #111820 !important;
+  background: #0A0A0A !important;
   border: 1px solid rgba(45, 212, 191, 0.22) !important;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75) !important;
   color: #F1F5F9 !important;
@@ -12410,13 +12410,13 @@ html[data-theme="dark"] .investment-modal input:not(.modal-search-inner-input):n
 html[data-theme="dark"] .investment-modal select,
 html[data-theme="dark"] .input-affix-wrap input,
 html[data-theme="dark"] .modal-search-input-box {
-  background: #090D10 !important;
+  background: #000000 !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #F1F5F9 !important;
 }
 
 html[data-theme="dark"] .investment-modal select option {
-  background: #111820 !important;
+  background: #0A0A0A !important;
   color: #F1F5F9 !important;
 }
 
@@ -12444,7 +12444,7 @@ html[data-theme="dark"] .modal-close-btn:hover {
 }
 
 html[data-theme="dark"] .apple-market-timing-card {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #F1F5F9 !important;
   box-shadow: none !important;
@@ -12480,7 +12480,7 @@ html[data-theme="dark"] .apple-market-timing-card [style*="var(--muted)"] {
 
 html[data-theme="dark"] .apple-ios-sip-toggle-card,
 html[data-theme="dark"] .modal-stock-sip-toggle {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #F1F5F9 !important;
   box-shadow: none !important;
@@ -12549,7 +12549,7 @@ html[data-theme="dark"] .summary-card-divider {
 }
 
 html[data-theme="dark"] .investment-modal .modal-actions {
-  background: rgba(17, 24, 32, 0.96) !important;
+  background: rgba(10, 10, 10, 0.96) !important;
   border-top-color: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -12575,7 +12575,7 @@ html[data-theme="dark"] .holdings-preview-banner,
 html[data-theme="dark"] .apple-sip-schedule-card,
 html[data-theme="dark"] .sip-first-installment-card,
 html[data-theme="dark"] .modal-suggestions-dropdown {
-  background: #161F29 !important;
+  background: #111111 !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   color: #F1F5F9 !important;
 }
@@ -12594,13 +12594,13 @@ html[data-theme="dark"] .stock-position-outer-card,
 html[data-theme="dark"] .stock-position-broker-banner,
 html[data-theme="dark"] .stock-discover-card,
 html[data-theme="dark"] .stock-invest-app-tile {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: none !important;
 }
 
 html[data-theme="dark"] .stock-unified-chart-card .stock-period-segmented-bar {
-  background: rgba(9, 13, 16, 0.75) !important;
+  background: rgba(0, 0, 0, 0.75) !important;
 }
 
 html[data-theme="dark"] .stock-unified-chart-card .stock-period-tab {
@@ -12651,8 +12651,8 @@ html[data-theme="dark"] .stock-net-return-banner.loss {
 
 /* 6. Login / Auth Page */
 html[data-theme="dark"] {
-  --surface: #111820;
-  --surface-color: #161F29;
+  --surface: #0A0A0A;
+  --surface-color: #111111;
   --foreground: #F1F5F9;
   --foreground-muted: #94A3B8;
   --border-color: rgba(255, 255, 255, 0.12);
@@ -12661,13 +12661,13 @@ html[data-theme="dark"] {
 
 html[data-theme="dark"] .apple-auth-page,
 html[data-theme="dark"] .apple-auth-canvas {
-  background: #090D10 !important;
-  background-color: #090D10 !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
   color: #F1F5F9 !important;
 }
 
 html[data-theme="dark"] .apple-auth-card {
-  background: #111820 !important;
+  background: #0A0A0A !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
 }
@@ -12694,7 +12694,7 @@ html[data-theme="dark"] .apple-auth-label {
 }
 
 html[data-theme="dark"] .apple-auth-input {
-  background: #090D10 !important;
+  background: #000000 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #F1F5F9 !important;
 }
@@ -12713,7 +12713,7 @@ html[data-theme="dark"] .apple-auth-toggle-pass:hover {
 }
 
 html[data-theme="dark"] .apple-auth-mode-pill {
-  background: #090D10 !important;
+  background: #000000 !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 
@@ -12775,7 +12775,7 @@ html[data-theme="dark"] .asset-search-item-badge {
 }
 
 html[data-theme="dark"] .selected-asset-card {
-  background: #161F29 !important;
+  background: #111111 !important;
   border: 1px solid rgba(45, 212, 191, 0.24) !important;
 }
 
@@ -12834,7 +12834,7 @@ html[data-theme="dark"] .apple-sip-stat-card,
 html[data-theme="dark"] .stock-broker-nav-card,
 html[data-theme="dark"] .stock-invest-now-section,
 html[data-theme="dark"] .stock-market-stats-section {
-  background: #161F29 !important;
+  background: #111111 !important;
   border-color: rgba(255, 255, 255, 0.09) !important;
   color: #F1F5F9 !important;
 }
@@ -12862,7 +12862,7 @@ html[data-theme="dark"] .stock-chart-error-banner {
 
 html[data-theme="dark"] .stock-chart-loading-overlay,
 html[data-theme="dark"] .ios-loader-hud {
-  background: rgba(9, 13, 16, 0.8) !important;
+  background: rgba(0, 0, 0, 0.8) !important;
   color: #F1F5F9 !important;
 }
 
@@ -13630,14 +13630,14 @@ html[data-theme="dark"] .modal-price-loader-badge {
 html[data-theme="dark"] .fdrd-field input,
 html[data-theme="dark"] .fdrd-field select,
 html[data-theme="dark"] .fdrd-comp-select {
-  background: #090D10 !important;
+  background: #000000 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: #F1F5F9 !important;
 }
 
 html[data-theme="dark"] .fdrd-output-strip,
 html[data-theme="dark"] .fdrd-bank-card {
-  background: #161F29 !important;
+  background: #111111 !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
   color: #F1F5F9 !important;
 }
@@ -13649,7 +13649,7 @@ html[data-theme="dark"] .fdrd-bank-card.active {
 
 html[data-theme="dark"] .apple-asset-card,
 html[data-theme="dark"] .fdrd-holding-card {
-  background: rgba(22, 31, 41, 0.88) !important;
+  background: rgba(14, 14, 14, 0.88) !important;
   border: 1px solid rgba(255, 255, 255, 0.09) !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
   color: #F1F5F9 !important;
@@ -13677,7 +13677,7 @@ html[data-theme="dark"] .fdrd-ledger-row strong:not(.positive) {
 }
 
 html[data-theme="dark"] .fdrd-card-valuation {
-  background: rgba(9, 13, 16, 0.65) !important;
+  background: rgba(0, 0, 0, 0.65) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -13820,7 +13820,7 @@ html[data-theme="dark"] .ios-dock-add-menu {
   background: radial-gradient(
     140% 180% at 50% 0%,
     rgba(255, 255, 255, 0.14) 0%,
-    rgba(17, 24, 32, 0.72) 55%,
+    rgba(10, 10, 10, 0.72) 55%,
     rgba(255, 255, 255, 0.08) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -13899,7 +13899,7 @@ html[data-theme="dark"] .ios-dock-add-item-text small {
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 600;
-  color: #1E293B;
+  color: #1A1A1A;
   background: transparent;
   white-space: nowrap;
   border: 1px solid transparent;
@@ -13992,7 +13992,7 @@ html[data-theme="dark"] .ios-bottom-dock {
   background: radial-gradient(
     140% 180% at 50% 0%,
     rgba(255, 255, 255, 0.12) 0%,
-    rgba(17, 24, 32, 0.42) 55%,
+    rgba(10, 10, 10, 0.42) 55%,
     rgba(255, 255, 255, 0.07) 100%
   );
   backdrop-filter: blur(22px) saturate(220%);
