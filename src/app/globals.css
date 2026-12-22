@@ -11939,6 +11939,10 @@ html[data-theme="dark"] .empty-state strong {
   color: #F1F5F9 !important;
 }
 
+html[data-theme="dark"] .apple-stat-chip-val[style*="apple-blue"] {
+  color: #2DD4BF !important;
+}
+
 html[data-theme="dark"] .apple-stat-chip-val[style*="16a34a"],
 html[data-theme="dark"] .apple-stat-chip-val[style*="22, 163, 74"] {
   color: #34D399 !important;
@@ -12511,6 +12515,7 @@ html[data-theme="dark"] .sip-schedule-icon-squircle {
   color: #2DD4BF !important;
   background: rgba(45, 212, 191, 0.14) !important;
   border-color: rgba(45, 212, 191, 0.25) !important;
+  box-shadow: none !important;
 }
 
 html[data-theme="dark"] .sip-schedule-date-badge,
@@ -12574,9 +12579,11 @@ html[data-theme="dark"] .modal-live-summary-card,
 html[data-theme="dark"] .holdings-preview-banner,
 html[data-theme="dark"] .apple-sip-schedule-card,
 html[data-theme="dark"] .sip-first-installment-card,
+html[data-theme="dark"] .sip-first-installment-card.active,
 html[data-theme="dark"] .modal-suggestions-dropdown {
   background: #111111 !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
   color: #F1F5F9 !important;
 }
 
@@ -14183,4 +14190,174 @@ html[data-theme="dark"] .ios-dock-pill.active {
   .stock-price-digits {
     font-size: 24px !important;
   }
+}
+
+/* ==========================================================================
+   De-Boxed Editorial Surface Redesign (Light & Dark)
+   Eliminates nested boxes-inside-boxes in favor of open canvas & hairline rhythm
+   ========================================================================== */
+
+/* 1. Hero stat chips -> open metric strip with no boxes */
+.apple-hero-stat-strip {
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.apple-stat-chip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 6px 8px !important;
+  border-radius: 10px !important;
+}
+
+.apple-stat-chip:hover {
+  background: rgba(15, 23, 42, 0.03) !important;
+  border-color: transparent !important;
+}
+
+/* 2. Asset allocation rows -> clean borderless list with hairline dividers */
+.apple-alloc-item {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 8px !important;
+  padding: 10px 6px !important;
+}
+
+.apple-alloc-item:last-child {
+  border-bottom: none !important;
+}
+
+.apple-alloc-item:hover {
+  background: rgba(15, 23, 42, 0.025) !important;
+}
+
+/* 3. Insights inner blocks -> borderless subtle tonal fills */
+.overview-split-display,
+.overview-note-box,
+.apple-minimal-theme-chip,
+.apple-minimal-stat-strip {
+  border: none !important;
+  box-shadow: none !important;
+  background: rgba(15, 23, 42, 0.025) !important;
+}
+
+.overview-note-box {
+  background: transparent !important;
+  padding: 8px 0 0 !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+  border-radius: 0 !important;
+}
+
+/* 4. Trending section -> remove giant outer wrapper box so cards breathe on canvas */
+.apple-trending-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 6px 0 !important;
+}
+
+.apple-trending-section::before {
+  display: none !important;
+}
+
+/* 5. Soften asset & trending card outer borders */
+.apple-bento-asset-card,
+.apple-trending-card,
+.fdrd-card {
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* 6. FD/RD & Modal inner panels -> borderless tonal blocks */
+.fdrd-card-valuation,
+.apple-sip-schedule-card,
+.sip-first-installment-card,
+.modal-live-summary-card {
+  border: none !important;
+  box-shadow: none !important;
+  background: rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Dark Mode (Pure OLED Black) De-Boxed Overrides */
+html[data-theme="dark"] .apple-hero-stat-strip {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme="dark"] .apple-stat-chip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .apple-stat-chip:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme="dark"] .apple-alloc-item {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .apple-alloc-item:last-child {
+  border-bottom: none !important;
+}
+
+html[data-theme="dark"] .apple-alloc-item:hover {
+  background: rgba(255, 255, 255, 0.035) !important;
+}
+
+html[data-theme="dark"] .overview-split-display,
+html[data-theme="dark"] .apple-minimal-theme-chip,
+html[data-theme="dark"] .apple-minimal-stat-strip,
+html[data-theme="dark"] .fdrd-card-valuation,
+html[data-theme="dark"] .apple-sip-schedule-card,
+html[data-theme="dark"] .sip-first-installment-card,
+html[data-theme="dark"] .sip-first-installment-card.active,
+html[data-theme="dark"] .modal-live-summary-card {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .overview-note-box {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .apple-trending-section {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .apple-wallet-hero,
+html[data-theme="dark"] .apple-allocation-card,
+html[data-theme="dark"] .overview-insight-card,
+html[data-theme="dark"] .overview-performance-card,
+html[data-theme="dark"] .apple-minimal-analysis-card,
+html[data-theme="dark"] .apple-bento-asset-card,
+html[data-theme="dark"] .apple-trending-card,
+html[data-theme="dark"] .fdrd-card {
+  background: #0A0A0A !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .apple-bento-asset-card:hover,
+html[data-theme="dark"] .apple-trending-card:hover {
+  background: #111111 !important;
+  border-color: rgba(45, 212, 191, 0.25) !important;
 }

@@ -127,7 +127,9 @@ export async function GET(req: NextRequest) {
   const preferIndian =
     category === "Indian Equities" || category === "Mutual Funds" || category === "FD / RD";
   const cleaned = cleanCompanyQuery(name, category);
-  const firstWord = cleaned.split(/\s+/)[0] || "";
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  const firstWord = words[0] || "";
+  const firstTwoWords = words.length >= 2 ? `${words[0]} ${words[1]}` : "";
 
   let resolved: string | null = null;
   if (category === "Mutual Funds") {
@@ -144,6 +146,9 @@ export async function GET(req: NextRequest) {
   } else {
     resolved =
       (await queryClearbitDomain(cleaned, preferIndian)) ||
+      (firstTwoWords && firstTwoWords.toLowerCase() !== cleaned.toLowerCase()
+        ? await queryClearbitDomain(firstTwoWords, preferIndian)
+        : null) ||
       (await queryYahooWebsiteDomain(ticker || cleaned)) ||
       (await queryWikipediaBrandDomain(cleaned, preferIndian)) ||
       (firstWord && firstWord.toLowerCase() !== cleaned.toLowerCase()
