@@ -11600,136 +11600,98 @@ tbody tr.flash-pulse td {
   font-size: 12px;
 }
 
-/* iOS 26 Clear Liquid Glass Theme Toggle */
+/* Native iOS Theme Switch */
 .liquid-glass-theme-toggle {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 88px;
-  height: 28px;
+  width: 76px;
+  height: 30px;
   border-radius: 9999px;
   cursor: pointer;
   user-select: none;
   flex-shrink: 0;
-  overflow: visible;
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  background: linear-gradient(180deg, rgba(226, 232, 240, 0.85) 0%, rgba(203, 213, 225, 0.72) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1.5px 4px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  background: rgba(120, 120, 128, 0.16);
+  border: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: background 0.28s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .liquid-glass-track-label {
   position: absolute;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: -0.01em;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+  transition: opacity 0.22s ease, color 0.22s ease;
 }
 
 .liquid-glass-theme-toggle.is-light .liquid-glass-track-label {
-  right: 12px;
-  color: #0E2422;
+  right: 11px;
+  color: #1C1C1E;
 }
 
 .liquid-glass-theme-toggle.is-dark .liquid-glass-track-label {
-  left: 12px;
-  color: #F8FAFC;
+  left: 11px;
+  color: #FFFFFF;
 }
 
 .liquid-glass-orb {
   position: absolute;
-  left: -3px;
-  top: 50%;
-  width: 40px;
-  height: 36px;
+  left: 2px;
+  top: 2px;
+  width: 26px;
+  height: 26px;
   border-radius: 9999px;
   display: grid;
   place-items: center;
-  transform: translateY(-50%) translateX(0);
-  transition: transform 0.38s cubic-bezier(0.34, 1.42, 0.64, 1), background 0.3s ease, box-shadow 0.3s ease;
-  background: radial-gradient(120% 120% at 30% 20%,
-      rgba(255, 255, 255, 0.62) 0%,
-      rgba(255, 255, 255, 0.16) 45%,
-      rgba(255, 255, 255, 0.04) 76%,
-      rgba(255, 255, 255, 0.36) 100%);
-  backdrop-filter: blur(6px) saturate(180%);
-  -webkit-backdrop-filter: blur(6px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  transform: translateX(0);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  background: #FFFFFF;
+  border: none;
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.9),
-    inset 0 -1.5px 3px rgba(15, 23, 42, 0.1),
-    0 4px 12px rgba(15, 23, 42, 0.16);
-  overflow: hidden;
-}
-
-.liquid-glass-orb-sheen {
-  position: absolute;
-  inset: 1px;
-  border-radius: inherit;
-  background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.48) 0%,
-      rgba(255, 255, 255, 0.04) 36%,
-      transparent 68%,
-      rgba(255, 255, 255, 0.18) 100%);
-  pointer-events: none;
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 1px 1px rgba(0, 0, 0, 0.12);
 }
 
 .liquid-glass-orb-icon {
   position: relative;
   z-index: 2;
-  color: #0E2422;
-  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.6));
+  color: #F59E0B;
 }
 
 .liquid-glass-theme-toggle.is-dark .liquid-glass-orb {
-  transform: translateY(-50%) translateX(54px);
-  background: radial-gradient(125% 125% at 28% 18%,
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(255, 255, 255, 0.04) 42%,
-      rgba(0, 0, 0, 0.22) 74%,
-      rgba(255, 255, 255, 0.16) 100%);
-  backdrop-filter: blur(5px) saturate(160%);
-  -webkit-backdrop-filter: blur(5px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.36);
+  transform: translateX(46px);
+  background: #FFFFFF;
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.52),
-    inset 0 -1.5px 3px rgba(255, 255, 255, 0.14),
-    0 6px 16px rgba(0, 0, 0, 0.55);
-}
-
-.liquid-glass-theme-toggle.is-dark .liquid-glass-orb-sheen {
-  background: linear-gradient(165deg,
-      rgba(255, 255, 255, 0.28) 0%,
-      rgba(255, 255, 255, 0.02) 38%,
-      transparent 70%,
-      rgba(255, 255, 255, 0.14) 100%);
+    0 3px 8px rgba(0, 0, 0, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.2);
 }
 
 .liquid-glass-theme-toggle.is-dark .liquid-glass-orb-icon {
-  color: #FFFFFF;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+  color: #1C1C1E;
 }
 
 html[data-theme="dark"] .liquid-glass-theme-toggle {
-  background: linear-gradient(180deg, rgba(64, 68, 76, 0.72) 0%, rgba(36, 40, 46, 0.88) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+  background: #2C2C2E;
+  border: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 @media (max-width: 768px) {
   .liquid-glass-theme-toggle {
-    width: 76px;
-    height: 26px;
+    width: 68px;
+    height: 28px;
   }
 
   .liquid-glass-orb {
-    width: 36px;
-    height: 32px;
+    width: 24px;
+    height: 24px;
   }
 
   .liquid-glass-theme-toggle.is-dark .liquid-glass-orb {
-    transform: translateY(-50%) translateX(46px);
+    transform: translateX(40px);
   }
 
   .liquid-glass-track-label {

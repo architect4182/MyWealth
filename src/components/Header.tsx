@@ -79,11 +79,10 @@ function IosThemeToggle({
         {isDark ? "Dark" : "Light"}
       </span>
       <span className="liquid-glass-orb">
-        <span className="liquid-glass-orb-sheen" aria-hidden="true" />
         {isDark ? (
-          <Sun size={15} strokeWidth={2.3} className="liquid-glass-orb-icon" />
+          <Moon size={13} strokeWidth={2.2} fill="currentColor" className="liquid-glass-orb-icon" />
         ) : (
-          <Moon size={14} strokeWidth={2.3} fill="currentColor" className="liquid-glass-orb-icon" />
+          <Sun size={14} strokeWidth={2.3} className="liquid-glass-orb-icon" />
         )}
       </span>
     </div>
