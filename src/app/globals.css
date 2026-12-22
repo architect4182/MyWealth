@@ -14193,30 +14193,45 @@ html[data-theme="dark"] .ios-dock-pill.active {
 }
 
 /* ==========================================================================
-   True Open-Canvas Redesign (Zero Boxes, Both Light & Dark)
-   Removes all outer & inner rectangular card boxes and borders so sections,
-   metrics, holdings, and trending movers sit directly on the clean canvas.
+   Clean Borderless Apple-Style Surfaces (No Boxes, No Divider Lines)
+   Soft borderless rounded surfaces on pure canvas with generous whitespace.
    ========================================================================== */
+
+body,
+.apple-portfolio-app,
+.apple-stage-layout {
+  background: #F5F6F8 !important;
+}
 
 .apple-wallet-hero,
 .apple-allocation-card,
 .overview-insight-card,
 .overview-performance-card,
 .apple-minimal-analysis-card,
+.apple-bento-asset-card,
+.apple-trending-card,
+.fdrd-hero-card,
+.fdrd-calc-card,
+.fdrd-card,
+.empty-state {
+  background: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.035) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 22px !important;
+}
+
 .apple-trending-section,
 .apple-holdings-section,
 .apple-table-wrapper,
 .overview-market-strip,
-.apple-market-strip,
-.fdrd-hero-card,
-.fdrd-calc-card,
-.empty-state {
+.apple-market-strip {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 0 !important;
 }
 
 .apple-wallet-hero::before,
@@ -14227,26 +14242,14 @@ html[data-theme="dark"] .ios-dock-pill.active {
   display: none !important;
 }
 
-.apple-wallet-hero,
-.apple-allocation-card {
-  padding: 12px 0 22px !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
-}
-
-.overview-insight-card,
-.overview-performance-card,
-.apple-minimal-analysis-card {
-  padding: 14px 0 18px !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
-}
-
 .apple-trending-section {
-  padding: 8px 0 !important;
+  padding: 4px 0 !important;
 }
 
-.apple-hero-stat-strip {
-  padding-top: 14px;
-  border-top: 1px solid rgba(15, 23, 42, 0.07);
+.apple-hero-stat-strip,
+.overview-note-box {
+  border-top: none !important;
+  border: none !important;
 }
 
 .apple-stat-chip,
@@ -14264,141 +14267,119 @@ html[data-theme="dark"] .ios-dock-pill.active {
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 8px !important;
+  border-radius: 12px !important;
+}
+
+.overview-split-display,
+.fdrd-card-valuation,
+.apple-sip-schedule-card,
+.sip-first-installment-card,
+.modal-live-summary-card {
+  background: #F5F6F8 !important;
 }
 
 .apple-stat-chip {
-  padding: 6px 4px !important;
+  padding: 6px 8px !important;
 }
 
-.apple-stat-chip:hover {
-  background: rgba(15, 23, 42, 0.03) !important;
+.apple-stat-chip:hover,
+.apple-alloc-item:hover {
+  background: rgba(15, 23, 42, 0.035) !important;
 }
 
 .apple-alloc-item {
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
-  padding: 10px 4px !important;
-}
-
-.apple-alloc-item:last-child {
-  border-bottom: none !important;
-}
-
-.apple-alloc-item:hover {
-  background: rgba(15, 23, 42, 0.025) !important;
+  padding: 10px 8px !important;
 }
 
 .overview-note-box {
-  padding: 8px 0 0 !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
-  border-radius: 0 !important;
-}
-
-.apple-bento-asset-card,
-.apple-trending-card,
-.fdrd-card {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.07) !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-radius: 10px !important;
-  padding: 14px 8px !important;
+  padding: 6px 0 0 !important;
 }
 
 .apple-bento-asset-card:hover,
 .apple-trending-card:hover,
 .fdrd-card:hover {
-  background: rgba(15, 23, 42, 0.03) !important;
-  transform: none !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07) !important;
+  transform: translateY(-1px) !important;
 }
 
-/* Dark Mode (Pure OLED Black) Open-Canvas Overrides */
+/* Dark Mode (Pure OLED #000000 Canvas + Soft Borderless #111111 Surfaces) */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .apple-portfolio-app,
+html[data-theme="dark"] .apple-stage-layout {
+  background: #000000 !important;
+}
+
 html[data-theme="dark"] .apple-wallet-hero,
 html[data-theme="dark"] .apple-allocation-card,
 html[data-theme="dark"] .overview-insight-card,
 html[data-theme="dark"] .overview-performance-card,
 html[data-theme="dark"] .apple-minimal-analysis-card,
+html[data-theme="dark"] .apple-bento-asset-card,
+html[data-theme="dark"] .apple-trending-card,
+html[data-theme="dark"] .fdrd-hero-card,
+html[data-theme="dark"] .fdrd-calc-card,
+html[data-theme="dark"] .fdrd-card,
+html[data-theme="dark"] .empty-state {
+  background: #111111 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 22px !important;
+}
+
 html[data-theme="dark"] .apple-trending-section,
 html[data-theme="dark"] .apple-holdings-section,
 html[data-theme="dark"] .apple-table-wrapper,
 html[data-theme="dark"] .overview-market-strip,
-html[data-theme="dark"] .apple-market-strip,
-html[data-theme="dark"] .fdrd-hero-card,
-html[data-theme="dark"] .fdrd-calc-card,
-html[data-theme="dark"] .empty-state {
+html[data-theme="dark"] .apple-market-strip {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-html[data-theme="dark"] .apple-wallet-hero,
-html[data-theme="dark"] .apple-allocation-card {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-html[data-theme="dark"] .overview-insight-card,
-html[data-theme="dark"] .overview-performance-card,
-html[data-theme="dark"] .apple-minimal-analysis-card {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-}
-
-html[data-theme="dark"] .apple-hero-stat-strip {
-  border-top-color: rgba(255, 255, 255, 0.08);
+html[data-theme="dark"] .apple-hero-stat-strip,
+html[data-theme="dark"] .overview-note-box {
+  border-top: none !important;
+  border: none !important;
 }
 
 html[data-theme="dark"] .apple-stat-chip,
 html[data-theme="dark"] .apple-alloc-item,
-html[data-theme="dark"] .overview-split-display,
+html[data-theme="dark"] .overview-note-box,
 html[data-theme="dark"] .apple-minimal-theme-chip,
-html[data-theme="dark"] .apple-minimal-stat-strip,
+html[data-theme="dark"] .apple-minimal-stat-strip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .overview-split-display,
 html[data-theme="dark"] .fdrd-card-valuation,
 html[data-theme="dark"] .apple-sip-schedule-card,
 html[data-theme="dark"] .sip-first-installment-card,
 html[data-theme="dark"] .sip-first-installment-card.active,
 html[data-theme="dark"] .modal-live-summary-card {
-  background: transparent !important;
+  background: #181818 !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-html[data-theme="dark"] .apple-stat-chip:hover {
-  background: rgba(255, 255, 255, 0.04) !important;
-}
-
-html[data-theme="dark"] .apple-alloc-item {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-}
-
-html[data-theme="dark"] .apple-alloc-item:last-child {
-  border-bottom: none !important;
-}
-
+html[data-theme="dark"] .apple-stat-chip:hover,
 html[data-theme="dark"] .apple-alloc-item:hover {
-  background: rgba(255, 255, 255, 0.035) !important;
-}
-
-html[data-theme="dark"] .overview-note-box {
-  background: transparent !important;
-  border: none !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="dark"] .apple-bento-asset-card,
-html[data-theme="dark"] .apple-trending-card,
-html[data-theme="dark"] .fdrd-card {
-  background: transparent !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.05) !important;
 }
 
 html[data-theme="dark"] .apple-bento-asset-card:hover,
 html[data-theme="dark"] .apple-trending-card:hover,
 html[data-theme="dark"] .fdrd-card:hover {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-color: transparent !important;
-  border-bottom-color: rgba(45, 212, 191, 0.25) !important;
+  background: #171717 !important;
+  border: none !important;
+}
+
+/* Remove inner card horizontal divider lines too */
+.apple-trending-divider,
+.bento-card-divider,
+.overview-split-divider {
+  opacity: 0 !important;
+  background: transparent !important;
 }
