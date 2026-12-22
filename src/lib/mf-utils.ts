@@ -109,3 +109,103 @@ export function pickBestMutualFundScheme<T extends AmfiSearchScheme>(
   const ranked = rankMutualFundSchemes(schemes, query);
   return ranked[0] ?? null;
 }
+
+interface AmfiDirectoryCache {
+  schemes: AmfiSearchScheme[];
+  fetchedAt: number;
+}
+
+let amfiDirectoryCache: AmfiDirectoryCache | null = null;
+let amfiDirectoryInflight: Promise<AmfiSearchScheme[]> | null = null;
+const AMFI_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+
+async function getAmfiDirectory(): Promise<AmfiSearchScheme[]> {
+  const now = Date.now();
+  if (amfiDirectoryCache && now - amfiDirectoryCache.fetchedAt < AMFI_CACHE_TTL_MS) {
+    return amfiDirectoryCache.schemes;
+  }
+  if (amfiDirectoryInflight) {
+    return amfiDirectoryInflight;
+  }
+
+  amfiDirectoryInflight = (async () => {
+    try {
+      const res = await fetch("https://api.mfapi.in/mf", {
+        signal: AbortSignal.timeout(6000),
+        cache: "no-store",
+      });
+      if (!res.ok) return amfiDirectoryCache?.schemes ?? [];
+      const data = await res.json().catch(() => []);
+      if (Array.isArray(data) && data.length > 0) {
+        const cleaned: AmfiSearchScheme[] = data
+          .filter((item) => item && item.schemeCode && item.schemeName)
+          .map((item) => ({
+            schemeCode: Number(item.schemeCode),
+            schemeName: String(item.schemeName),
+          }));
+        amfiDirectoryCache = { schemes: cleaned, fetchedAt: Date.now() };
+        return cleaned;
+      }
+      return amfiDirectoryCache?.schemes ?? [];
+    } catch {
+      return amfiDirectoryCache?.schemes ?? [];
+    } finally {
+      amfiDirectoryInflight = null;
+    }
+  })();
+
+  return amfiDirectoryInflight;
+}
+
+/**
+ * Searches all AMFI mutual fund schemes reliably (using the full cached AMFI
+ * directory first, with mfapi.in/mf/search as fallback) and ranks results.
+ */
+export async function searchMutualFundSchemes(
+  query: string,
+  limit = 10
+): Promise<AmfiSearchScheme[]> {
+  const qTokens = tokenize(query);
+  if (qTokens.length === 0) return [];
+
+  const directory = await getAmfiDirectory();
+  if (directory.length > 0) {
+    const matches = directory.filter((scheme) => {
+      const norm = normalizeName(scheme.schemeName);
+      return qTokens.every((tok) => norm.includes(tok));
+    });
+    if (matches.length > 0) {
+      return rankMutualFundSchemes(matches, query).slice(0, limit);
+    }
+  }
+
+  // Fallback to mfapi.in search endpoint (with simplified-query retry)
+  const clean = query.replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  const candidates = [clean];
+  const simplified = clean
+    .replace(/\b(direct|plan|growth|regular|idcw|dividend|option|fund|mutual|scheme)\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (simplified && simplified !== clean) {
+    candidates.push(simplified);
+  }
+
+  for (const term of candidates) {
+    if (!term) continue;
+    try {
+      const res = await fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(term)}`, {
+        signal: AbortSignal.timeout(4500),
+        cache: "no-store",
+      });
+      if (!res.ok) continue;
+      const schemes = (await res.json().catch(() => [])) as AmfiSearchScheme[];
+      if (Array.isArray(schemes) && schemes.length > 0) {
+        return rankMutualFundSchemes(schemes, query).slice(0, limit);
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+
+  return [];
+}

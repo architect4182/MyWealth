@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStockTicker } from "@/utils/tickers";
-import { pickBestMutualFundScheme } from "@/lib/mf-utils";
+import { searchMutualFundSchemes } from "@/lib/mf-utils";
 import { fetchNasdaqRealTimeQuote } from "@/lib/live-quotes";
 
 const headers = {
@@ -116,14 +116,9 @@ export async function GET(req: NextRequest) {
         if (match) {
           schemeCode = match[1];
         } else {
-          const clean = query.replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-          const searchRes = await fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(clean)}`, {
-            cache: "no-store",
-          });
-          const schemes = (await searchRes.json().catch(() => [])) as Array<{ schemeCode: number; schemeName: string }>;
-          if (schemes && schemes.length > 0) {
-            const best = pickBestMutualFundScheme(schemes, query);
-            schemeCode = String(best?.schemeCode || "");
+          const ranked = await searchMutualFundSchemes(query, 5);
+          if (ranked.length > 0) {
+            schemeCode = String(ranked[0].schemeCode || "");
           }
         }
       }

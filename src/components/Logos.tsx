@@ -430,6 +430,7 @@ export const BrokerLogoAvatar = React.memo(function BrokerLogoAvatar({
   const clean = (brokerName || "").toLowerCase().trim();
   let domain = "groww.in";
   if (clean.includes("groww")) domain = "groww.in";
+  else if (clean.includes("phonepe")) domain = "phonepe.com";
   else if (clean.includes("zerodha") || clean.includes("kite") || clean.includes("coin")) domain = "zerodha.com";
   else if (clean.includes("angel")) domain = "angelone.in";
   else if (clean.includes("upstox")) domain = "upstox.com";

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { INDIA_STOCKS_POOL, US_STOCKS_POOL, MF_POOL } from "@/data/trendingPool";
 import { getStockTicker } from "@/utils/tickers";
-import { rankMutualFundSchemes } from "@/lib/mf-utils";
+import { searchMutualFundSchemes } from "@/lib/mf-utils";
 
 export interface SearchResultItem {
   symbol: string;
@@ -183,43 +183,29 @@ export async function GET(req: NextRequest) {
   // 3. Dynamic external searches (parallelized with 2s timeout)
   const externalTasks: Promise<void>[] = [];
 
-  // Mutual funds search via mfapi.in
+  // Mutual funds search via full AMFI directory + mfapi.in fallback
   if (matchesCategory("Mutual Funds")) {
     externalTasks.push(
       (async () => {
         try {
-          const clean = queryLower.replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-          const mfRes = await fetch(
-            `https://api.mfapi.in/mf/search?q=${encodeURIComponent(clean)}`,
-            { signal: AbortSignal.timeout(2000), cache: "no-store" }
-          );
-          if (mfRes.ok) {
-            const schemes = (await mfRes.json().catch(() => [])) as Array<{
-              schemeCode: number;
-              schemeName: string;
-            }>;
-            if (Array.isArray(schemes)) {
-              const sorted = rankMutualFundSchemes(schemes, queryLower);
-
-              sorted.slice(0, 6).forEach((s) => {
-                const sym = `MF-${s.schemeCode}`;
-                if (!seenSymbols.has(sym)) {
-                  seenSymbols.add(sym);
-                  const isDirect = /direct/i.test(s.schemeName);
-                  const isGrowth = /growth/i.test(s.schemeName);
-                  const mfTicker = getStockTicker(s.schemeName, "Mutual Funds") || `MF-${s.schemeCode}`;
-                  results.push({
-                    symbol: sym,
-                    name: s.schemeName,
-                    ticker: mfTicker,
-                    category: "Mutual Funds",
-                    currency: "INR",
-                    subtext: `AMFI Scheme • ${isDirect ? "Direct" : "Regular"} ${isGrowth ? "Growth" : ""}`.trim(),
-                  });
-                }
+          const sorted = await searchMutualFundSchemes(q, 10);
+          sorted.forEach((s) => {
+            const sym = `MF-${s.schemeCode}`;
+            if (!seenSymbols.has(sym)) {
+              seenSymbols.add(sym);
+              const isDirect = /direct/i.test(s.schemeName);
+              const isGrowth = /growth/i.test(s.schemeName);
+              const mfTicker = getStockTicker(s.schemeName, "Mutual Funds") || `MF-${s.schemeCode}`;
+              results.push({
+                symbol: sym,
+                name: s.schemeName,
+                ticker: mfTicker,
+                category: "Mutual Funds",
+                currency: "INR",
+                subtext: `AMFI Scheme • ${isDirect ? "Direct" : "Regular"} ${isGrowth ? "Growth" : ""}`.trim(),
               });
             }
-          }
+          });
         } catch {}
       })()
     );

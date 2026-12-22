@@ -45,6 +45,14 @@ export const BROKER_PLATFORMS: BrokerPlatform[] = [
     },
   },
   {
+    id: "phonepe",
+    name: "PhonePe",
+    domain: "phonepe.com",
+    tagline: "Mutual funds, stocks & wealth via PhonePe Invest",
+    categories: ["Indian Equities", "Mutual Funds", "Gold & Fixed Income"],
+    getUrl: () => `https://www.phonepeinvest.com/trade/`,
+  },
+  {
     id: "angelone",
     name: "Angel One",
     domain: "angelone.in",
@@ -229,17 +237,17 @@ export function getBrokersForCategory(category: AssetCategory): BrokerPlatform[]
 export function getQuickBrokerOptions(category: AssetCategory): string[] {
   switch (category) {
     case "Indian Equities":
-      return ["Groww", "Zerodha Kite", "Angel One", "Upstox", "Dhan", "INDmoney", "HDFC Sky", "ICICI Direct"];
+      return ["Groww", "Zerodha Kite", "Angel One", "PhonePe", "Upstox", "Dhan", "INDmoney", "HDFC Sky", "ICICI Direct"];
     case "Mutual Funds":
-      return ["Groww", "Zerodha Coin", "INDmoney", "Kuvera", "MFCentral", "Paytm Money"];
+      return ["Groww", "Zerodha Coin", "PhonePe", "INDmoney", "Kuvera", "MFCentral", "Paytm Money"];
     case "US Stocks":
       return ["INDmoney", "Vested", "Interactive Brokers", "Charles Schwab", "Robinhood", "Webull"];
     case "Crypto":
       return ["CoinDCX", "WazirX", "Mudrex", "Binance"];
     case "Gold & Fixed Income":
-      return ["Groww", "Zerodha Kite", "INDmoney", "RBI Retail Direct"];
+      return ["Groww", "Zerodha Kite", "PhonePe", "INDmoney", "RBI Retail Direct"];
     default:
-      return ["Groww", "Zerodha Kite", "Angel One", "Upstox", "INDmoney"];
+      return ["Groww", "Zerodha Kite", "Angel One", "PhonePe", "Upstox", "INDmoney"];
   }
 }
 
@@ -255,6 +263,7 @@ export function getBrokerDomain(brokerName?: string): string {
   if (match) return match.domain;
 
   if (lower.includes("groww")) return "groww.in";
+  if (lower.includes("phonepe")) return "phonepe.com";
   if (lower.includes("zerodha") || lower.includes("kite") || lower.includes("coin")) return "zerodha.com";
   if (lower.includes("angel")) return "angelone.in";
   if (lower.includes("upstox")) return "upstox.com";
@@ -296,6 +305,9 @@ export function getBrokerDestinationUrl(
     return category === "Mutual Funds"
       ? `https://groww.in/mutual-funds/search?q=${encodeURIComponent(assetName)}`
       : `https://groww.in/search?q=${encodeURIComponent(ticker || assetName)}`;
+  }
+  if (lower.includes("phonepe")) {
+    return `https://www.phonepeinvest.com/trade/`;
   }
   if (lower.includes("zerodha") || lower.includes("kite")) {
     return `https://kite.zerodha.com`;

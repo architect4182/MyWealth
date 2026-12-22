@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStockTicker } from "@/utils/tickers";
 import { fetchNasdaqRealTimeQuote } from "@/lib/live-quotes";
-import { pickBestMutualFundScheme } from "@/lib/mf-utils";
+import { searchMutualFundSchemes } from "@/lib/mf-utils";
 
 interface SearchQuote {
   symbol?: string;
@@ -318,38 +318,8 @@ async function getIndianMutualFundQuote(
       }
     }
 
-    const clean = query.replace(/[^a-zA-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-    let res = await fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(clean)}`, {
-      cache: "no-store",
-    });
-    let schemes = (await res.json().catch(() => [])) as Array<{ schemeCode: number; schemeName: string }>;
-
-    if (!schemes || schemes.length === 0) {
-      const simplified = clean
-        .replace(/\b(direct|plan|growth|regular|idcw|dividend|fund|mutual)\b/gi, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      if (simplified && simplified !== clean) {
-        res = await fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(simplified)}`, {
-          cache: "no-store",
-        });
-        schemes = (await res.json().catch(() => [])) as Array<{ schemeCode: number; schemeName: string }>;
-      }
-    }
-
-    if (!schemes || schemes.length === 0) {
-      const words = clean.split(" ").slice(0, 3).join(" ");
-      if (words) {
-        res = await fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(words)}`, {
-          cache: "no-store",
-        });
-        schemes = (await res.json().catch(() => [])) as Array<{ schemeCode: number; schemeName: string }>;
-      }
-    }
-
-    if (!schemes || schemes.length === 0) return null;
-
-    const best = pickBestMutualFundScheme(schemes, query);
+    const ranked = await searchMutualFundSchemes(query, 5);
+    const best = ranked[0];
     if (!best?.schemeCode) return null;
 
     const navRes = await fetch(`https://api.mfapi.in/mf/${best.schemeCode}`, { cache: "no-store" });
