@@ -239,6 +239,7 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
             <div className="apple-trending-title-row">
               <h3 className="apple-trending-title">{title}</h3>
               <span className="apple-trending-top-badge">Top 10</span>
+              {type === "mf" && <span className="apple-market-pill">AMFI</span>}
               {(isLoading || isRefreshing) && (
                 <span className="apple-trending-live-sync-pill">
                   <span className="apple-sync-pulse-dot" />
@@ -311,16 +312,6 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
         </div>
       ) : type === "mf" ? (
         <div className="apple-trending-sub-block">
-          <div className="apple-trending-sub-header">
-            <div className="apple-trending-sub-title">
-              <strong>Top 10 Mutual Funds</strong>
-              <span className="apple-market-pill">AMFI</span>
-            </div>
-            <span className="apple-count-caption">
-              <TrendingUp size={12} />
-              <span>10 Most Popular Schemes Today</span>
-            </span>
-          </div>
           {renderGrid(items)}
         </div>
       ) : (
@@ -330,13 +321,9 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
             <div className="apple-trending-sub-block">
               <div className="apple-trending-sub-header">
                 <div className="apple-trending-sub-title">
-                  <strong>Top 10 Indian Stocks</strong>
+                  <strong>Indian Stocks</strong>
                   <span className="apple-market-pill">NSE / BSE</span>
                 </div>
-                <span className="apple-count-caption">
-                  <TrendingUp size={12} />
-                  <span>10 Most Active Today by Traded Volume</span>
-                </span>
               </div>
               {renderGrid(
                 indiaItems.length > 0
@@ -354,7 +341,7 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
             >
               <div className="apple-trending-sub-header">
                 <div className="apple-trending-sub-title">
-                  <strong>Top 10 US Equities</strong>
+                  <strong>US Equities</strong>
                   <span className="apple-market-pill">NASDAQ / NYSE</span>
                   {showUsdInRupees && (
                     <span
@@ -372,10 +359,6 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
                     </span>
                   )}
                 </div>
-                <span className="apple-count-caption">
-                  <TrendingUp size={12} />
-                  <span>10 Most Active Today by Traded Volume</span>
-                </span>
               </div>
               {renderGrid(
                 usItems.length > 0
