@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Flame,
   RefreshCw,
   TrendingUp,
   TrendingDown,
@@ -233,7 +232,7 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
       <div className="apple-trending-header">
         <div className="apple-trending-title-group">
           <div className="apple-trending-icon-badge">
-            <Flame size={16} />
+            <TrendingUp size={17} strokeWidth={2.2} />
           </div>
           <div>
             <div className="apple-trending-title-row">
