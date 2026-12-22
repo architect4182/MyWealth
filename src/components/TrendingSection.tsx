@@ -231,8 +231,41 @@ export const TrendingSection = React.memo(function TrendingSection({ type }: { t
       {/* Section Header */}
       <div className="apple-trending-header">
         <div className="apple-trending-title-group">
-          <div className="apple-trending-icon-badge">
-            <TrendingUp size={17} strokeWidth={2.2} />
+          <div
+            className="apple-trending-icon-badge"
+            style={{
+              background: "linear-gradient(135deg, #004643 0%, #0F766E 55%, #10B981 100%)",
+              border: "none",
+              boxShadow: "0 4px 12px rgba(0, 70, 67, 0.22)",
+              color: "#FFFFFF",
+              overflow: "hidden",
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="4" y="14" width="3" height="6" rx="1.2" fill="rgba(255,255,255,0.55)" />
+              <rect x="9.5" y="10.5" width="3" height="9.5" rx="1.2" fill="rgba(255,255,255,0.78)" />
+              <rect x="15" y="6.5" width="3" height="13.5" rx="1.2" fill="#FFFFFF" />
+              <path
+                d="M4.5 11.5L9.5 7.5L13 9.5L19 4"
+                stroke="#A7F3D0"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M15.8 4H19V7.2"
+                stroke="#A7F3D0"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
           <div>
             <div className="apple-trending-title-row">
