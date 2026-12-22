@@ -363,16 +363,6 @@ function AssetDetailModalInner({
 
     pathD = buildSmoothPath(coordinates);
     areaD = pathD ? `${pathD} L ${chartWidth},${chartHeight} L 0,${chartHeight} Z` : "";
-
-    // Secondary rolling hill wave in background
-    const secondaryCoordinates = coordinates.map((c, i) => {
-      const progress = i / (coordinates.length - 1);
-      const wave = Math.sin(progress * Math.PI * 2.2) * 20 + Math.cos(progress * Math.PI * 1.4) * 12;
-      const ySec = Math.min(chartHeight - 16, Math.max(36, c.y * 0.72 + chartHeight * 0.2 + wave));
-      return { x: c.x, y: ySec };
-    });
-    secondaryPathD = buildSmoothPath(secondaryCoordinates);
-    secondaryAreaD = secondaryPathD ? `${secondaryPathD} L ${chartWidth},${chartHeight} L 0,${chartHeight} Z` : "";
   } else if (points.length === 1) {
     const p = points[0];
     const y = chartHeight * 0.55;
@@ -384,34 +374,17 @@ function AssetDetailModalInner({
     areaD = `${pathD} L ${chartWidth},${chartHeight} L 0,${chartHeight} Z`;
   }
 
-  // Volume bars for chart base
-  const volumeBars = useMemo(() => {
-    const barCount = 36;
-    const barWidth = 3.5;
-    const gap = (chartWidth - barCount * barWidth) / (barCount - 1);
-    return Array.from({ length: barCount }, (_, i) => {
-      const x = i * (barWidth + gap);
-      const wave = Math.sin(i * 0.42) * 0.35 + Math.sin(i * 1.15) * 0.25 + 0.5;
-      const height = 10 + wave * 26;
-      return { x, width: barWidth, height };
-    });
-  }, [chartWidth]);
-
-  // Find peak coordinate to highlight by default if not hovering
-  const highestIndex = useMemo(() => {
-    if (points.length === 0) return 0;
-    return points.reduce((maxIdx, p, idx, arr) => (p.price > arr[maxIdx].price ? idx : maxIdx), 0);
-  }, [points]);
-
   // Keep every hook above this guard so opening/closing an asset detail modal
   // cannot change the hook count between renders.
   if (!viewingAsset) return null;
 
+  const firstCoordinate = coordinates.length > 0 ? coordinates[0] : null;
   const lastCoordinate = coordinates.length > 0 ? coordinates[coordinates.length - 1] : null;
-  const peakCoordinate = coordinates[highestIndex] || lastCoordinate;
-  const activeHighlightCoord = hoverPosition && hoveredPoint
+  const activeHoverCoord = hoverPosition && hoveredPoint
     ? { x: hoverPosition.x, y: hoverPosition.y, point: hoveredPoint }
-    : peakCoordinate;
+    : null;
+  void secondaryPathD;
+  void secondaryAreaD;
 
   // Interactive mouse/touch scrubber handlers
   const handleChartMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -665,192 +638,116 @@ function AssetDetailModalInner({
                     onTouchEnd={handleChartMouseLeave}
                   >
                     <defs>
-                      {/* Primary Foreground Wave Gradient */}
                       <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity="0.48" />
-                        <stop offset="42%" stopColor="#34D399" stopOpacity="0.22" />
-                        <stop offset="82%" stopColor="#6EE7B7" stopOpacity="0.06" />
-                        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                        <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
+                        <stop offset="75%" stopColor={strokeColor} stopOpacity="0.04" />
+                        <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
                       </linearGradient>
-
-                      {/* Secondary Background Rolling Hill Gradient */}
-                      <linearGradient id="secondaryWaveGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.22" />
-                        <stop offset="50%" stopColor="#10B981" stopOpacity="0.09" />
-                        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                      </linearGradient>
-
-                      {/* Base Volume Bars Gradient */}
-                      <linearGradient id="volumeBarGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="#004643" stopOpacity="0.03" />
-                      </linearGradient>
-
-                      {/* Filter for glowing neon emerald stroke */}
-                      <filter id="primaryLineGlow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#10B981" floodOpacity="0.4" />
-                      </filter>
                     </defs>
 
-                    {/* Faint dashed horizontal reference lines */}
-                    {[0.28, 0.52, 0.76].map((pct) => (
+                    {/* Period Start Baseline Reference */}
+                    {firstCoordinate && (
                       <line
-                        key={pct}
                         x1={0}
-                        y1={chartHeight * pct}
+                        y1={firstCoordinate.y}
                         x2={chartWidth}
-                        y2={chartHeight * pct}
-                        stroke="rgba(0, 70, 67, 0.05)"
-                        strokeDasharray="4 6"
+                        y2={firstCoordinate.y}
+                        stroke="currentColor"
+                        strokeOpacity={0.14}
+                        strokeDasharray="3 5"
                         strokeWidth="1"
                       />
-                    ))}
-
-                    {/* Base Volume Pill Bars */}
-                    <g className="stock-chart-volume-bars" opacity="0.42">
-                      {volumeBars.map((bar, idx) => (
-                        <rect
-                          key={idx}
-                          x={bar.x}
-                          y={chartHeight - bar.height}
-                          width={bar.width}
-                          height={bar.height}
-                          rx={bar.width / 2}
-                          fill="url(#volumeBarGrad)"
-                        />
-                      ))}
-                    </g>
-
-                    {/* Secondary Background Rolling Hill Wave */}
-                    {secondaryAreaD && (
-                      <path d={secondaryAreaD} fill="url(#secondaryWaveGrad)" />
-                    )}
-                    {secondaryPathD && (
-                      <path
-                        d={secondaryPathD}
-                        fill="none"
-                        stroke="#14B8A6"
-                        strokeWidth="1.6"
-                        strokeOpacity="0.32"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
                     )}
 
-                    {/* Primary Foreground Wave Area */}
+                    {/* Clean Area Fill */}
                     {areaD && <path d={areaD} fill={`url(#${gradientId})`} />}
 
-                    {/* Primary Foreground Glowing Curve Stroke */}
+                    {/* Single Crisp Price Curve */}
                     {pathD && (
                       <path
                         d={pathD}
                         fill="none"
                         stroke={strokeColor}
-                        strokeWidth="3.2"
+                        strokeWidth="2.4"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        filter="url(#primaryLineGlow)"
                       />
                     )}
 
-                    {/* Resting Endpoint Glowing Neon Ring (Right side) */}
-                    {lastCoordinate && activeHighlightCoord !== lastCoordinate && (
+                    {/* Subtle Resting Endpoint Dot */}
+                    {lastCoordinate && !activeHoverCoord && (
                       <g>
                         <circle
                           cx={lastCoordinate.x}
                           cy={lastCoordinate.y}
-                          r="11"
-                          fill="#10B981"
-                          opacity="0.25"
+                          r="7"
+                          fill={strokeColor}
+                          opacity="0.18"
                         />
                         <circle
                           cx={lastCoordinate.x}
                           cy={lastCoordinate.y}
-                          r="5.5"
-                          fill="#004643"
-                          stroke="#10B981"
-                          strokeWidth="2.4"
-                        />
-                        <circle
-                          cx={lastCoordinate.x}
-                          cy={lastCoordinate.y}
-                          r="1.8"
-                          fill="#FFFFFF"
+                          r="3.8"
+                          fill={strokeColor}
                         />
                       </g>
                     )}
 
-                    {/* Highlighted Data Point (Hovered or Peak) with Black Tooltip Pill */}
-                    {activeHighlightCoord && (
+                    {/* Interactive Hover Crosshair & Tooltip */}
+                    {activeHoverCoord && (
                       <g className="stock-chart-active-highlight">
-                        {/* Vertical Dashed Guideline */}
                         <line
-                          x1={activeHighlightCoord.x}
-                          y1={activeHighlightCoord.y}
-                          x2={activeHighlightCoord.x}
+                          x1={activeHoverCoord.x}
+                          y1={10}
+                          x2={activeHoverCoord.x}
                           y2={chartHeight}
-                          stroke="rgba(0, 70, 67, 0.22)"
-                          strokeWidth="1.2"
+                          stroke="currentColor"
+                          strokeOpacity={0.22}
+                          strokeWidth="1"
                           strokeDasharray="3 3"
                         />
 
-                        {/* Floating Black Pill Tooltip above point */}
-                        <g transform={`translate(${Math.max(52, Math.min(chartWidth - 52, activeHighlightCoord.x))}, ${activeHighlightCoord.y - 12})`}>
-                          {/* Downward triangle caret pointer */}
-                          <polygon
-                            points="-5,-2 5,-2 0,4"
-                            fill="#061D1A"
-                          />
-                          {/* Rounded rect pill */}
+                        <g transform={`translate(${Math.max(52, Math.min(chartWidth - 52, activeHoverCoord.x))}, ${Math.max(38, activeHoverCoord.y - 12)})`}>
                           <rect
-                            x="-50"
-                            y="-30"
-                            width="100"
-                            height="28"
-                            rx="14"
-                            fill="#061D1A"
-                            filter="drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32))"
+                            x="-48"
+                            y="-28"
+                            width="96"
+                            height="24"
+                            rx="12"
+                            fill="#111827"
                           />
-                          {/* Tooltip text */}
                           <text
                             x="0"
-                            y="-14"
+                            y="-15"
                             textAnchor="middle"
                             fill="#FFFFFF"
-                            fontSize="12.5"
+                            fontSize="11.5"
                             fontWeight="700"
                             letterSpacing="-0.2px"
                             dominantBaseline="middle"
                           >
                             {viewingAsset.currency === "USD" ? "$" : "₹"}
-                            {activeHighlightCoord.point.price.toLocaleString(undefined, {
+                            {activeHoverCoord.point.price.toLocaleString(undefined, {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}
                           </text>
                         </g>
 
-                        {/* Radiant Glowing Neon Aura around the point */}
                         <circle
-                          cx={activeHighlightCoord.x}
-                          cy={activeHighlightCoord.y}
-                          r="13"
-                          fill="#10B981"
-                          opacity="0.35"
+                          cx={activeHoverCoord.x}
+                          cy={activeHoverCoord.y}
+                          r="8"
+                          fill={strokeColor}
+                          opacity="0.22"
                         />
                         <circle
-                          cx={activeHighlightCoord.x}
-                          cy={activeHighlightCoord.y}
-                          r="6.5"
-                          fill="#004643"
-                          stroke="#10B981"
-                          strokeWidth="2.8"
-                        />
-                        <circle
-                          cx={activeHighlightCoord.x}
-                          cy={activeHighlightCoord.y}
-                          r="2"
-                          fill="#FFFFFF"
+                          cx={activeHoverCoord.x}
+                          cy={activeHoverCoord.y}
+                          r="4.5"
+                          fill={strokeColor}
+                          stroke="#FFFFFF"
+                          strokeWidth="2"
                         />
                       </g>
                     )}

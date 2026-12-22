@@ -14218,7 +14218,9 @@ body,
 }
 
 .apple-trending-section {
-  padding: 4px 0 !important;
+  padding: 6px 4px !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
 }
 
 .apple-hero-stat-strip,
