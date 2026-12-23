@@ -215,8 +215,10 @@ export const StockLogoAvatar = React.memo(function StockLogoAvatar({
   const googleFaviconUrl = domain
     ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`
     : "";
-  const primaryLogoUrl = fmpLogoUrl || companyEnrichUrl;
-  const fallbackLogoUrl = fmpLogoUrl ? companyEnrichUrl : googleFaviconUrl;
+  const primaryLogoUrl = companyEnrichUrl || fmpLogoUrl;
+  const fallbackLogoUrl = companyEnrichUrl
+    ? (fmpLogoUrl || googleFaviconUrl)
+    : googleFaviconUrl;
   const [useFallbackLogo, setUseFallbackLogo] = useState(false);
   const logoUrl = useFallbackLogo ? fallbackLogoUrl : primaryLogoUrl;
 

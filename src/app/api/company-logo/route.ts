@@ -34,12 +34,20 @@ async function queryClearbitDomain(query: string, preferIndian = false): Promise
     if (!Array.isArray(data) || data.length === 0) return null;
     const valid = data.filter((item) => Boolean(item?.domain));
     if (valid.length === 0) return null;
+    const qLower = query.toLowerCase().trim();
+    const exactMatch = valid.find(
+      (item) => item?.name && item.name.toLowerCase().trim() === qLower
+    );
+    if (exactMatch?.domain && (!preferIndian || /(\.in|\.co\.in|\.sbi)$/i.test(exactMatch.domain))) {
+      return exactMatch.domain.toLowerCase();
+    }
     if (preferIndian) {
       const indianMatch = valid.find(
         (item) => item?.domain && /(\.in|\.co\.in|\.sbi)$/i.test(item.domain)
       );
       if (indianMatch?.domain) return indianMatch.domain.toLowerCase();
     }
+    if (exactMatch?.domain) return exactMatch.domain.toLowerCase();
     return valid[0]?.domain ? valid[0].domain.toLowerCase() : null;
   } catch {
     return null;
