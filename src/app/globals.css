@@ -1,62 +1,3 @@
-@import url('https://fonts.cdnfonts.com/css/sf-pro-display');
-
-/* Apple SF Pro Complete Web & System Font Definition */
-@font-face {
-  font-family: 'SF Pro';
-  src: local('SF Pro'), local('SF Pro Display'), local('SF Pro Text'), local('-apple-system'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYREGULAR.woff') format('woff');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SF Pro';
-  src: local('SF Pro Medium'), local('SF Pro Display Medium'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYMEDIUM.woff') format('woff');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SF Pro';
-  src: local('SF Pro Semibold'), local('SF Pro Display Semibold'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYSEMIBOLD.woff') format('woff');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SF Pro';
-  src: local('SF Pro Bold'), local('SF Pro Display Bold'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYBOLD.woff') format('woff');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SF Pro';
-  src: local('SF Pro Heavy'), local('SF Pro Display Heavy'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYHEAVY.woff') format('woff');
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SF Pro';
-  src: local('SF Pro Black'), local('SF Pro Display Black'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYBLACK.woff') format('woff');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'SF Pro Text';
-  src: local('SF Pro Text'), local('SF Pro'), local('SF Pro Display'), local('-apple-system'), url('https://fonts.cdnfonts.com/s/59278/SFPRODISPLAYREGULAR.woff') format('woff');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 @import "tailwindcss";
 
 /* ==========================================================================
@@ -142,7 +83,7 @@ body {
     linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 50%, #F3F4F6 100%) !important;
   background-attachment: fixed !important;
   color: var(--foreground);
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
@@ -189,13 +130,16 @@ em,
 small,
 code,
 pre {
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Apple SF Pro Tabular Numbers for Perfect Financial Alignment */
+/* Inter Tabular Numbers & Financial Ligatures for Trading/Stocks Alignment */
 .apple-val-primary,
+.apple-hero-val-text,
+.apple-stat-chip-val,
+.apple-alloc-val,
 .apple-summary-val,
 .apple-currency-stat,
 .apple-trending-price,
@@ -211,8 +155,9 @@ pre {
 .apple-cost-tag,
 .apple-inv-tag,
 .apple-ticker-pill {
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif !important;
-  font-feature-settings: "tnum" 1, "cv01" 1, "cv02" 1 !important;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1 !important;
 }
 
 
@@ -1622,7 +1567,7 @@ tr:hover .apple-table-chevron-circle {
 
 .apple-cmp-sub {
   font-size: 11px;
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--muted);
   font-weight: 500;
 }
@@ -1706,7 +1651,7 @@ tr:hover .apple-table-chevron-circle {
 
 .apple-ticker-pill {
   font-size: 10px;
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 600;
   color: var(--foreground-muted);
   background: rgba(255, 255, 255, 0.05);
@@ -1787,7 +1732,7 @@ tr:hover .apple-table-chevron-circle {
 
 .apple-val-usd-pill {
   font-size: 10px;
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 600;
   color: var(--apple-blue);
   background: rgba(0, 70, 67, 0.12);
@@ -4264,7 +4209,7 @@ select:focus {
   font-size: 14px;
   font-weight: 800;
   color: var(--foreground);
-  font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: -0.2px;
 }
 
@@ -14359,4 +14304,142 @@ html[data-theme="dark"] .fdrd-card:hover {
 .overview-split-divider {
   opacity: 0 !important;
   background: transparent !important;
+}
+
+/* ==========================================================================
+   Dashboard Hero Terrain + 3D Allocation Showcase
+   ========================================================================== */
+.hero-terrain-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 28px 34px 26px;
+  background:
+    radial-gradient(65% 110% at 88% 0%, rgba(167, 139, 250, 0.14) 0%, transparent 65%),
+    radial-gradient(55% 95% at 15% 10%, rgba(45, 212, 191, 0.08) 0%, transparent 60%),
+    #FFFFFF;
+  box-shadow: 0 2px 18px rgba(15, 23, 42, 0.035);
+}
+
+.hero-terrain-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-terrain-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-terrain-stats {
+  margin-top: 28px;
+}
+
+.alloc-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.45fr);
+  gap: 28px;
+  align-items: center;
+  padding: 22px 12px 10px;
+}
+
+.alloc-showcase-ring-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.alloc-ring-3d-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 216px;
+  height: 216px;
+}
+
+.alloc-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.alloc-ring-pct {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0E2422;
+  line-height: 1.1;
+}
+
+.alloc-ring-label {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+
+.alloc-ring-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #475569;
+}
+
+.alloc-showcase-list-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.alloc-goal-remaining {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #64748B;
+}
+
+html[data-theme="dark"] .hero-terrain-stage {
+  background:
+    radial-gradient(65% 110% at 88% 0%, rgba(45, 212, 191, 0.09) 0%, transparent 65%),
+    #0C0C0C;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .alloc-ring-pct {
+  color: #F8FAFC;
+}
+
+html[data-theme="dark"] .alloc-ring-label,
+html[data-theme="dark"] .alloc-ring-meta,
+html[data-theme="dark"] .alloc-goal-remaining {
+  color: #94A3B8;
+}
+
+@media (max-width: 860px) {
+  .hero-terrain-stage {
+    padding: 20px 18px 18px;
+  }
+
+  .alloc-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 12px 0;
+  }
 }

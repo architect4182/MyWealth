@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { PersistentHeader } from "@/components/PersistentHeader";
 import { PageTransition } from "@/components/PageTransition";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "MyWealth",
@@ -20,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-        <html lang="en" className="antialiased" suppressHydrationWarning>
+        <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
           <head>
             <script
               dangerouslySetInnerHTML={{

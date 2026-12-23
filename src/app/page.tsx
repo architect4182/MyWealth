@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -16,6 +16,8 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { PortfolioModals } from "@/components/Modals";
 import { MarketTimingBadge } from "@/components/MarketBadge";
+import { HeroTerrainMesh } from "@/components/HeroTerrainMesh";
+import { AllocationRing3D, AllocationSlice } from "@/components/AllocationRing3D";
 import { getNextSipDate } from "@/utils/sip";
 import { Footer } from "@/components/Footer";
 
@@ -52,7 +54,48 @@ export default function Home() {
     activeSipCount,
     openAssetDetail,
     setModal,
+    theme,
   } = usePortfolio();
+
+  const [hoveredSlice, setHoveredSlice] = useState<string | null>(null);
+
+  const allocationSlices: AllocationSlice[] = useMemo(
+    () => [
+      {
+        key: "fdrd",
+        label: "FD / RD",
+        pct: investedPctFdRd,
+        color: "#F59E0B",
+        highlightColor: "#FCD34D",
+        shadowColor: "#D97706",
+      },
+      {
+        key: "us",
+        label: "US EQUITIES",
+        pct: investedPctUS,
+        color: "#0EA5E9",
+        highlightColor: "#38BDF8",
+        shadowColor: "#0284C7",
+      },
+      {
+        key: "mf",
+        label: "MUTUAL FUNDS",
+        pct: investedPctMF,
+        color: "#10B981",
+        highlightColor: "#34D399",
+        shadowColor: "#059669",
+      },
+      {
+        key: "indian",
+        label: "INDIAN EQUITIES",
+        pct: investedPctIndian,
+        color: "#004643",
+        highlightColor: "#14B8A6",
+        shadowColor: "#064E3B",
+      },
+    ],
+    [investedPctFdRd, investedPctUS, investedPctMF, investedPctIndian]
+  );
 
   // Dynamic Macro Portfolio Intelligence (High-level asset health, currency balance, and wealth trajectory)
   const macroInsights = useMemo(() => {
@@ -192,12 +235,12 @@ export default function Home() {
             </div>
           ) : (
             <>
-              {/* OVERVIEW BENTO HERO STAGE: Portfolio Valuation + Asset Allocation */}
-              <div className="apple-bento-hero">
-                {/* Bento Card 1: Apple Wallet Net Worth Showcase */}
-                <div className="apple-wallet-hero">
+              {/* HERO VALUATION STAGE WITH 3D WIREFRAME TERRAIN */}
+              <section className="hero-terrain-stage">
+                <HeroTerrainMesh isDark={theme === "dark"} />
+                <div className="hero-terrain-content">
                   <div className="apple-wallet-header">
-                    <div className="apple-eyebrow-row" style={{ flexWrap: "wrap", gap: "6px" }}>
+                    <div className="apple-eyebrow-row" style={{ flexWrap: "wrap", gap: "8px" }}>
                       <span className="apple-hero-eyebrow">PORTFOLIO VALUATION</span>
                     </div>
                     <button
@@ -246,7 +289,7 @@ export default function Home() {
                     </span>
                   </div>
 
-                  <div className="apple-hero-stat-chips">
+                  <div className="apple-hero-stat-chips hero-terrain-stats">
                     <div className="apple-stat-chip">
                       <span className="apple-stat-chip-label">Total Invested</span>
                       <span className="apple-stat-chip-val">
@@ -305,62 +348,43 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
+              </section>
 
-                {/* Bento Card 2: Apple Spectrum Allocation Visualizer (Total Invested) */}
-                <div className="apple-allocation-card">
+              {/* 2-COLUMN ALLOCATION SHOWCASE: 3D Ring (Left) + Asset Allocation List (Right) */}
+              <section className="alloc-showcase-grid">
+                <div className="alloc-showcase-ring-col">
+                  <AllocationRing3D
+                    slices={allocationSlices}
+                    activeKey={hoveredSlice}
+                    onHoverSlice={setHoveredSlice}
+                  />
+                  <div className="alloc-ring-meta">
+                    <span>1 USD = ₹{usdInrRate.toFixed(2)}</span>
+                    <span>
+                      Target {money(macroInsights.nextMilestone)} ({macroInsights.milestoneProgressPct}%)
+                    </span>
+                  </div>
+                </div>
+
+                <div className="alloc-showcase-list-col">
                   <div className="apple-alloc-header">
                     <div>
                       <h3 className="apple-alloc-title">Asset Allocation</h3>
                       <p className="apple-alloc-sub">Multi-class invested capital distribution</p>
                     </div>
+                    {assets.length > 0 && (
+                      <span className="alloc-goal-remaining">
+                        {money(macroInsights.milestoneRemaining)} to goal
+                      </span>
+                    )}
                   </div>
 
-                  {/* Multi-segment Spectrum Bar */}
-                  <div className="apple-spectrum-bar-wrap">
-                    <div className="apple-spectrum-bar">
-                      {investedPctIndian > 0 && (
-                        <div
-                          className="apple-spectrum-segment seg-indian"
-                          style={{ width: `${investedPctIndian}%` }}
-                          title={`Indian Equities: ${investedPctIndian}%`}
-                        />
-                      )}
-                      {investedPctMF > 0 && (
-                        <div
-                          className="apple-spectrum-segment seg-mf"
-                          style={{ width: `${investedPctMF}%` }}
-                          title={`Mutual Funds: ${investedPctMF}%`}
-                        />
-                      )}
-                      {investedPctUS > 0 && (
-                        <div
-                          className="apple-spectrum-segment seg-us"
-                          style={{ width: `${investedPctUS}%` }}
-                          title={`US Stocks: ${investedPctUS}%`}
-                        />
-                      )}
-                      {investedPctGold > 0 && (
-                        <div
-                          className="apple-spectrum-segment seg-gold"
-                          style={{ width: `${investedPctGold}%` }}
-                          title={`Gold & Fixed: ${investedPctGold}%`}
-                        />
-                      )}
-                      {investedPctFdRd > 0 && (
-                        <div
-                          className="apple-spectrum-segment seg-fdrd"
-                          style={{ width: `${investedPctFdRd}%` }}
-                          title={`FD / RD: ${investedPctFdRd}%`}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Allocation List Items with links to dedicated pages */}
                   <div className="apple-alloc-rows">
                     <Link
                       href="/stocks"
                       style={{ textDecoration: "none", color: "inherit" }}
+                      onMouseEnter={() => setHoveredSlice("indian")}
+                      onMouseLeave={() => setHoveredSlice(null)}
                     >
                       <div className="apple-alloc-item">
                         <div className="apple-alloc-item-left">
@@ -381,6 +405,8 @@ export default function Home() {
                     <Link
                       href="/mutual-funds"
                       style={{ textDecoration: "none", color: "inherit" }}
+                      onMouseEnter={() => setHoveredSlice("mf")}
+                      onMouseLeave={() => setHoveredSlice(null)}
                     >
                       <div className="apple-alloc-item">
                         <div className="apple-alloc-item-left">
@@ -401,6 +427,8 @@ export default function Home() {
                     <Link
                       href="/stocks"
                       style={{ textDecoration: "none", color: "inherit" }}
+                      onMouseEnter={() => setHoveredSlice("us")}
+                      onMouseLeave={() => setHoveredSlice(null)}
                     >
                       <div className="apple-alloc-item">
                         <div className="apple-alloc-item-left">
@@ -419,6 +447,8 @@ export default function Home() {
                     <Link
                       href="/fd-rd"
                       style={{ textDecoration: "none", color: "inherit" }}
+                      onMouseEnter={() => setHoveredSlice("fdrd")}
+                      onMouseLeave={() => setHoveredSlice(null)}
                     >
                       <div className="apple-alloc-item">
                         <div className="apple-alloc-item-left">
@@ -435,7 +465,7 @@ export default function Home() {
                     </Link>
                   </div>
                 </div>
-              </div>
+              </section>
 
               {/* 4. PORTFOLIO INTELLIGENCE & INSIGHTS (Derived from user's real investments) */}
               {isLoading ? (
