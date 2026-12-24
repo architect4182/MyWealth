@@ -642,23 +642,14 @@ export function AddAssetModal() {
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className="modal-heading">
-          <div>
-            <h2>
-              {assetType === "fdrd"
-                ? "Add Fixed / Recurring Deposit"
-                : assetType === "mf"
-                ? "Add Mutual Fund"
-                : "Add Stock / Equity"}
-            </h2>
-            <p>
-              {assetType === "fdrd"
-                ? "Select a top Indian bank, tenure, and deposit amount to auto-calculate compound interest."
-                : assetType === "mf"
-                ? "Search AMFI schemes by fund house or keyword, and record your SIP or lumpsum investment."
-                : "Search Indian (NSE/BSE) or US tickers, auto-fill live price, and record your position."}
-            </p>
-          </div>
+        <div className="modal-heading" style={{ marginBottom: "10px" }}>
+          <h2>
+            {assetType === "fdrd"
+              ? "Add deposit"
+              : assetType === "mf"
+              ? "Add mutual fund"
+              : "Add stock"}
+          </h2>
           <button
             type="button"
             className="icon-button modal-close-btn"
@@ -667,6 +658,77 @@ export function AddAssetModal() {
           >
             <X size={18} />
           </button>
+        </div>
+
+        {/* Animated Emerald Live Output Banner */}
+        <div className="ed-form-out">
+          {assetType === "fdrd" ? (() => {
+            const rate =
+              fdRate.trim() !== "" && Number(fdRate) > 0
+                ? Number(fdRate)
+                : getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
+            const parsedCustomMat =
+              fdCustomMaturity.trim() !== "" && Number(fdCustomMaturity) > 0
+                ? Number(fdCustomMaturity)
+                : undefined;
+            const preview = calculateFdRdReturns({
+              depositType: fdDepositType,
+              amount: Number(fdAmount) || 0,
+              annualRatePct: rate,
+              tenureMonths: fdTenureMonths,
+              startDate: fdStartDate,
+              compounding: fdCompounding,
+              customMaturity: parsedCustomMat,
+            });
+            return (
+              <>
+                <span>
+                  Maturity value{fdStartDate ? ` on ${preview.maturityDate}` : ""}
+                </span>
+                <b>₹{preview.maturityValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</b>
+                <small>
+                  Deposited ₹{preview.depositedSoFar.toLocaleString("en-IN", { maximumFractionDigits: 2 })}, interest ₹
+                  {Math.max(0, preview.maturityValue - preview.depositedSoFar).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+                </small>
+              </>
+            );
+          })() : assetType === "mf" ? (
+            <>
+              <span>{isSip ? "Each month" : "Investing"}</span>
+              <b>
+                ₹{(isSip ? Number(sipAmount) || 0 : Number(investedAmount) || 0).toLocaleString("en-IN", {
+                  maximumFractionDigits: 2,
+                })}
+              </b>
+              {Number(currentPrice || buyPrice) > 0 && (
+                <small>
+                  About{" "}
+                  {(
+                    (isSip ? Number(sipAmount) || 0 : Number(investedAmount) || 0) /
+                    Number(currentPrice || buyPrice)
+                  ).toFixed(3)}{" "}
+                  units at this NAV
+                </small>
+              )}
+            </>
+          ) : (
+            <>
+              <span>{isSip ? "Monthly amount" : "Total invested"}</span>
+              <b>
+                {currency === "USD" ? "$" : "₹"}
+                {(isSip ? Number(sipAmount) || 0 : Number(investedAmount) || 0).toLocaleString(
+                  currency === "USD" ? "en-US" : "en-IN",
+                  { maximumFractionDigits: 2 }
+                )}
+              </b>
+              {Number(quantity) > 0 && (
+                <small>
+                  {Number(quantity).toFixed(4)} shares · Live CMP {currency === "USD" ? "$" : "₹"}
+                  {Number(currentPrice || buyPrice || 0).toFixed(2)}
+                </small>
+              )}
+            </>
+          )}
         </div>
 
         {assetType === "fdrd" ? (
@@ -884,9 +946,7 @@ export function AddAssetModal() {
                 setCurrency("INR");
               }}
             >
-              <span className="market-flag">🇮🇳</span>
-              <span className="market-name">India (NSE / BSE)</span>
-              <span className="market-curr-tag">₹ INR</span>
+              <span>India ₹</span>
             </button>
             <button
               type="button"
@@ -896,59 +956,35 @@ export function AddAssetModal() {
                 setCurrency("USD");
               }}
             >
-              <span className="market-flag">🇺🇸</span>
-              <span className="market-name">US (NASDAQ / NYSE)</span>
-              <span className="market-curr-tag">$ USD</span>
+              <span>US $</span>
             </button>
           </div>
         )}
 
-        {/* 2. Asset / Fund Name with Relatable Words Search Dropdown OR Selected Asset Card */}
+        {/* 2. Asset / Fund Name with Search Dropdown OR Selected Asset Card */}
         <div ref={searchContainerRef} className="asset-search-container">
           {!isStockSelected ? (
-            <div className="modal-search-field-wrap">
-              <div className="modal-search-label-row">
-                <span className="field-label-text">
-                  {assetType === "stock"
-                    ? "Stock / Company Name"
-                    : "Mutual Fund Scheme"}
-                </span>
-                <span className="fetch-price-status">
-                  <Sparkles size={11} />
-                  {isFetchingPrice
-                    ? "Fetching live price…"
-                    : isSearching
-                      ? "Finding relatable matches…"
-                      : "Auto-fills price @ CMP"}
-                </span>
-              </div>
-
-              <div className="modal-search-input-box">
-                <Search size={16} className="modal-search-input-icon" />
-                <input
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onFocus={() => {
-                    if (suggestions.length > 0) setShowSuggestions(true);
-                  }}
-                  onKeyDown={handleSearchKeyDown}
-                  placeholder={
-                    assetType === "stock"
-                      ? (category === "US Stocks" ? "e.g. Apple, Microsoft, NVDA, Tesla..." : "e.g. Tata Motors, ICICI Bank, Apple, Reliance...")
-                      : "e.g. Parag Parikh, Quant Small Cap, Mirae Asset..."
-                  }
-                  autoComplete="off"
-                  className="modal-search-inner-input"
-                  style={{ paddingLeft: "44px" }}
-                />
-                {isSearching && (
-                  <span className="search-spinner-pos">
-                    <IosMiniSpinner />
-                  </span>
-                )}
-              </div>
-            </div>
+            <label>
+              <span>
+                {assetType === "stock" ? "Stock or company" : "Scheme"}
+                {isFetchingPrice ? " · Fetching price…" : isSearching ? " · Searching…" : ""}
+              </span>
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onFocus={() => {
+                  if (suggestions.length > 0) setShowSuggestions(true);
+                }}
+                onKeyDown={handleSearchKeyDown}
+                placeholder={
+                  assetType === "stock"
+                    ? "Tata Motors, Apple"
+                    : "Parag Parikh, Quant Small Cap"
+                }
+                autoComplete="off"
+              />
+            </label>
           ) : (
             /* Selected Asset Card */
             <div className="selected-asset-card">
@@ -1058,38 +1094,15 @@ export function AddAssetModal() {
           </div>
         )}
 
-        {/* Persistent Recurring SIP Toggle Strip - Always visible in both states! */}
-        <div className="modal-stock-sip-strip">
-          <button
-            type="button"
-            className={`modal-stock-sip-toggle ${isSip ? "active" : ""}`}
-            onClick={() => setIsSip(!isSip)}
-            role="switch"
-            aria-checked={isSip}
-            aria-label="Toggle Recurring SIP"
-          >
-            <div className="modal-stock-sip-left">
-              <Repeat size={14} className="sip-repeat-icon" />
-              <div className="modal-stock-sip-text">
-                <span className="modal-stock-sip-label">
-                  {assetType === "mf" ? "Recurring Monthly SIP" : "Recurring Stock SIP (Monthly)"}
-                </span>
-                <span className="modal-stock-sip-desc">
-                  {isSip
-                    ? (assetType === "mf"
-                      ? "Auto-executes monthly on chosen date • Click to switch to Lump Sum"
-                      : "Auto-accumulates shares monthly on chosen date • Click to switch to One-Time Buy")
-                    : (assetType === "mf"
-                      ? "Switch to automated recurring monthly SIP"
-                      : "Invest a fixed amount every month instead of a lump sum")}
-                </span>
-              </div>
-            </div>
-            <span className={`ios-switch-mini ${isSip ? "active" : ""}`}>
-              <span className="knob" />
-            </span>
-          </button>
-        </div>
+        {/* Simple Checkbox for Monthly SIP */}
+        <label className="ed-form-check">
+          <input
+            type="checkbox"
+            checked={isSip}
+            onChange={(e) => setIsSip(e.target.checked)}
+          />
+          <span>Repeat as a monthly SIP</span>
+        </label>
 
         {/* CONDITIONAL INTERFACE: SIP vs STANDARD POSITION */}
         {isSip ? (
@@ -1247,200 +1260,101 @@ export function AddAssetModal() {
         ) : (
           /* STANDARD / STOCKS INTERFACE */
           <>
-            < div className="modal-responsive-inputs-grid">
-              {/* Quantity */}
-              <div className="modal-input-group">
-                <label>
-                  <span>Quantity (Shares)</span>
-                  <div className="input-affix-wrap">
-                    <input
-                      required
-                      type="number"
-                      min="0.0001"
-                      step="any"
-                      value={quantity}
-                      onChange={(e) => {
-                        const q = e.target.value;
-                        setQuantity(q);
-                        const numQ = Number(q);
-                        const priceToUse = Number(buyPrice) > 0 ? Number(buyPrice) : Number(currentPrice);
-                        if (numQ > 0) {
-                          if (priceToUse > 0) {
-                            setInvestedAmount((numQ * priceToUse).toFixed(2));
-                          }
-                          if (Number(currentPrice) > 0) {
-                            setCurrentValue((numQ * Number(currentPrice)).toFixed(2));
-                          }
-                        } else if (!q) {
-                          setInvestedAmount("");
-                          setCurrentValue("");
-                        }
-                      }}
-                      placeholder="e.g. 10"
-                      className="input-with-suffix"
-                      style={{ paddingRight: "64px" }}
-                    />
-                    <span className="input-suffix-badge">Shares</span>
-                  </div>
-                </label>
-              </div>
-
-              {/* Buy Price */}
-              <div className="modal-input-group">
-                <label>
-                  <div className="label-row-with-pill">
-                    <span>Buy Price per Share</span>
-                    {currentPrice ? (
-                      <button
-                        type="button"
-                        className="quick-cmp-chip"
-                        onClick={() => {
-                          setBuyPrice(currentPrice);
-                          buyPriceEditedRef.current = true;
-                          const numCp = Number(currentPrice);
-                          if (numCp > 0) {
-                            if (Number(investedAmount) > 0) {
-                              const rawQ = Number(investedAmount) / numCp;
-                              const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                              setQuantity(String(cleanQ));
-                              setCurrentValue((cleanQ * numCp).toFixed(2));
-                            } else if (Number(quantity) > 0) {
-                              setInvestedAmount((Number(quantity) * numCp).toFixed(2));
-                              setCurrentValue((Number(quantity) * numCp).toFixed(2));
-                            }
-                          }
-                        }}
-                        title="Click to fill with live CMP"
-                      >
-                        ⚡ CMP {currency === "USD" ? "$" : "₹"}{currentPrice}
-                      </button>
-                    ) : null}
-                  </div>
-                  <div className="input-affix-wrap">
-                    <span className="input-prefix-badge">{currency === "USD" ? "$" : "₹"}</span>
-                    <input
-                      required
-                      type="number"
-                      min="0.0001"
-                      step="any"
-                      value={buyPrice}
-                      onChange={(e) => {
-                        const price = e.target.value;
-                        buyPriceEditedRef.current = price.trim().length > 0;
-                        setBuyPrice(price);
-                        const numBp = Number(price);
-                        if (numBp > 0) {
-                          if (Number(investedAmount) > 0) {
-                            const rawQ = Number(investedAmount) / numBp;
-                            const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                            setQuantity(String(cleanQ));
-                            if (Number(currentPrice) > 0) {
-                              setCurrentValue((cleanQ * Number(currentPrice)).toFixed(2));
-                            }
-                          } else if (Number(quantity) > 0) {
-                            setInvestedAmount((Number(quantity) * numBp).toFixed(2));
-                          }
-                        }
-                      }}
-                      placeholder="e.g. 1165"
-                      className="input-with-prefix"
-                      style={{ paddingLeft: "32px" }}
-                    />
-                  </div>
-                </label>
-              </div>
-
-              {/* Total Invested */}
-              <div className="modal-input-group full-width-sm">
-                <label>
-                  <span>Total Amount Invested</span>
-                  <div className="input-affix-wrap">
-                    <span className="input-prefix-badge">{currency === "USD" ? "$" : "₹"}</span>
-                    <input
-                      type="number"
-                      min="0.01"
-                      step="any"
-                      value={investedAmount}
-                      onChange={(e) => {
-                        const amount = e.target.value;
-                        investedEditedRef.current = amount.trim().length > 0;
-                        setInvestedAmount(amount);
-                        const numInv = Number(amount);
-                        const priceToUse = Number(buyPrice) > 0 ? Number(buyPrice) : Number(currentPrice);
-                        if (numInv > 0 && priceToUse > 0) {
-                          if (!buyPrice && Number(currentPrice) > 0) {
-                            setBuyPrice(currentPrice);
-                          }
-                          const rawQ = numInv / priceToUse;
-                          const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                          setQuantity(String(cleanQ));
-                          if (Number(currentPrice) > 0) {
-                            setCurrentValue((cleanQ * Number(currentPrice)).toFixed(2));
-                          }
-                        } else if (!amount) {
-                          setQuantity("");
-                          setCurrentValue("");
-                        }
-                      }}
-                      placeholder={
-                        Number(quantity) > 0 && Number(buyPrice) > 0
-                          ? (Number(quantity) * Number(buyPrice)).toFixed(2)
-                          : "0.00"
+            <div className="form-row">
+              <label>
+                <span>Quantity</span>
+                <input
+                  required
+                  type="number"
+                  min="0.0001"
+                  step="any"
+                  value={quantity}
+                  onChange={(e) => {
+                    const q = e.target.value;
+                    setQuantity(q);
+                    const numQ = Number(q);
+                    const priceToUse = Number(buyPrice) > 0 ? Number(buyPrice) : Number(currentPrice);
+                    if (numQ > 0) {
+                      if (priceToUse > 0) {
+                        setInvestedAmount((numQ * priceToUse).toFixed(2));
                       }
-                      className="input-with-prefix"
-                      style={{ paddingLeft: "32px" }}
-                    />
-                  </div>
-                </label>
-              </div>
+                      if (Number(currentPrice) > 0) {
+                        setCurrentValue((numQ * Number(currentPrice)).toFixed(2));
+                      }
+                    } else if (!q) {
+                      setInvestedAmount("");
+                      setCurrentValue("");
+                    }
+                  }}
+                />
+              </label>
+
+              <label>
+                <span>Buy price per share</span>
+                <input
+                  required
+                  type="number"
+                  min="0.0001"
+                  step="any"
+                  value={buyPrice}
+                  onChange={(e) => {
+                    const price = e.target.value;
+                    buyPriceEditedRef.current = price.trim().length > 0;
+                    setBuyPrice(price);
+                    const numBp = Number(price);
+                    if (numBp > 0) {
+                      if (Number(investedAmount) > 0) {
+                        const rawQ = Number(investedAmount) / numBp;
+                        const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
+                        setQuantity(String(cleanQ));
+                        if (Number(currentPrice) > 0) {
+                          setCurrentValue((cleanQ * Number(currentPrice)).toFixed(2));
+                        }
+                      } else if (Number(quantity) > 0) {
+                        setInvestedAmount((Number(quantity) * numBp).toFixed(2));
+                      }
+                    }
+                  }}
+                />
+              </label>
             </div>
 
-            {/* LIVE POSITION SUMMARY CARD (Replaces the 3 gray inputs!) */}
-            <div className="modal-live-summary-card">
-              <div className="summary-card-metric">
-                <span className="summary-metric-label">Invested Capital</span>
-                <strong className="summary-metric-val">
-                  {currency === "USD" ? "$" : "₹"}
-                  {investedAmount || (Number(quantity) * Number(buyPrice) > 0 ? (Number(quantity) * Number(buyPrice)).toFixed(2) : "0.00")}
-                </strong>
-              </div>
-              <div className="summary-card-divider" />
-              <div className="summary-card-metric">
-                <span className="summary-metric-label">
-                  Live Market Value
-                  {isFetchingPrice && <IosMiniSpinner />}
-                </span>
-                <strong className="summary-metric-val">
-                  {currency === "USD" ? "$" : "₹"}
-                  {Number(quantity) > 0 && (Number(currentPrice) || Number(buyPrice)) > 0
-                    ? (Number(quantity) * (Number(currentPrice) || Number(buyPrice))).toFixed(2)
-                    : "0.00"}
-                </strong>
-              </div>
-              <div className="summary-card-divider" />
-              <div className="summary-card-metric">
-                <span className="summary-metric-label">Est. Unrealized Return</span>
-                {(() => {
-                  const inv = Number(investedAmount) || (Number(quantity) * Number(buyPrice)) || 0;
-                  const val = Number(quantity) * (Number(currentPrice) || Number(buyPrice)) || 0;
-                  const diff = val - inv;
-                  const pct = inv > 0 ? (diff / inv) * 100 : 0;
-                  const isPos = diff >= 0;
-                  return (
-                    <strong className={`summary-metric-val ${isPos ? "positive" : "negative"}`}>
-                      {isPos ? "+" : ""}{currency === "USD" ? "$" : "₹"}{diff.toFixed(2)}
-                      <span className="summary-metric-pct"> ({isPos ? "+" : ""}{pct.toFixed(2)}%)</span>
-                    </strong>
-                  );
-                })()}
-              </div>
-            </div>
+            <label>
+              <span>Total invested {currency === "USD" ? "$" : "₹"}</span>
+              <input
+                type="number"
+                min="0.01"
+                step="any"
+                value={investedAmount}
+                onChange={(e) => {
+                  const amount = e.target.value;
+                  investedEditedRef.current = amount.trim().length > 0;
+                  setInvestedAmount(amount);
+                  const numInv = Number(amount);
+                  const priceToUse = Number(buyPrice) > 0 ? Number(buyPrice) : Number(currentPrice);
+                  if (numInv > 0 && priceToUse > 0) {
+                    if (!buyPrice && Number(currentPrice) > 0) {
+                      setBuyPrice(currentPrice);
+                    }
+                    const rawQ = numInv / priceToUse;
+                    const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
+                    setQuantity(String(cleanQ));
+                    if (Number(currentPrice) > 0) {
+                      setCurrentValue((cleanQ * Number(currentPrice)).toFixed(2));
+                    }
+                  } else if (!amount) {
+                    setQuantity("");
+                    setCurrentValue("");
+                  }
+                }}
+              />
+            </label>
 
-            {/* SECONDARY ROW: App / Broker & Trade Date */}
+            {/* SECONDARY ROW: App or broker & Trade date */}
             <div className="form-row modal-broker-date-row">
               <div>
                 <label>
-                  <span>Investing via App / Broker (Optional)</span>
+                  <span>App or broker</span>
                   <select
                     value={isCustomBroker ? "__custom__" : (brokerApp || "")}
                     onChange={(e) => {
@@ -1769,6 +1683,28 @@ function EditAssetModalInner({
           >
             <X size={18} />
           </button>
+        </div>
+
+        {/* Animated Emerald Live Output Banner */}
+        <div className="ed-form-out">
+          <span>{editingAsset.category === "FD / RD" ? "Deposit principal" : "Current valuation"}</span>
+          <b>
+            {editingAsset.currency === "USD" ? "$" : "₹"}
+            {(editingAsset.category === "FD / RD"
+              ? Number(editingAsset.investedAmount) || 0
+              : (Number(editingAsset.quantity) || computedEditHoldings) *
+                (Number(editingAsset.currentPrice) || Number(editingAsset.buyPrice) || 0)
+            ).toLocaleString(editingAsset.currency === "USD" ? "en-US" : "en-IN", {
+              maximumFractionDigits: 2,
+            })}
+          </b>
+          <small>
+            Invested {editingAsset.currency === "USD" ? "$" : "₹"}
+            {(Number(editingAsset.investedAmount) || 0).toLocaleString(
+              editingAsset.currency === "USD" ? "en-US" : "en-IN",
+              { maximumFractionDigits: 2 }
+            )}
+          </small>
         </div>
 
         {editingAsset.category === "FD / RD" ? (

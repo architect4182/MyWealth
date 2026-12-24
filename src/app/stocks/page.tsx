@@ -13,8 +13,9 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { PortfolioModals } from "@/components/Modals";
 import { HoldingsTableAndCards } from "@/components/HoldingsTableAndCards";
-import { InvestmentAnalysisSection } from "@/components/InvestmentAnalysisSection";
 import { TrendingSection } from "@/components/TrendingSection";
+import { WebGLWaveCanvas } from "@/components/WebGLWaveCanvas";
+import { getStockTicker } from "@/components/Logos";
 import { Footer } from "@/components/Footer";
 
 export default function StocksPage() {
@@ -58,6 +59,21 @@ export default function StocksPage() {
   const indianStocksPnl = useMemo(() => calcNetPnl(indianAssets), [indianAssets]);
   const usStocksPnl = useMemo(() => calcNetPnl(usAssets), [usAssets]);
 
+  const bestAndWeakest = useMemo(() => {
+    if (equities.length === 0) return { best: null, weakest: null };
+    const scored = equities.map((a) => {
+      const inv =
+        a.investedAmount !== undefined && a.investedAmount > 0
+          ? a.investedAmount
+          : a.quantity * a.buyPrice;
+      const val = a.quantity * a.currentPrice;
+      const pct = inv > 0 ? ((val - inv) / inv) * 100 : 0;
+      return { ticker: getStockTicker(a.name, a.category), pct };
+    });
+    scored.sort((a, b) => b.pct - a.pct);
+    return { best: scored[0], weakest: scored[scored.length - 1] };
+  }, [equities]);
+
   const displayedStocks = useMemo(() => {
     if (stockSubTab === "indian") return indianAssets;
     if (stockSubTab === "us") return usAssets;
@@ -93,190 +109,73 @@ export default function StocksPage() {
       {/* 3. Main Stage Layout */}
       <div className="apple-stage-layout full-width">
         <section className="apple-content-stage">
-          {/* EQUITIES TAB HERO */}
-          <div className="apple-bento-hero">
-            <div className="apple-wallet-hero">
-              <div className="apple-wallet-header">
-                <span className="apple-hero-eyebrow">
-                  EQUITIES & STOCKS PORTFOLIO
-                </span>
-                <button
-                  type="button"
-                  className="apple-hero-refresh-btn"
-                  onClick={handleRefreshPrices}
-                  disabled={isRefreshingPrices || equities.length === 0}
-                  title="Fetch live market quotes for all stock holdings"
-                >
-                  <RefreshCw
-                    size={13}
-                    className={isRefreshingPrices ? "refresh-spinning" : ""}
-                  />
-                  <span>
-                    {isRefreshingPrices ? "Updating…" : "Refresh Prices"}
-                  </span>
-                </button>
-              </div>
-
-              <div className="apple-hero-main-val">
-                <span className="apple-hero-val-text">{money(stocksCurrent)}</span>
-              </div>
-
-              <div className="apple-hero-return-row">
-                <div
-                  className={`apple-hero-return-badge ${stocksPnl >= 0 ? "positive" : "negative"
-                    }`}
-                >
-                  {stocksPnl >= 0 ? (
-                    <TrendingUp size={15} />
-                  ) : (
-                    <TrendingDown size={15} />
-                  )}
-                  <span>
-                    {stocksPnl >= 0 ? `+${money(stocksPnl)}` : money(stocksPnl)}{" "}
-                    (
-                    {stocksPnlPct >= 0
-                      ? `+${stocksPnlPct.toFixed(2)}%`
-                      : `${stocksPnlPct.toFixed(2)}%`}
-                    ) Gain
-                  </span>
-                </div>
-                <span className="apple-hero-caption">
-                  {priceRefreshMessage || `Invested: ${money(stocksInvested)}`}
-                </span>
-              </div>
-
-              <div className="apple-hero-stat-chips">
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Total Equities</span>
-                  <span className="apple-stat-chip-val">
-                    {equities.length} Companies
-                  </span>
-                </div>
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Equity Share</span>
-                  <span className="apple-stat-chip-val">
-                    {(pctIndian + pctUS).toFixed(1)}% of Net Worth
-                  </span>
-                </div>
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Indian P&L</span>
-                  <span
-                    className="apple-stat-chip-val"
-                    style={{
-                      color:
-                        indianStocksPnl > 0
-                          ? "#16a34a"
-                          : indianStocksPnl < 0
-                            ? "#dc2626"
-                            : undefined,
-                    }}
-                  >
-                    {indianStocksPnl > 0
-                      ? `+${money(indianStocksPnl, "INR")}`
-                      : money(indianStocksPnl, "INR")}
-                  </span>
-                </div>
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">US P&L</span>
-                  <span
-                    className="apple-stat-chip-val"
-                    style={{
-                      color:
-                        usStocksPnl > 0
-                          ? "#16a34a"
-                          : usStocksPnl < 0
-                            ? "#dc2626"
-                            : undefined,
-                    }}
-                  >
-                    {usStocksPnl > 0
-                      ? `+${money(usStocksPnl, "USD")}`
-                      : money(usStocksPnl, "USD")}
-                  </span>
-                </div>
+          {/* OPEN EDITORIAL EQUITIES HERO */}
+          <header className="ed-hero">
+            <WebGLWaveCanvas waves={2} height={48} className="ed-hero-wave" />
+            <div className="ed-hero-left">
+              <div className="ed-hero-label">Equities value</div>
+              <h1 className="ed-hero-total">{money(stocksCurrent)}</h1>
+              <div className={`ed-hero-ret ${stocksPnl < 0 ? "down" : "up"}`}>
+                {stocksPnl < 0 ? "−" : "+"}
+                {money(Math.abs(stocksPnl))} ({Math.abs(stocksPnlPct).toFixed(2)}%) total return
               </div>
             </div>
 
-            {/* Equities Diversification Bento Card (Total Invested) */}
-            <div className="apple-allocation-card">
-              <div className="apple-alloc-header">
+            <div className="ed-hero-right">
+              <div className="ed-hero-stats">
                 <div>
-                  <h3 className="apple-alloc-title">Equities Diversification</h3>
-                  <p className="apple-alloc-sub">Geographic & exchange invested exposure</p>
+                  <span>Invested</span>
+                  <b>{money(stocksInvested)}</b>
+                </div>
+                <div>
+                  <span>Best</span>
+                  <b>
+                    {bestAndWeakest.best ? (
+                      <>
+                        {bestAndWeakest.best.ticker}{" "}
+                        <em className={bestAndWeakest.best.pct < 0 ? "down" : "up"}>
+                          {bestAndWeakest.best.pct < 0 ? "−" : "+"}
+                          {Math.abs(bestAndWeakest.best.pct).toFixed(1)}%
+                        </em>
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </b>
+                </div>
+                <div>
+                  <span>Weakest</span>
+                  <b>
+                    {bestAndWeakest.weakest ? (
+                      <>
+                        {bestAndWeakest.weakest.ticker}{" "}
+                        <em className={bestAndWeakest.weakest.pct < 0 ? "down" : "up"}>
+                          {bestAndWeakest.weakest.pct < 0 ? "−" : "+"}
+                          {Math.abs(bestAndWeakest.weakest.pct).toFixed(1)}%
+                        </em>
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </b>
+                </div>
+                <div>
+                  <span>Holdings</span>
+                  <b>{equities.length}</b>
                 </div>
               </div>
-
-              {/* Multi-segment Spectrum Bar for Equities */}
-              <div className="apple-spectrum-bar-wrap" style={{ marginTop: "8px" }}>
-                <div className="apple-spectrum-bar">
-                  {stocksInvested > 0 && indianInvested > 0 && (
-                    <div
-                      className="apple-spectrum-segment seg-indian"
-                      style={{
-                        width: `${((indianInvested / stocksInvested) * 100).toFixed(1)}%`,
-                      }}
-                      title={`NSE/BSE: ${((indianInvested / stocksInvested) * 100).toFixed(1)}%`}
-                    />
-                  )}
-                  {stocksInvested > 0 && usInvested > 0 && (
-                    <div
-                      className="apple-spectrum-segment seg-us"
-                      style={{
-                        width: `${((usInvested / stocksInvested) * 100).toFixed(1)}%`,
-                      }}
-                      title={`NASDAQ/NYSE: ${((usInvested / stocksInvested) * 100).toFixed(1)}%`}
-                    />
-                  )}
-                </div>
-              </div>
-
-              <div className="apple-alloc-rows" style={{ marginTop: "12px" }}>
-                <div
-                  className="apple-alloc-item"
-                  onClick={() => setStockSubTab("indian")}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div className="apple-alloc-item-left">
-                    <span className="apple-alloc-dot dot-indian" />
-                    <div>
-                      <span className="apple-alloc-name">
-                        NSE / BSE Equities (India)
-                      </span>
-                      <span className="apple-alloc-pct">
-                        {stocksInvested > 0
-                          ? ((indianInvested / stocksInvested) * 100).toFixed(1)
-                          : 0}
-                        % of invested ({indianAssets.length} holdings)
-                      </span>
-                    </div>
-                  </div>
-                  <span className="apple-alloc-val">{money(indianInvested)}</span>
-                </div>
-
-                <div
-                  className="apple-alloc-item"
-                  onClick={() => setStockSubTab("us")}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div className="apple-alloc-item-left">
-                    <span className="apple-alloc-dot dot-us" />
-                    <div>
-                      <span className="apple-alloc-name">
-                        NASDAQ / NYSE Equities (US)
-                      </span>
-                      <span className="apple-alloc-pct">
-                        {stocksInvested > 0
-                          ? ((usInvested / stocksInvested) * 100).toFixed(1)
-                          : 0}
-                        % of invested ({usAssets.length} holdings)
-                      </span>
-                    </div>
-                  </div>
-                  <span className="apple-alloc-val">{money(usInvestedUSD, "USD")}</span>
-                </div>
-              </div>
+              <button
+                type="button"
+                className="ed-hero-refresh"
+                onClick={handleRefreshPrices}
+                disabled={isRefreshingPrices || equities.length === 0}
+                title="Refresh live prices"
+              >
+                <RefreshCw size={12} className={isRefreshingPrices ? "refresh-spinning" : ""} />
+                <span>{isRefreshingPrices ? "Updating…" : "Refresh"}</span>
+              </button>
             </div>
-          </div>
+          </header>
 
           {/* STOCKS TABLE & CARDS SECTION (Invested Holdings) */}
           <HoldingsTableAndCards
@@ -292,9 +191,6 @@ export default function StocksPage() {
               stockSubTab === "us" ? "US Stocks" : "Indian Equities"
             }
           />
-
-          {/* MINIMAL EQUITIES INVESTMENT ANALYSIS (Below Invested, Above Trending) */}
-          <InvestmentAnalysisSection assets={equities} />
 
           {/* TRENDING STOCKS TODAY (TOP 10 LIVE MOVERS) */}
           <TrendingSection type="stocks" />

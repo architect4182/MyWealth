@@ -108,22 +108,38 @@ async function getMarketQuote(symbol: string): Promise<MarketQuote | null> {
   const meta = result?.meta;
   const regularPrice = Number(meta?.regularMarketPrice);
   const regularTime = Number(meta?.regularMarketTime) || 0;
+  const fulldayPrice = Number(meta?.fulldayPrice);
+  const postMarketPrice = Number(meta?.postMarketPrice);
+  const preMarketPrice = Number(meta?.preMarketPrice);
   const resolvedSymbol = String(meta?.symbol ?? symbol);
   const currency = String(meta?.currency ?? "");
 
-  // Check if extended-hours (pre-market / after-hours) or latest 1m interval is fresher than regularMarketTime
-  let livePrice = regularPrice;
+  // Prefer 24/5 overnight / extended-hours price (fulldayPrice) or fresher 1m extended candle
+  let livePrice =
+    Number.isFinite(fulldayPrice) && fulldayPrice > 0
+      ? fulldayPrice
+      : regularPrice;
+
   const timestamps: number[] = Array.isArray(result?.timestamp) ? result.timestamp : [];
   const closes: Array<number | null> = Array.isArray(result?.indicators?.quote?.[0]?.close)
     ? result.indicators.quote[0].close
     : [];
-  for (let i = timestamps.length - 1; i >= 0; i--) {
-    const c = closes[i];
-    if (c !== null && c !== undefined && Number.isFinite(Number(c)) && Number(c) > 0) {
-      if (timestamps[i] > regularTime || !Number.isFinite(livePrice) || livePrice <= 0) {
-        livePrice = Number(Number(c).toFixed(4));
+  if (!(Number.isFinite(fulldayPrice) && fulldayPrice > 0)) {
+    for (let i = timestamps.length - 1; i >= 0; i--) {
+      const c = closes[i];
+      if (c !== null && c !== undefined && Number.isFinite(Number(c)) && Number(c) > 0) {
+        if (timestamps[i] > regularTime || !Number.isFinite(livePrice) || livePrice <= 0) {
+          livePrice = Number(Number(c).toFixed(4));
+        }
+        break;
       }
-      break;
+    }
+    if (livePrice === regularPrice) {
+      if (Number.isFinite(postMarketPrice) && postMarketPrice > 0) {
+        livePrice = postMarketPrice;
+      } else if (Number.isFinite(preMarketPrice) && preMarketPrice > 0) {
+        livePrice = preMarketPrice;
+      }
     }
   }
 
@@ -233,15 +249,33 @@ async function resolveAccurateQuote(
     return null;
   }
 
-  // For US Stocks, prefer official consolidated NASDAQ real-time quote (exact pre-market/regular/after-hours/close)
+  // For US Stocks, check both Yahoo (includes 24/5 overnight fulldayPrice & extended hours)
+  // and official NASDAQ real-time feed. Prefer Yahoo when NASDAQ is closed/overnight or unavailable.
+  const yahooSym = toYahooSymbol(rawSymbol, category);
   if (category === "US Stocks") {
-    const nasdaqQuote = await fetchNasdaqRealTimeQuote(rawSymbol).catch(() => null);
+    const [nasdaqQuote, yahooQuote] = await Promise.all([
+      fetchNasdaqRealTimeQuote(rawSymbol).catch(() => null),
+      getMarketQuote(yahooSym).catch(() => null),
+    ]);
+    const validYahoo =
+      yahooQuote && validateMarketQuote(yahooQuote, category, expectedType) ? yahooQuote : null;
+    const isNasdaqActive =
+      nasdaqQuote &&
+      nasdaqQuote.marketStatus &&
+      !/closed/i.test(nasdaqQuote.marketStatus);
+
+    if (isNasdaqActive && nasdaqQuote) {
+      return nasdaqQuote;
+    }
+    if (validYahoo) {
+      return validYahoo;
+    }
     if (nasdaqQuote) {
       return nasdaqQuote;
     }
+    return null;
   }
 
-  const yahooSym = toYahooSymbol(rawSymbol, category);
   const directQuote = await getMarketQuote(yahooSym).catch(() => null);
   if (directQuote && validateMarketQuote(directQuote, category, expectedType)) {
     return directQuote;

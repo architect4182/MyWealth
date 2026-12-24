@@ -13,12 +13,15 @@ import {
   Trash2,
   Award,
   Clock,
+  Layers,
+  TableProperties,
 } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { PortfolioModals } from "@/components/Modals";
 import { Footer } from "@/components/Footer";
 import { StockLogoAvatar } from "@/components/Logos";
+import { WebGLWaveCanvas } from "@/components/WebGLWaveCanvas";
 import {
   TOP_BANKS,
   TENURE_PRESETS,
@@ -53,6 +56,8 @@ export default function FdRdPage() {
   } = usePortfolio();
 
   const [filterTab, setFilterTab] = useState<"all" | "fd" | "rd">("all");
+  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [calcType, setCalcType] = useState<DepositType>("FD");
   const [selectedBankName, setSelectedBankName] = useState<string>(TOP_BANKS[1].name); // HDFC Bank
   const [calcAmount, setCalcAmount] = useState<string>("100000");
@@ -171,96 +176,131 @@ export default function FdRdPage() {
     return enrichedDeposits;
   }, [enrichedDeposits, fdList, rdList, filterTab]);
 
-  const renderDepositCard = ({
-    asset,
-    meta,
-    calc,
-    bankName,
-    bankInfo,
-    startDate,
-  }: (typeof enrichedDeposits)[number]) => (
-    <div key={asset.id} className="apple-asset-card fdrd-holding-card">
-      <div className="fdrd-card-top">
-        <div className="fdrd-card-identity">
-          <div className="apple-asset-avatar" style={{ width: "42px", height: "42px", borderRadius: "12px", flexShrink: 0 }}>
-            <StockLogoAvatar
-              name={bankName}
-              ticker={bankInfo?.shortName || ""}
-              category="FD / RD"
-            />
-          </div>
-          <div className="fdrd-card-title-group">
-            <strong className="apple-asset-name">{asset.name}</strong>
-            <span className="fdrd-card-sub">
-              {meta.tenureMonths >= 12 && meta.tenureMonths % 12 === 0
-                ? `${meta.tenureMonths / 12} Year`
-                : `${meta.tenureMonths} Months`}{" "}
-              • {meta.compounding.charAt(0).toUpperCase() + meta.compounding.slice(1)}
-              {meta.isSenior ? " • Senior" : ""}
-            </span>
-          </div>
+  const totalFdRdAccrued = useMemo(
+    () => displayedDeposits.reduce((sum, d) => sum + d.calc.accruedValue, 0),
+    [displayedDeposits]
+  );
+
+  const renderDepositSection = (
+    title: string,
+    icon: React.ReactNode,
+    list: typeof enrichedDeposits,
+    principalLabel: string
+  ) => (
+    <div className="fdrd-section-block">
+      <div className="fdrd-section-head">
+        <div className="fdrd-section-title">
+          {icon}
+          <h3>{title}</h3>
+          <span className="fdrd-section-count">{list.length}</span>
         </div>
-        <span className="fdrd-bank-rate-pill">
-          <Percent size={10} /> {meta.rate.toFixed(2)}% p.a.
+        <span className="fdrd-section-sub">
+          {principalLabel}: {money(list.reduce((s, d) => s + d.calc.depositedSoFar, 0))} • Maturity:{" "}
+          {money(list.reduce((s, d) => s + d.calc.maturityValue, 0))}
         </span>
       </div>
 
-      <div className="fdrd-card-valuation">
-        <div>
-          <span className="fdrd-val-label">Accrued Value Today</span>
-          <div className="fdrd-val-primary">{money(calc.accruedValue)}</div>
+      <div className={`ed-table-wrap ${viewMode === "cards" ? "grid" : ""}`}>
+        <div className="ed-head">
+          <span>Deposit</span>
+          <span>Rate</span>
+          <span>Tenure</span>
+          <span>{principalLabel}</span>
+          <span>Maturity</span>
+          <span>Accrued Value</span>
+          <span>Interest</span>
+          <span>Share</span>
+          <span>Actions</span>
         </div>
-        <div style={{ textAlign: "right" }}>
-          <span className="fdrd-val-label">Maturity ({calc.maturityDate})</span>
-          <div className="fdrd-val-maturity">{money(calc.maturityValue)}</div>
-        </div>
-      </div>
 
-      <div className="fdrd-card-ledger">
-        <div className="fdrd-ledger-row">
-          <span>{meta.depositType === "RD" ? "Deposited So Far" : "Principal"}</span>
-          <strong>{money(calc.depositedSoFar)}</strong>
-        </div>
-        <div className="fdrd-ledger-row">
-          <span>Interest Earned</span>
-          <strong className="positive">+{money(calc.accruedInterest)}</strong>
-        </div>
-        <div className="fdrd-ledger-row">
-          <span>Tenure ({meta.compounding})</span>
-          <strong>
-            {meta.tenureMonths} mo • {calc.progressPct}% elapsed
-          </strong>
-        </div>
-      </div>
+        <div className="ed-rows">
+          {list.map(({ asset, meta, calc, bankName, bankInfo, startDate }, idx) => {
+            const accentColor = `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
+            const isLit = highlightedId === asset.id;
+            const sharePct =
+              totalFdRdAccrued > 0 ? (calc.accruedValue / totalFdRdAccrued) * 100 : 0;
 
-      <div className="fdrd-progress-track" title={`${calc.progressPct}% of tenure completed`}>
-        <div
-          className="fdrd-progress-fill"
-          style={{ width: `${calc.progressPct}%` }}
-        />
-      </div>
+            return (
+              <div
+                key={asset.id}
+                className={`ed-item ${isLit ? "lit" : ""}`}
+                style={{ "--c": accentColor } as React.CSSProperties}
+                onMouseEnter={() => setHighlightedId(asset.id)}
+                onMouseLeave={() => setHighlightedId(null)}
+              >
+                <div className="ed-who">
+                  <div className="ed-who-row">
+                    <div
+                      className="apple-avatar-squircle"
+                      style={{ width: "32px", height: "32px", minWidth: "32px", borderRadius: "8px" }}
+                    >
+                      <StockLogoAvatar
+                        name={bankName}
+                        ticker={bankInfo?.shortName || ""}
+                        category="FD / RD"
+                      />
+                    </div>
+                    <div className="ed-who-text">
+                      <b title={asset.name}>{asset.name}</b>
+                      <span className="ed-mute">
+                        Started {startDate} · {meta.compounding}
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
-      <div className="fdrd-card-footer">
-        <span className="apple-broker-pill">
-          <Calendar size={11} /> Started {startDate}
-        </span>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <button
-            type="button"
-            className="fdrd-action-btn"
-            onClick={() => startEditing(asset)}
-            title="Edit deposit"
-          >
-            <Pencil size={13} />
-          </button>
-          <button
-            type="button"
-            className="fdrd-action-btn danger"
-            onClick={() => setDeletingAsset(asset)}
-            title="Delete deposit"
-          >
-            <Trash2 size={13} />
-          </button>
+                <div>
+                  <label>Rate</label>
+                  {meta.rate.toFixed(2)}% p.a.
+                </div>
+
+                <div>
+                  <label>Tenure</label>
+                  {meta.tenureMonths} mo ({calc.progressPct}%)
+                </div>
+
+                <div>
+                  <label>{meta.depositType === "RD" ? "Deposited" : "Principal"}</label>
+                  {money(calc.depositedSoFar)}
+                </div>
+
+                <div>
+                  <label>Maturity ({calc.maturityDate})</label>
+                  {money(calc.maturityValue)}
+                </div>
+
+                <div className="ed-val">
+                  <label>Accrued Value</label>
+                  <b>{money(calc.accruedValue)}</b>
+                </div>
+
+                <div>
+                  <label>Interest Earned</label>
+                  <span className="up">+{money(calc.accruedInterest)}</span>
+                </div>
+
+                <div>
+                  <label>Share</label>
+                  {sharePct.toFixed(1)}%
+                </div>
+
+                <div className="ed-acts">
+                  <button
+                    type="button"
+                    onClick={() => startEditing(asset)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingAsset(asset)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -317,106 +357,53 @@ export default function FdRdPage() {
 
       <div className="apple-stage-layout full-width">
         <section className="apple-content-stage">
-          {/* 1. BENTO HERO: FD / RD SUMMARY + INTERACTIVE CALCULATOR */}
-          <div className="apple-bento-hero">
-            <div className="apple-wallet-hero">
-              <div className="apple-wallet-header">
-                <span className="apple-hero-eyebrow">
-                  FIXED & RECURRING DEPOSITS (FD / RD)
-                </span>
-                <button
-                  type="button"
-                  className="apple-hero-refresh-btn"
-                  onClick={() => {
-                    setDefaultCategory("FD / RD");
-                    setModal(true);
-                  }}
-                >
-                  <Plus size={13} />
-                  <span>Add FD / RD</span>
-                </button>
-              </div>
-
-              <div className="apple-hero-main-val">
-                <span className="apple-hero-val-text">
-                  {money(totals.accrued)}
-                </span>
-              </div>
-
-              <div className="apple-hero-return-row">
-                <span className="apple-hero-return-badge positive">
-                  <TrendingUp size={13} />+{money(totals.interest)} (
-                  +{totals.interestPct.toFixed(2)}%)
-                </span>
-                <span className="apple-hero-caption">
-                  accrued interest • {pctFdRd}% of portfolio
-                </span>
-              </div>
-
-              <div className="fdrd-hero-split-grid">
-                <div className="fdrd-hero-split-card">
-                  <div className="fdrd-hero-split-head">
-                    <span>Fixed Deposits (FD)</span>
-                    <span className="fdrd-section-count">{fdList.length}</span>
-                  </div>
-                  <div className="fdrd-hero-split-nums">
-                    <div>
-                      <small>Principal</small>
-                      <strong>{money(fdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))}</strong>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <small>Maturity</small>
-                      <strong className="positive">{money(fdList.reduce((s, d) => s + d.calc.maturityValue, 0))}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="fdrd-hero-split-card">
-                  <div className="fdrd-hero-split-head">
-                    <span>Recurring Deposits (RD)</span>
-                    <span className="fdrd-section-count">{rdList.length}</span>
-                  </div>
-                  <div className="fdrd-hero-split-nums">
-                    <div>
-                      <small>Deposited</small>
-                      <strong>{money(rdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))}</strong>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <small>Maturity</small>
-                      <strong className="positive">{money(rdList.reduce((s, d) => s + d.calc.maturityValue, 0))}</strong>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="apple-hero-stat-chips">
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Deposited Principal</span>
-                  <span className="apple-stat-chip-val">{money(totals.deposited)}</span>
-                </div>
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Maturity Value</span>
-                  <span className="apple-stat-chip-val" style={{ color: "var(--apple-green)" }}>
-                    {money(totals.maturity)}
-                  </span>
-                </div>
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Avg Interest Rate</span>
-                  <span className="apple-stat-chip-val" style={{ color: "var(--apple-blue)" }}>
-                    {totals.avgRate > 0 ? `${totals.avgRate.toFixed(2)}% p.a.` : "—"}
-                  </span>
-                </div>
-                <div className="apple-stat-chip">
-                  <span className="apple-stat-chip-label">Active Deposits</span>
-                  <span className="apple-stat-chip-val">
-                    {totals.fdCount} FD • {totals.rdCount} RD
-                  </span>
-                </div>
+          {/* 1. OPEN EDITORIAL FD / RD HERO */}
+          <header className="ed-hero">
+            <WebGLWaveCanvas waves={2} height={48} className="ed-hero-wave" />
+            <div className="ed-hero-left">
+              <div className="ed-hero-label">Deposits value</div>
+              <h1 className="ed-hero-total">{money(totals.accrued)}</h1>
+              <div className="ed-hero-ret up">
+                +{money(totals.interest)} (+{totals.interestPct.toFixed(2)}%) accrued interest
               </div>
             </div>
 
-            {/* BENTO CARD 2: BANK INTEREST CALCULATOR */}
-            <div className="apple-allocation-card">
+            <div className="ed-hero-right">
+              <div className="ed-hero-stats">
+                <div>
+                  <span>Deposited</span>
+                  <b>{money(totals.deposited)}</b>
+                </div>
+                <div>
+                  <span>Maturity</span>
+                  <b className="up">{money(totals.maturity)}</b>
+                </div>
+                <div>
+                  <span>Avg Rate</span>
+                  <b>{totals.avgRate > 0 ? `${totals.avgRate.toFixed(2)}%` : "—"}</b>
+                </div>
+                <div>
+                  <span>Deposits</span>
+                  <b>{totals.fdCount} FD · {totals.rdCount} RD</b>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="ed-hero-refresh"
+                onClick={() => {
+                  setDefaultCategory("FD / RD");
+                  setModal(true);
+                }}
+              >
+                <Plus size={12} />
+                <span>Add FD / RD</span>
+              </button>
+            </div>
+          </header>
+
+          <div style={{ marginBottom: "18px" }}>
+            {/* BANK INTEREST CALCULATOR */}
+            <div className="apple-allocation-card" style={{ padding: "18px 20px" }}>
               <div className="apple-alloc-header" style={{ marginBottom: "10px" }}>
                 <div>
                   <h3 className="apple-alloc-title" style={{ display: "flex", alignItems: "center", gap: "7px" }}>
@@ -577,6 +564,25 @@ export default function FdRdPage() {
           </div>
 
           {/* 2. YOUR FD & RD HOLDINGS */}
+          {displayedDeposits.length > 0 && totalFdRdAccrued > 0 && (
+            <div className="ed-alloc-band" aria-label="Allocation by deposit">
+              {displayedDeposits.map((d, idx) => {
+                if (d.calc.accruedValue <= 0) return null;
+                const color = `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
+                return (
+                  <i
+                    key={d.asset.id}
+                    className={highlightedId === d.asset.id ? "lit" : ""}
+                    title={`${d.asset.name}: ${((d.calc.accruedValue / totalFdRdAccrued) * 100).toFixed(1)}%`}
+                    style={{ flex: d.calc.accruedValue, background: color }}
+                    onMouseEnter={() => setHighlightedId(d.asset.id)}
+                    onMouseLeave={() => setHighlightedId(null)}
+                  />
+                );
+              })}
+            </div>
+          )}
+
           <div className="apple-controls-bar" style={{ marginTop: "8px" }}>
             <div className="apple-filter-group">
               <button
@@ -599,6 +605,27 @@ export default function FdRdPage() {
                 onClick={() => setFilterTab("rd")}
               >
                 <Clock size={13} /> Recurring Deposits ({totals.rdCount})
+              </button>
+            </div>
+
+            <div className="apple-view-toggle">
+              <button
+                type="button"
+                className={`apple-view-btn ${viewMode === "cards" ? "active" : ""}`}
+                onClick={() => setViewMode("cards")}
+                title="Grid View"
+              >
+                <Layers size={13} />
+                <span>Grid</span>
+              </button>
+              <button
+                type="button"
+                className={`apple-view-btn ${viewMode === "table" ? "active" : ""}`}
+                onClick={() => setViewMode("table")}
+                title="List View"
+              >
+                <TableProperties size={13} />
+                <span>List</span>
               </button>
             </div>
           </div>
@@ -641,43 +668,23 @@ export default function FdRdPage() {
             </div>
           ) : (
             <div className="fdrd-sections-stack">
-              {filterTab !== "rd" && fdList.length > 0 && (
-                <div className="fdrd-section-block">
-                  <div className="fdrd-section-head">
-                    <div className="fdrd-section-title">
-                      <Building2 size={16} />
-                      <h3>Fixed Deposits (FD)</h3>
-                      <span className="fdrd-section-count">{fdList.length}</span>
-                    </div>
-                    <span className="fdrd-section-sub">
-                      Principal: {money(fdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))} • Maturity:{" "}
-                      {money(fdList.reduce((s, d) => s + d.calc.maturityValue, 0))}
-                    </span>
-                  </div>
-                  <div className="fdrd-holdings-grid">
-                    {fdList.map(renderDepositCard)}
-                  </div>
-                </div>
-              )}
+              {filterTab !== "rd" &&
+                fdList.length > 0 &&
+                renderDepositSection(
+                  "Fixed Deposits (FD)",
+                  <Building2 size={16} />,
+                  fdList,
+                  "Principal"
+                )}
 
-              {filterTab !== "fd" && rdList.length > 0 && (
-                <div className="fdrd-section-block">
-                  <div className="fdrd-section-head">
-                    <div className="fdrd-section-title">
-                      <Clock size={16} />
-                      <h3>Recurring Deposits (RD)</h3>
-                      <span className="fdrd-section-count">{rdList.length}</span>
-                    </div>
-                    <span className="fdrd-section-sub">
-                      Deposited: {money(rdList.reduce((s, d) => s + d.calc.depositedSoFar, 0))} • Maturity:{" "}
-                      {money(rdList.reduce((s, d) => s + d.calc.maturityValue, 0))}
-                    </span>
-                  </div>
-                  <div className="fdrd-holdings-grid">
-                    {rdList.map(renderDepositCard)}
-                  </div>
-                </div>
-              )}
+              {filterTab !== "fd" &&
+                rdList.length > 0 &&
+                renderDepositSection(
+                  "Recurring Deposits (RD)",
+                  <Clock size={16} />,
+                  rdList,
+                  "Deposited"
+                )}
             </div>
           )}
         </section>

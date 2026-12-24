@@ -163,6 +163,7 @@ export function HoldingsTableAndCards({
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [sortField, setSortField] = useState<SortField>("auto");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   function handleSort(field: SortField) {
     if (sortField === field) {
@@ -255,8 +256,41 @@ export function HoldingsTableAndCards({
     return list;
   }, [assets, searchQuery, sortField, sortOrder, currentTime, isWeekend, usdInrRate]);
 
+  const totalBandInr = useMemo(
+    () =>
+      displayedAssets.reduce((sum, a) => {
+        const val = a.quantity * a.currentPrice;
+        return sum + (a.currency === "USD" ? val * usdInrRate : val);
+      }, 0),
+    [displayedAssets, usdInrRate]
+  );
+
   return (
     <section className="apple-holdings-section">
+      {/* Interactive Allocation Band by Holding */}
+      {displayedAssets.length > 0 && totalBandInr > 0 && (
+        <div className="ed-alloc-band" aria-label="Allocation by holding">
+          {displayedAssets.map((item, idx) => {
+            const val = item.quantity * item.currentPrice;
+            const inrVal = item.currency === "USD" ? val * usdInrRate : val;
+            if (inrVal <= 0) return null;
+            const color = `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
+            const isLit = highlightedId === item.id;
+            return (
+              <i
+                key={item.id}
+                className={isLit ? "lit" : ""}
+                title={`${item.name}: ${((inrVal / totalBandInr) * 100).toFixed(1)}%`}
+                style={{ flex: inrVal, background: color }}
+                onMouseEnter={() => setHighlightedId(item.id)}
+                onMouseLeave={() => setHighlightedId(null)}
+                onClick={() => openAssetDetail(item)}
+              />
+            );
+          })}
+        </div>
+      )}
+
       {/* Section Toolbar */}
       <div className="apple-holdings-toolbar">
         {filterTabs && filterTabs.length > 0 && onFilterTabChange && (
@@ -288,58 +322,45 @@ export function HoldingsTableAndCards({
             />
           </div>
 
-          {/* View Switcher: Apple Cards vs Apple Table */}
+          {/* Sort Dropdown */}
+          <select
+            className="ed-sort-select"
+            aria-label="Sort holdings"
+            value={sortField}
+            onChange={(e) => {
+              const next = e.target.value as SortField;
+              setSortField(next);
+              setSortOrder(next === "name" ? "asc" : "desc");
+            }}
+          >
+            <option value="auto">Default order</option>
+            <option value="value">Sort by value</option>
+            <option value="pnl">Sort by return</option>
+            <option value="invested">Sort by invested</option>
+            <option value="name">Sort by name</option>
+          </select>
+
+          {/* View Switcher: Grid vs List */}
           <div className="apple-view-toggle">
             <button
               type="button"
               className={`apple-view-btn ${viewMode === "cards" ? "active" : ""}`}
               onClick={() => setViewMode("cards")}
-              title="Apple Cards View"
+              title="Grid View"
             >
               <Layers size={13} />
-              <span>Cards</span>
+              <span>Grid</span>
             </button>
             <button
               type="button"
               className={`apple-view-btn ${viewMode === "table" ? "active" : ""}`}
               onClick={() => setViewMode("table")}
-              title="Spreadsheet Table View"
+              title="List View"
             >
               <TableProperties size={13} />
-              <span>Table</span>
+              <span>List</span>
             </button>
           </div>
-
-          {/* Quick Sort Selector */}
-          <button
-            type="button"
-            className={`apple-filter-pill ${sortField === "auto" ? "active-auto" : ""}`}
-            onClick={cycleSort}
-            title={
-              sortField === "auto"
-                ? isWeekend
-                  ? "Weekend mode: Automatically sorted by profit"
-                  : "Weekday mode: Filtered by active market timing (Live markets first)"
-                : "Click to cycle sort modes"
-            }
-          >
-            {sortField === "auto" ? (
-              isWeekend ? (
-                <TrendingUp size={12} style={{ color: "#004643" }} />
-              ) : (
-                <Clock size={12} style={{ color: "#004643" }} />
-              )
-            ) : (
-              <ArrowUpDown size={12} />
-            )}
-            <span>
-              {sortField === "auto"
-                ? isWeekend
-                  ? "By Profit (Weekend)"
-                  : "Market Time (Mon–Fri)"
-                : `Sort: ${sortField.toUpperCase()} (${sortOrder})`}
-            </span>
-          </button>
         </div>
       </div>
 
@@ -378,489 +399,164 @@ export function HoldingsTableAndCards({
             <Plus size={15} /> Add investment
           </button>
         </div>
-      ) : viewMode === "cards" ? (
-        /* BENTO PORTFOLIO HOLDINGS CARDS GRID */
-        <div className="apple-bento-card-grid">
-          {displayedAssets.map((item) => {
-            const ticker = getStockTicker(item.name, item.category);
-            const isUnsaved = unsavedAssetIds.has(item.id);
-            const isUpdatingPrice = updatingPriceAssetIds.has(item.id);
-            const isFlashed = flashAssetId === item.id;
-            const investedVal =
-              item.investedAmount !== undefined && item.investedAmount > 0
-                ? item.investedAmount
-                : item.quantity * item.buyPrice;
-            const currentVal = item.quantity * item.currentPrice;
-            const rawPnl = currentVal - investedVal;
-            const pnl = Math.abs(rawPnl) < 0.005 ? 0 : rawPnl;
-            const rawPnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
-            const pnlPct = Math.abs(rawPnlPct) < 0.005 ? 0 : rawPnlPct;
-            const unitGain = item.currentPrice - item.buyPrice;
-            const rawUnitGainPct = item.buyPrice > 0 ? (unitGain / item.buyPrice) * 100 : 0;
-            const unitGainPct = Math.abs(rawUnitGainPct) < 0.005 ? 0 : rawUnitGainPct;
-            const cmpStr =
-              item.currency === "USD"
-                ? `$${item.currentPrice.toFixed(2)}`
-                : `₹${item.category === "Mutual Funds" ? item.currentPrice.toFixed(4) : item.currentPrice.toFixed(2)}`;
-            const avgStr =
-              item.currency === "USD"
-                ? `$${item.buyPrice.toFixed(2)}`
-                : `₹${item.category === "Mutual Funds" ? item.buyPrice.toFixed(4) : item.buyPrice.toFixed(2)}`;
+      ) : (
+        /* UNIFIED EDITORIAL GRID / LIST VIEW (Exact Prototype Structure) */
+        <div className={`ed-table-wrap ${viewMode === "cards" ? "grid" : ""}`}>
+          <div className="ed-head">
+            <span>Holding</span>
+            <span>CMP</span>
+            <span>Average price</span>
+            <span>Units</span>
+            <span>Invested</span>
+            <span>Value</span>
+            <span>Return</span>
+            <span>Share</span>
+            <span>Actions</span>
+          </div>
 
-            return (
-              <div
-                key={item.id}
-                className={`apple-bento-asset-card ${isFlashed ? "flash-pulse" : ""} ${isUnsaved ? "unsaved-glow" : ""
-                  }`}
-                onClick={() => openAssetDetail(item)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openAssetDetail(item);
-                  }
-                }}
-              >
-                {/* 1. Card Header: Logo + Name / Ticker · Category + Market Badge */}
-                <div className="bento-card-header">
-                  <div className="bento-card-identity">
-                    <div className="apple-avatar-squircle bento-avatar-circle">
-                      <StockLogoAvatar
-                        name={item.name}
-                        ticker={ticker}
-                        category={item.category}
-                      />
-                    </div>
-                    <div className="bento-card-title-group">
-                      <div className="bento-card-name-row">
-                        <h4 className="bento-card-name" title={item.name}>
-                          {item.name}
-                        </h4>
-                        {isUnsaved && (
-                          <span className="apple-live-badge">
-                            <Sparkles size={8} /> Live
-                          </span>
-                        )}
-                      </div>
-                      <div className="bento-card-subtitle">
-                        <span><ResolvedTickerText name={item.name} category={item.category} /></span>
-                        <span>•</span>
-                        <span>{item.category}</span>
-                        {item.isSip && (
-                          <>
-                            <span>•</span>
-                            <span
-                              className={`bento-sip-inline ${item.sipStatus === "paused" ? "paused" : "active"}`}
-                            >
-                              <Repeat size={10} /> SIP
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  {item.category !== "Mutual Funds" && (
-                    <MarketTimingBadge
-                      status={item.category === "US Stocks" ? usStatus : inStatus}
-                      compact
-                    />
-                  )}
-                </div>
+          <div className="ed-rows">
+            {displayedAssets.map((item, idx) => {
+              const ticker = getStockTicker(item.name, item.category);
+              const isUnsaved = unsavedAssetIds.has(item.id);
+              const isUpdatingPrice = updatingPriceAssetIds.has(item.id);
+              const isFlashed = flashAssetId === item.id;
+              const investedVal =
+                item.investedAmount !== undefined && item.investedAmount > 0
+                  ? item.investedAmount
+                  : item.quantity * item.buyPrice;
+              const currentVal = item.quantity * item.currentPrice;
+              const inrVal = item.currency === "USD" ? currentVal * usdInrRate : currentVal;
+              const sharePct = totalBandInr > 0 ? (inrVal / totalBandInr) * 100 : 0;
+              const rawPnl = currentVal - investedVal;
+              const pnl = Math.abs(rawPnl) < 0.005 ? 0 : rawPnl;
+              const rawPnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
+              const pnlPct = Math.abs(rawPnlPct) < 0.005 ? 0 : rawPnlPct;
 
-                {/* 2. Primary Valuation Split: Holding Value (Left) vs CMP / NAV (Right) */}
-                <div className="bento-card-valuation-row">
-                  <div className="bento-card-val-left">
-                    <span className="bento-card-micro-label">Holding Value</span>
-                    <div className="bento-card-hero-value">
-                      {money(currentVal, item.currency)}
-                    </div>
-                    {isUpdatingPrice ? (
-                      <IosPriceSyncInline label="Refreshing live total…" />
-                    ) : (
-                      item.currency === "USD" && showUsdInRupees && (
-                        <span className="bento-card-usd-sub">
-                          ${currentVal.toFixed(2)} USD
-                        </span>
-                      )
-                    )}
-                  </div>
-                  <div className="bento-card-val-right">
-                    <span className="bento-card-micro-label">
-                      {item.category === "Mutual Funds" ? "NAV" : "CMP"}
-                    </span>
-                    {isUpdatingPrice ? (
-                      <div style={{ margin: "4px 0" }}>
-                        <IosPriceSyncInline />
-                      </div>
-                    ) : (
-                      <div className="bento-card-cmp-value">{cmpStr}</div>
-                    )}
-                    <span
-                      className={`bento-card-cmp-pct ${unitGain >= 0 ? "is-positive" : "is-negative"
-                        }`}
-                    >
-                      {unitGainPct >= 0 ? "+" : ""}
-                      {unitGainPct.toFixed(2)}% vs Avg
-                    </span>
-                  </div>
-                </div>
+              const cmpStr =
+                item.currency === "USD"
+                  ? `$${item.currentPrice.toFixed(2)}`
+                  : `₹${item.category === "Mutual Funds" ? item.currentPrice.toFixed(4) : item.currentPrice.toFixed(2)}`;
+              const avgStr =
+                item.currency === "USD"
+                  ? `$${item.buyPrice.toFixed(2)}`
+                  : `₹${item.category === "Mutual Funds" ? item.buyPrice.toFixed(4) : item.buyPrice.toFixed(2)}`;
 
-                <div className="bento-card-divider" />
+              const accentColor = `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
+              const isLit = highlightedId === item.id;
+              const signStr = pnl < 0 ? "−" : "+";
+              const retClass = pnl < 0 ? "down" : "up";
 
-                {/* 3. Breakdown Stats */}
-                <div className="bento-card-metrics">
-                  <div className="bento-card-metric-row">
-                    <span className="bento-card-metric-label">Holdings</span>
-                    <span className="bento-card-metric-val">
-                      {formatQty(item.quantity)} units @ avg {avgStr}
-                    </span>
-                  </div>
-                  <div className="bento-card-metric-row">
-                    <span className="bento-card-metric-label">Invested</span>
-                    <span className="bento-card-metric-val">
-                      {money(investedVal, item.currency)}
-                    </span>
-                  </div>
-                  <div className="bento-card-metric-row">
-                    <span className="bento-card-metric-label">Total Return</span>
-                    <span
-                      className={`bento-card-metric-val bento-return-val ${pnl >= 0 ? "is-positive" : "is-negative"
-                        }`}
-                    >
-                      {pnl >= 0 ? "+" : ""}
-                      {money(pnl, item.currency)} ({pnlPct >= 0 ? "+" : ""}
-                      {pnlPct.toFixed(2)}%)
-                    </span>
-                  </div>
-                  {item.isSip && (
-                    <div className="bento-card-metric-row">
-                      <span className="bento-card-metric-label">SIP Schedule</span>
-                      <span className="bento-card-metric-val" style={{ color: "#004643" }}>
-                        {money(item.sipAmount || 0, item.currency)}/mo · Next {getNextSipDate(item.sipDay || 5)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="bento-card-divider" />
-
-                {/* 4. Card Footer: Broker Info + Inspect Action */}
-                <div className="bento-card-footer">
-                  {item.brokerApp ? (
-                    <span className="bento-card-broker-text">
-                      Broker:{" "}
-                      <a
-                        href={getBrokerDestinationUrl(
-                          item.brokerApp,
-                          item.name,
-                          ticker,
-                          item.category
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bento-card-broker-link"
-                        title={`Open ${item.brokerApp} in new tab`}
-                        onClick={(e) => e.stopPropagation()}
+              return (
+                <div
+                  key={item.id}
+                  className={`ed-item ${isFlashed ? "flash-pulse" : ""} ${isUnsaved ? "unsaved-glow" : ""} ${isLit ? "lit" : ""}`}
+                  style={{ "--c": accentColor } as React.CSSProperties}
+                  onClick={() => openAssetDetail(item)}
+                  onMouseEnter={() => setHighlightedId(item.id)}
+                  onMouseLeave={() => setHighlightedId(null)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openAssetDetail(item);
+                    }
+                  }}
+                >
+                  <div className="ed-who">
+                    <div className="ed-who-row">
+                      <div
+                        className="apple-avatar-squircle"
+                        style={{ width: "32px", height: "32px", minWidth: "32px", borderRadius: "8px" }}
                       >
-                        {item.brokerApp} ↗
-                      </a>
-                    </span>
-                  ) : (
-                    <span className="bento-card-broker-text">Direct Portfolio</span>
-                  )}
+                        <StockLogoAvatar name={item.name} ticker={ticker} category={item.category} />
+                      </div>
+                      <div className="ed-who-text">
+                        <b title={item.name}>{item.name}</b>
+                        <span className="ed-mute">
+                          <ResolvedTickerText name={item.name} category={item.category} />
+                          {item.isSip ? ` · SIP` : ""}
+                          {item.brokerApp ? ` · ${item.brokerApp}` : ""}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                  <div>
+                    <label>{item.category === "Mutual Funds" ? "NAV" : "CMP"}</label>
+                    {isUpdatingPrice ? <IosPriceSyncInline /> : cmpStr}
+                  </div>
+
+                  <div>
+                    <label>Average price</label>
+                    {avgStr}
+                  </div>
+
+                  <div>
+                    <label>Units</label>
+                    {formatQty(item.quantity)}
+                  </div>
+
+                  <div>
+                    <label>Invested</label>
+                    {money(investedVal, item.currency)}
+                  </div>
+
+                  <div className="ed-val">
+                    <label>Value</label>
+                    <b>{money(currentVal, item.currency)}</b>
+                  </div>
+
+                  <div>
+                    <label>Return</label>
+                    <span className={retClass}>
+                      {signStr}
+                      {money(Math.abs(pnl), item.currency)}
+                    </span>
+                    <br />
+                    <span className={retClass}>
+                      {signStr}
+                      {Math.abs(pnlPct).toFixed(2)}%
+                    </span>
+                  </div>
+
+                  <div>
+                    <label>Share</label>
+                    {sharePct.toFixed(1)}%
+                  </div>
+
+                  <div className="ed-acts">
                     <button
                       type="button"
-                      className="fdrd-action-btn"
-                      style={{ width: "26px", height: "26px" }}
-                      title={`Edit ${item.name}`}
-                      aria-label={`Edit ${item.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openAssetDetail(item);
+                      }}
+                    >
+                      Inspect
+                    </button>
+                    <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         startEditing(item);
                       }}
                     >
-                      <Pencil size={12} />
+                      Edit
                     </button>
                     <button
                       type="button"
-                      className="fdrd-action-btn danger"
-                      style={{ width: "26px", height: "26px" }}
-                      title={`Delete ${item.name}`}
-                      aria-label={`Delete ${item.name}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeletingAsset(item);
                       }}
                     >
-                      <Trash2 size={12} />
+                      Delete
                     </button>
-                    <span className="bento-card-inspect-link">
-                      Inspect Holding →
-                    </span>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        /* SPREADSHEET TABLE VIEW */
-        <div className="apple-table-panel">
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th
-                    className="sortable-th"
-                    onClick={() => handleSort("name")}
-                  >
-                    <div className="th-content">
-                      <span>Asset & Market</span>
-                      <ArrowUpDown size={11} />
-                    </div>
-                  </th>
-                  <th
-                    className="sortable-th"
-                    onClick={() => handleSort("price")}
-                  >
-                    <div className="th-content th-right">
-                      <span>Price / Avg Buy</span>
-                      <ArrowUpDown size={11} />
-                    </div>
-                  </th>
-                  <th
-                    className="sortable-th"
-                    onClick={() => handleSort("invested")}
-                  >
-                    <div className="th-content th-right">
-                      <span>Invested / Units</span>
-                      <ArrowUpDown size={11} />
-                    </div>
-                  </th>
-                  <th
-                    className="sortable-th"
-                    onClick={() => handleSort("value")}
-                  >
-                    <div className="th-content th-right">
-                      <span>Current Value</span>
-                      <ArrowUpDown size={11} />
-                    </div>
-                  </th>
-                  <th
-                    className="sortable-th"
-                    onClick={() => handleSort("pnl")}
-                  >
-                    <div className="th-content th-right">
-                      <span>Profit / Loss</span>
-                      <ArrowUpDown size={11} />
-                    </div>
-                  </th>
-                  <th style={{ width: "28px" }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedAssets.map((item) => {
-                  const ticker = getStockTicker(item.name, item.category);
-                  const isUnsaved = unsavedAssetIds.has(item.id);
-                  const isUpdatingPrice = updatingPriceAssetIds.has(item.id);
-                  const isFlashed = flashAssetId === item.id;
-                  const investedVal = item.investedAmount !== undefined && item.investedAmount > 0
-                    ? item.investedAmount
-                    : (item.quantity * item.buyPrice);
-                  const currentVal = item.quantity * item.currentPrice;
-                  const rawPnl = currentVal - investedVal;
-                  const pnl = Math.abs(rawPnl) < 0.005 ? 0 : rawPnl;
-                  const rawPnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
-                  const pnlPct = Math.abs(rawPnlPct) < 0.005 ? 0 : rawPnlPct;
-
-                  return (
-                    <tr
-                      key={item.id}
-                      className={isFlashed ? "flash-pulse" : ""}
-                      onClick={() => openAssetDetail(item)}
-                      style={{ cursor: "pointer" }}
-                    >
-                      <td>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "12px",
-                          }}
-                        >
-                          <div
-                            className="apple-avatar-squircle"
-                            style={{ width: "36px", height: "36px" }}
-                          >
-                            <StockLogoAvatar
-                              name={item.name}
-                              ticker={ticker}
-                              category={item.category}
-                            />
-                          </div>
-                          <div>
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "6px",
-                              }}
-                            >
-                              <strong
-                                style={{
-                                  color: "var(--foreground)",
-                                  fontSize: "13px",
-                                }}
-                              >
-                                {item.name}
-                              </strong>
-                              {isUnsaved && (
-                                <span className="apple-live-badge">
-                                  <Sparkles size={8} /> Live
-                                </span>
-                              )}
-                            </div>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexWrap: "wrap",
-                                gap: "6px",
-                                marginTop: "3px",
-                                alignItems: "center",
-                              }}
-                            >
-                              <span className="apple-ticker-pill">
-                                <ResolvedTickerText name={item.name} category={item.category} />
-                              </span>
-                              <span className="apple-category-pill">
-                                {item.category}
-                              </span>
-                              {item.isSip && (
-                                <span
-                                  className={`apple-sip-table-pill ${item.sipStatus === "paused" ? "paused" : "active"}`}
-                                  title={`Monthly SIP: ${money(item.sipAmount || 0, item.currency)} on ${item.sipDay || 5}th. Next: ${getNextSipDate(item.sipDay || 5)}`}
-                                >
-                                  SIP{item.sipStatus === "paused" ? " (Paused)" : ""}
-                                </span>
-                              )}
-                              {item.category !== "Mutual Funds" && (
-                                <MarketTimingBadge
-                                  status={
-                                    item.category === "US Stocks" ? usStatus : inStatus
-                                  }
-                                  compact
-                                />
-                              )}
-                              {item.brokerApp && (() => {
-                                const brokerUrl = getBrokerDestinationUrl(
-                                  item.brokerApp,
-                                  item.name,
-                                  ticker,
-                                  item.category
-                                );
-                                return (
-                                  <a
-                                    href={brokerUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="apple-broker-pill"
-                                    title={`Open ${item.brokerApp} website in new tab`}
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    via {item.brokerApp} ↗
-                                  </a>
-                                );
-                              })()}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                        {isUpdatingPrice ? (
-                          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                            <IosPriceSyncInline />
-                          </div>
-                        ) : (
-                          <strong
-                            style={{
-                              color: "var(--foreground)",
-                              fontSize: "13px",
-                            }}
-                          >
-                            {item.currency === "USD"
-                              ? `$${item.currentPrice.toFixed(2)}`
-                              : `₹${item.category === "Mutual Funds" ? item.currentPrice.toFixed(4) : item.currentPrice.toFixed(2)}`}
-                          </strong>
-                        )}
-                        <div style={{ fontSize: "11px", color: "var(--muted)" }}>
-                          Avg{" "}
-                          {item.currency === "USD"
-                            ? `$${item.buyPrice.toFixed(2)}`
-                            : `₹${item.buyPrice.toFixed(2)}`}
-                        </div>
-                      </td>
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                        <strong
-                          style={{
-                            color: "var(--foreground)",
-                            fontSize: "13px",
-                          }}
-                        >
-                          {money(investedVal, item.currency)}
-                        </strong>
-                        <div style={{ fontSize: "11px", color: "var(--muted)" }}>
-                          {formatQty(item.quantity)} units
-                        </div>
-                      </td>
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                        <strong
-                          style={{
-                            color: "var(--foreground)",
-                            fontSize: "14px",
-                          }}
-                        >
-                          {money(currentVal, item.currency)}
-                        </strong>
-                        {item.currency === "USD" && showUsdInRupees && (
-                          <div
-                            className="apple-val-usd-pill"
-                            style={{ display: "inline-block" }}
-                          >
-                            ${currentVal.toFixed(2)} USD
-                          </div>
-                        )}
-                      </td>
-                      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                        <div
-                          className={`apple-return-pill ${pnl >= 0 ? "positive" : "negative"
-                            }`}
-                          style={{ display: "inline-flex" }}
-                        >
-                          {pnl >= 0 ? (
-                            <TrendingUp size={11} />
-                          ) : (
-                            <TrendingDown size={11} />
-                          )}
-                          <span>
-                            {pnl >= 0 ? "+" : ""}
-                            {money(pnl, item.currency)} ({pnlPct >= 0 ? "+" : ""}
-                            {pnlPct.toFixed(2)}%)
-                          </span>
-                        </div>
-                      </td>
-                      <td style={{ textAlign: "right", width: "28px", paddingRight: "10px" }}>
-                        <div className="apple-table-chevron-circle" title="Click to view live charts & details">
-                          <ChevronRight size={13} />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+              );
+            })}
           </div>
         </div>
       )}

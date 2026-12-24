@@ -1,33 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import {
-  X,
-  Pencil,
-  Trash2,
-  TrendingUp,
-  TrendingDown,
-  Repeat,
-  Sparkles,
-  Activity,
-  Layers,
-  Calendar,
-  Wallet,
-  Scale,
-  RefreshCw,
-  Plus,
-  Landmark,
-  Building2,
-  Tag,
-  FileText,
-  ExternalLink,
-  Briefcase,
-} from "lucide-react";
+import { X, Plus } from "lucide-react";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { StockLogoAvatar, getStockTicker, useResolvedStockTicker, BrokerLogoAvatar } from "@/components/Logos";
-import { getBrokersForCategory, getBrokerDestinationUrl } from "@/utils/brokers";
-import { MarketTimingBadge } from "@/components/MarketBadge";
-import { getNextSipDate } from "@/utils/sip";
+import { StockLogoAvatar, getStockTicker, useResolvedStockTicker } from "@/components/Logos";
+import { getQuickBrokerOptions, getBrokerDestinationUrl } from "@/utils/brokers";
 import { AssetPosition } from "@/types/portfolio";
 import { useAnimatedModal } from "@/hooks/useAnimatedModal";
 
@@ -64,7 +41,6 @@ interface StockChartResponse {
 const PERIODS = ["1D", "1W", "1M", "3M", "1Y", "ALL"] as const;
 type Period = (typeof PERIODS)[number];
 
-// Smooth Catmull-Rom to Cubic Bezier spline generator for natural organic mountain waves
 function buildSmoothPath(pts: { x: number; y: number }[]): string {
   if (pts.length === 0) return "";
   if (pts.length === 1) return `M ${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
@@ -104,13 +80,13 @@ function AssetDetailModalInner({
   isClosing: boolean;
 }) {
   const {
+    assets,
     setViewingAsset,
     startEditing,
     setDeletingAsset,
     money,
     indianMarket,
     usMarket,
-    showUsdInRupees,
     openAddModalWithPrefill,
     syncAssetCurrentPrice,
   } = usePortfolio();
@@ -120,16 +96,13 @@ function AssetDetailModalInner({
   const [isLoadingChart, setIsLoadingChart] = useState(false);
   const [chartError, setChartError] = useState<string | null>(null);
 
-  // Crosshair / Hover state for interactive scrubber
   const [hoveredPoint, setHoveredPoint] = useState<ChartPoint | null>(null);
   const [hoverPosition, setHoverPosition] = useState<{ x: number; y: number } | null>(null);
 
-  // Real-time quote polling & flash state
-  const [priceFlash, setPriceFlash] = useState<"up" | "down" | null>(null);
+  const [selectedApp, setSelectedApp] = useState<string>("");
   const prevPriceRef = useRef<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  // Market timing status synced with context (respects holidays & sessions)
   const marketStatus = useMemo(() => {
     return viewingAsset?.category === "US Stocks" ? usMarket : indianMarket;
   }, [viewingAsset?.category, indianMarket, usMarket]);
@@ -140,16 +113,23 @@ function AssetDetailModalInner({
   );
   const ticker = viewingAsset ? resolvedTicker : "";
 
-  const categoryBrokers = useMemo(() => {
-    return viewingAsset ? getBrokersForCategory(viewingAsset.category) : [];
-  }, [viewingAsset]);
+  useEffect(() => {
+    if (!viewingAsset) return;
+    if (viewingAsset.brokerApp) {
+      setSelectedApp(viewingAsset.brokerApp);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(`app:${ticker}`);
+      setSelectedApp(saved || "");
+    } catch {
+      setSelectedApp("");
+    }
+  }, [viewingAsset, ticker]);
 
-  // Fetch chart data helper
   const fetchChart = useCallback(
     async (period: Period, silent = false) => {
       if (!viewingAsset) return;
-
-      // If market is closed or category is Mutual Funds, skip background polling calls completely
       if (silent && (!marketStatus.isOpen || viewingAsset.category === "Mutual Funds")) {
         return;
       }
@@ -164,7 +144,6 @@ function AssetDetailModalInner({
         const catParam = encodeURIComponent(viewingAsset.category);
         let url = `/api/stock-chart?query=${queryParam}&category=${catParam}&range=${period}`;
 
-        // Check if viewingAsset has an AMFI scheme code (MF-120503 or digits in ID or in name)
         const codeMatch =
           viewingAsset.id?.match(/^(?:MF-)?(\d{5,7})$/i) ||
           viewingAsset.name.match(/\b(\d{5,7})\b/);
@@ -176,7 +155,6 @@ function AssetDetailModalInner({
             url += `&symbol=${encodeURIComponent(trendSym)}`;
           }
         } else {
-          // If viewingAsset has a clean ticker (e.g. AAPL, JPL, RELIANCE)
           let sym = ticker || getStockTicker(viewingAsset.name, viewingAsset.category);
           if (sym && sym !== viewingAsset.name && /^[A-Z0-9.^=-]{1,15}$/.test(sym)) {
             if (viewingAsset.category === "Indian Equities" && !sym.endsWith(".NS") && !sym.endsWith(".BO")) {
@@ -186,10 +164,7 @@ function AssetDetailModalInner({
           }
         }
 
-        const res = await fetch(url, {
-          cache: "no-store",
-        });
-
+        const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) {
           throw new Error(`Chart data unavailable (${res.status})`);
         }
@@ -199,18 +174,8 @@ function AssetDetailModalInner({
           throw new Error("No chart data points returned");
         }
 
-        setChartData((prev) => {
-          if (prev && prevPriceRef.current !== null && prevPriceRef.current !== data.currentPrice) {
-            if (data.currentPrice > prevPriceRef.current) {
-              setPriceFlash("up");
-            } else {
-              setPriceFlash("down");
-            }
-            setTimeout(() => setPriceFlash(null), 1200);
-          }
-          prevPriceRef.current = data.currentPrice;
-          return data;
-        });
+        prevPriceRef.current = data.currentPrice;
+        setChartData(data);
 
         if (
           data.currentPrice &&
@@ -220,22 +185,22 @@ function AssetDetailModalInner({
         ) {
           syncAssetCurrentPrice(viewingAsset.id, data.currentPrice);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!silent) {
-          setChartError(err.message || "Failed to load live chart");
+          const message = err instanceof Error ? err.message : "Failed to load live chart";
+          setChartError(message);
         }
       } finally {
         if (!silent) setIsLoadingChart(false);
       }
     },
-    [viewingAsset, marketStatus.isOpen, syncAssetCurrentPrice]
+    [viewingAsset, ticker, marketStatus.isOpen, syncAssetCurrentPrice]
   );
 
   const fetchChartRef = useRef(fetchChart);
   fetchChartRef.current = fetchChart;
   const viewingAssetId = viewingAsset?.id || null;
 
-  // Initial load when modal opens or period changes (runs once per opened asset or period switch)
   useEffect(() => {
     if (viewingAssetId) {
       prevPriceRef.current = viewingAsset?.currentPrice ?? null;
@@ -244,16 +209,12 @@ function AssetDetailModalInner({
       setChartData(null);
       setHoveredPoint(null);
       setHoverPosition(null);
-      setPriceFlash(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewingAssetId, selectedPeriod]);
 
-  // Real-time live polling every 30 seconds ONLY while that specific market is open and tab is visible
   useEffect(() => {
     if (!viewingAsset) return;
-
-    // Multiple calls happen ONLY while this asset's market is open (never on closed/holiday or Mutual Funds)
     if (!marketStatus.isOpen || viewingAsset.category === "Mutual Funds") {
       return;
     }
@@ -264,12 +225,9 @@ function AssetDetailModalInner({
       }
     }, 30000);
 
-    return () => {
-      window.clearInterval(pollInterval);
-    };
+    return () => window.clearInterval(pollInterval);
   }, [viewingAsset, selectedPeriod, fetchChart, marketStatus.isOpen]);
 
-  // Escape key handler to close modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && viewingAsset) {
@@ -280,13 +238,9 @@ function AssetDetailModalInner({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [viewingAsset, setViewingAsset]);
 
+  const chartWidth = 400;
+  const chartHeight = 150;
 
-
-  // SVG Chart Geometry dimensions
-  const chartWidth = 640;
-  const chartHeight = 220;
-
-  // Active price values (either hovered point or latest live quote)
   const activeCurrentPrice = chartData?.currentPrice ?? viewingAsset?.currentPrice ?? 0;
   const referencePrice = chartData?.previousClose || viewingAsset?.buyPrice || 0;
 
@@ -306,53 +260,35 @@ function AssetDetailModalInner({
   }, [chartData, viewingAsset, referencePrice, activeCurrentPrice]);
 
   const displayPrice = hoveredPoint ? hoveredPoint.price : activeCurrentPrice;
-
-  // Change computation
   const periodStartPrice = chartData?.points?.[0]?.price || referencePrice;
   const baselineForChange = hoveredPoint ? periodStartPrice : referencePrice;
   const activeChange = displayPrice - baselineForChange;
   const activeChangePct = baselineForChange > 0 ? (activeChange / baselineForChange) * 100 : 0;
   const isPositive = activeChange >= 0;
 
-  // Personal holdings computations with live CMP
-  const isOwnedInPortfolio = viewingAsset.quantity > 0;
+  const isOwnedInPortfolio = assets.some((a) => a.id === viewingAsset.id);
   const totalQuantity = viewingAsset.quantity;
   const avgBuyPrice = viewingAsset.buyPrice;
-  const personalInvested = viewingAsset.investedAmount !== undefined && viewingAsset.investedAmount > 0
-    ? viewingAsset.investedAmount
-    : (totalQuantity * avgBuyPrice);
+  const personalInvested =
+    viewingAsset.investedAmount !== undefined && viewingAsset.investedAmount > 0
+      ? viewingAsset.investedAmount
+      : totalQuantity * avgBuyPrice;
   const personalCurrentVal = totalQuantity * activeCurrentPrice;
   const personalPnl = personalCurrentVal - personalInvested;
   const personalPnlPct = personalInvested > 0 ? (personalPnl / personalInvested) * 100 : 0;
   const isPersonalPositive = personalPnl >= 0;
 
-  // Day's Range and 52-Week Range
-  const dayHigh = chartData?.dayHigh ?? Math.max(activeCurrentPrice, viewingAsset.currentPrice);
-  const dayLow = chartData?.dayLow ?? Math.min(activeCurrentPrice, viewingAsset.currentPrice);
-  const dayRangeSpan = dayHigh - dayLow;
-  const daySliderPct =
-    dayRangeSpan > 0 ? Math.min(100, Math.max(0, ((activeCurrentPrice - dayLow) / dayRangeSpan) * 100)) : 50;
-
-  const fiftyTwoHigh = chartData?.fiftyTwoWeekHigh ?? dayHigh;
-  const fiftyTwoLow = chartData?.fiftyTwoWeekLow ?? dayLow;
-  const fiftyTwoSpan = fiftyTwoHigh - fiftyTwoLow;
-  const fiftyTwoSliderPct =
-    fiftyTwoSpan > 0 ? Math.min(100, Math.max(0, ((activeCurrentPrice - fiftyTwoLow) / fiftyTwoSpan) * 100)) : 50;
-
   let pathD = "";
   let areaD = "";
-  let secondaryPathD = "";
-  let secondaryAreaD = "";
   let coordinates: { x: number; y: number; point: ChartPoint }[] = [];
 
   if (points.length >= 2) {
     const prices = points.map((p) => p.price);
     const minP = Math.min(...prices);
     const maxP = Math.max(...prices);
-    const priceSpan = (maxP - minP) || 1;
-    // Generous top headroom for black tooltip pill and bottom space for volume bars
-    const yMin = minP - priceSpan * 0.12;
-    const yMax = maxP + priceSpan * 0.35;
+    const priceSpan = maxP - minP || 1;
+    const yMin = minP - priceSpan * 0.1;
+    const yMax = maxP + priceSpan * 0.15;
     const ySpan = yMax - yMin || 1;
 
     coordinates = points.map((p, i) => {
@@ -374,25 +310,23 @@ function AssetDetailModalInner({
     areaD = `${pathD} L ${chartWidth},${chartHeight} L 0,${chartHeight} Z`;
   }
 
-  // Keep every hook above this guard so opening/closing an asset detail modal
-  // cannot change the hook count between renders.
   if (!viewingAsset) return null;
 
   const firstCoordinate = coordinates.length > 0 ? coordinates[0] : null;
-  const lastCoordinate = coordinates.length > 0 ? coordinates[coordinates.length - 1] : null;
-  const activeHoverCoord = hoverPosition && hoveredPoint
-    ? { x: hoverPosition.x, y: hoverPosition.y, point: hoveredPoint }
-    : null;
-  void secondaryPathD;
-  void secondaryAreaD;
+  const activeHoverCoord =
+    hoverPosition && hoveredPoint
+      ? { x: hoverPosition.x, y: hoverPosition.y, point: hoveredPoint }
+      : null;
 
-  // Interactive mouse/touch scrubber handlers
   const handleChartMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!svgRef.current || coordinates.length === 0) return;
     const rect = svgRef.current.getBoundingClientRect();
     const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
     const ratio = relX / rect.width;
-    const index = Math.min(coordinates.length - 1, Math.max(0, Math.round(ratio * (coordinates.length - 1))));
+    const index = Math.min(
+      coordinates.length - 1,
+      Math.max(0, Math.round(ratio * (coordinates.length - 1)))
+    );
     const match = coordinates[index];
     if (match) {
       setHoveredPoint(match.point);
@@ -406,13 +340,24 @@ function AssetDetailModalInner({
   };
 
   const isChartProfit = isOwnedInPortfolio ? isPersonalPositive : isPositive;
-  const strokeColor = isChartProfit ? "#059669" : "#dc2626";
+  const strokeColor = isChartProfit ? "#08815a" : "#c62b45";
   const gradientId = `chartGrad_${viewingAsset.id}_${isChartProfit ? "gain" : "loss"}`;
   const formatUnits = (q: number) => {
     if (!Number.isFinite(q)) return "0";
     if (Math.abs(q - Math.round(q)) < 1e-8) return String(Math.round(q));
     return Number(q.toFixed(6)).toString();
   };
+
+  const activeBrokerApp = selectedApp || viewingAsset.brokerApp || "";
+  const quickApps = getQuickBrokerOptions(viewingAsset.category).slice(0, 4);
+  const currencySym = viewingAsset.currency === "USD" ? "$" : "₹";
+  const decimals = viewingAsset.category === "Mutual Funds" ? 4 : 2;
+  const sessionLabel =
+    viewingAsset.category === "Mutual Funds"
+      ? `${ticker}, AMFI NAV`
+      : `${ticker}${chartData?.exchange ? `, ${chartData.exchange}` : ""}${
+          marketStatus?.label ? ` · ${marketStatus.label.toLowerCase()}` : ""
+        }`;
 
   return (
     <div
@@ -422,646 +367,279 @@ function AssetDetailModalInner({
       aria-modal="true"
       aria-labelledby="asset-detail-title"
     >
-      <div
-        className="investment-modal stock-detail-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Top Header Bar: Inline Logo, Name, Pills + Edit/Delete/Close */}
-        <div className="stock-detail-header">
-          <div className="stock-detail-identity">
-            <div className="apple-avatar-squircle" style={{ width: "36px", height: "36px", flexShrink: 0, borderRadius: "10px" }}>
-              <StockLogoAvatar
-                name={viewingAsset.name}
-                ticker={ticker}
-                category={viewingAsset.category}
-              />
+      <div className="ed-stock-popup" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className="ed-pop-row">
+          <div className="ed-pop-ident">
+            <div
+              className="apple-avatar-squircle"
+              style={{ width: "36px", height: "36px", minWidth: "36px", borderRadius: "10px" }}
+            >
+              <StockLogoAvatar name={viewingAsset.name} ticker={ticker} category={viewingAsset.category} />
             </div>
-            <div className="stock-detail-info-inline">
-              <h2 id="asset-detail-title" className="stock-detail-name">
-                {viewingAsset.name}
-              </h2>
-              <div className="stock-detail-pills">
-                <span className="apple-ticker-pill">{ticker}</span>
-                <span className="apple-category-pill">{viewingAsset.category}</span>
-                {viewingAsset.category !== "Mutual Funds" && (
-                  <MarketTimingBadge status={marketStatus} />
-                )}
-              </div>
+            <div style={{ minWidth: 0 }}>
+              <h2 id="asset-detail-title">{viewingAsset.name}</h2>
+              <span className="ed-pop-muted">{sessionLabel}</span>
             </div>
           </div>
+          <button
+            type="button"
+            className="ed-pop-btn"
+            onClick={() => setViewingAsset(null)}
+            aria-label="Close"
+          >
+            <X size={16} />
+          </button>
+        </div>
 
-          {/* Action Buttons + Close */}
-          <div className="stock-detail-top-actions">
-            {isOwnedInPortfolio ? (
-              <>
-                <button
-                  type="button"
-                  className="stock-header-btn edit ios-liquid-btn ios-liquid-btn--edit"
-                  onClick={() => {
-                    const assetToEdit = viewingAsset;
-                    setViewingAsset(null);
-                    startEditing(assetToEdit);
-                  }}
-                  title="Edit holding details"
-                >
-                  <Pencil size={13} />
-                  <span>Edit</span>
-                </button>
-                <button
-                  type="button"
-                  className="stock-header-btn delete ios-liquid-btn ios-liquid-btn--delete"
-                  onClick={() => {
-                    const assetToDelete = viewingAsset;
-                    setViewingAsset(null);
-                    setDeletingAsset(assetToDelete);
-                  }}
-                  title="Delete holding from portfolio"
-                >
-                  <Trash2 size={13} />
-                  <span>Delete</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="stock-header-btn add-pos ios-liquid-btn ios-liquid-btn--add"
-                onClick={() => {
-                  const toAdd = {
-                    name: chartData?.name || viewingAsset.name,
-                    category: viewingAsset.category,
-                    price: activeCurrentPrice,
-                    currency: viewingAsset.currency,
-                  };
-                  setViewingAsset(null);
-                  openAddModalWithPrefill(toAdd);
-                }}
-                title="Track in your portfolio"
-              >
-                <Plus size={13} />
-                <span>Track Holding</span>
-              </button>
-            )}
+        {/* Big Price + Gain */}
+        <div className="ed-pop-price">
+          {currencySym}
+          {displayPrice.toLocaleString(undefined, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          })}
+        </div>
+        <div className={`ed-pop-gain ${isPositive ? "up" : "down"}`}>
+          {isPositive ? "▲" : "▼"} {currencySym}
+          {Math.abs(activeChange).toFixed(decimals)} ({Math.abs(activeChangePct).toFixed(2)}%)
+          {hoveredPoint ? ` · ${hoveredPoint.date}` : ""}
+        </div>
 
+        {/* Clean SVG Chart */}
+        <div className="ed-pop-chart-wrap">
+          {isLoadingChart && !chartData ? (
+            <div className="ed-pop-chart-loading">Loading chart…</div>
+          ) : chartError && points.length === 0 ? (
+            <div className="ed-pop-chart-loading">{chartError}</div>
+          ) : (
+            <svg
+              ref={svgRef}
+              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+              preserveAspectRatio="none"
+              className="ed-pop-svg"
+              onMouseMove={handleChartMouseMove}
+              onMouseLeave={handleChartMouseLeave}
+              onTouchMove={(e) => {
+                if (e.touches[0] && svgRef.current && coordinates.length > 0) {
+                  const rect = svgRef.current.getBoundingClientRect();
+                  const relX = Math.max(0, Math.min(rect.width, e.touches[0].clientX - rect.left));
+                  const ratio = relX / rect.width;
+                  const index = Math.min(
+                    coordinates.length - 1,
+                    Math.max(0, Math.round(ratio * (coordinates.length - 1)))
+                  );
+                  const match = coordinates[index];
+                  if (match) {
+                    setHoveredPoint(match.point);
+                    setHoverPosition({ x: match.x, y: match.y });
+                  }
+                }
+              }}
+              onTouchEnd={handleChartMouseLeave}
+              aria-label={`${viewingAsset.name} price chart`}
+            >
+              <defs>
+                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={strokeColor} stopOpacity="0.16" />
+                  <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
+                </linearGradient>
+              </defs>
+
+              {firstCoordinate && (
+                <line
+                  x1={0}
+                  y1={firstCoordinate.y}
+                  x2={chartWidth}
+                  y2={firstCoordinate.y}
+                  stroke="currentColor"
+                  strokeOpacity={0.14}
+                  strokeDasharray="3 5"
+                  strokeWidth="1"
+                />
+              )}
+
+              {areaD && <path d={areaD} fill={`url(#${gradientId})`} />}
+
+              {pathD && (
+                <path
+                  d={pathD}
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+
+              {activeHoverCoord && (
+                <g>
+                  <line
+                    x1={activeHoverCoord.x}
+                    y1={0}
+                    x2={activeHoverCoord.x}
+                    y2={chartHeight}
+                    stroke="currentColor"
+                    strokeOpacity={0.22}
+                    strokeWidth="1"
+                    strokeDasharray="3 3"
+                  />
+                  <circle
+                    cx={activeHoverCoord.x}
+                    cy={activeHoverCoord.y}
+                    r="5"
+                    fill={strokeColor}
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                  />
+                </g>
+              )}
+            </svg>
+          )}
+        </div>
+
+        {/* Period Tabs */}
+        <div className="ed-pop-tabs">
+          {PERIODS.map((period) => (
+            <button
+              key={period}
+              type="button"
+              aria-pressed={selectedPeriod === period}
+              onClick={() => setSelectedPeriod(period)}
+            >
+              {period === "ALL" ? "All" : period}
+            </button>
+          ))}
+        </div>
+
+        {points.length > 0 && (
+          <small className="ed-pop-muted" style={{ display: "block", marginTop: "6px" }}>
+            {points[0].date} — {points[points.length - 1].date}
+          </small>
+        )}
+
+        {/* Position Card (if owned) OR Add CTA */}
+        {isOwnedInPortfolio ? (
+          <div className="ed-pop-pos">
+            <span className="ed-pop-muted">Your value</span>
+            <b className="ed-pop-v">{money(personalCurrentVal, viewingAsset.currency)}</b>
+            <span className={`ed-pop-gain ${isPersonalPositive ? "up" : "down"}`}>
+              {isPersonalPositive ? "+" : "−"}
+              {money(Math.abs(personalPnl), viewingAsset.currency)} ({Math.abs(personalPnlPct).toFixed(2)}%) profit
+            </span>
+            <div className="ed-pop-row ed-pop-pos-row">
+              <span>Invested</span>
+              <b>{money(personalInvested, viewingAsset.currency)}</b>
+            </div>
+            <div className="ed-pop-row ed-pop-pos-row">
+              <span>{viewingAsset.category === "Mutual Funds" ? "Units" : "Shares"}</span>
+              <b>{formatUnits(viewingAsset.quantity)}</b>
+            </div>
+            <div className="ed-pop-row ed-pop-pos-row">
+              <span>Average buy price</span>
+              <b>
+                {currencySym}
+                {viewingAsset.buyPrice.toFixed(decimals)}
+              </b>
+            </div>
+          </div>
+        ) : (
+          <div style={{ margin: "18px 0" }}>
             <button
               type="button"
-              className="icon-button stock-modal-close-btn"
-              onClick={() => setViewingAsset(null)}
-              aria-label="Close modal"
+              className="ed-pop-add-btn"
+              onClick={() => {
+                const toAdd = {
+                  name: chartData?.name || viewingAsset.name,
+                  category: viewingAsset.category,
+                  price: activeCurrentPrice,
+                  currency: viewingAsset.currency,
+                };
+                setViewingAsset(null);
+                openAddModalWithPrefill(toAdd);
+              }}
             >
-              <X size={18} />
+              <Plus size={15} /> Add to Portfolio
             </button>
           </div>
+        )}
+
+        {/* Investing App Selector / Quick Launch */}
+        <div className="ed-pop-row" style={{ marginTop: "4px" }}>
+          <b id="ed-pop-app-title">
+            {activeBrokerApp ? "Your investing app" : "Which app did you use?"}
+          </b>
+          {activeBrokerApp && (
+            <button
+              type="button"
+              className="ed-pop-btn"
+              onClick={() => {
+                setSelectedApp("");
+                try {
+                  localStorage.removeItem(`app:${ticker}`);
+                } catch {}
+              }}
+            >
+              Change app
+            </button>
+          )}
         </div>
 
-        <div className="stock-modal-header-divider" />
-
-        {/* Upper Panoramic 2-Column Body: Left (Price & Trajectory Chart) | Right (Your Investment Position) */}
-        <div className="stock-modal-panoramic-body">
-          {/* Left Column: Hero Price + Status + Unified Chart Card */}
-          <div className="stock-modal-chart-col">
-            <div className={`stock-hero-price-card ${priceFlash ? `flash-${priceFlash}` : ""}`}>
-              <div className="stock-hero-price-row">
-                <div className="stock-price-main">
-                  <span className="stock-price-currency">
-                    {viewingAsset.currency === "USD" ? "$" : "₹"}
-                  </span>
-                  <span className="stock-price-digits">
-                    {viewingAsset.category === "Mutual Funds"
-                      ? displayPrice.toFixed(4)
-                      : displayPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-
-                <div className={`stock-change-badge ${isPositive ? "positive" : "negative"}`}>
-                  {isPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-                  <span>
-                    {isPositive ? "+" : "-"}
-                    {viewingAsset.currency === "USD" ? "$" : "₹"}
-                    {Math.abs(activeChange).toFixed(viewingAsset.category === "Mutual Funds" ? 4 : 2)} (
-                    {isPositive ? "+" : ""}
-                    {activeChangePct.toFixed(2)}%)
-                  </span>
-                </div>
-              </div>
-
-              <div className="stock-hero-subtext">
-                {hoveredPoint ? (
-                  <span className="stock-hover-timestamp">
-                    Point: <strong>{hoveredPoint.date}</strong> · {viewingAsset.currency === "USD" ? "$" : "₹"}
-                    {hoveredPoint.price.toFixed(2)}
-                  </span>
-                ) : (
-                  <div className="stock-hero-meta-stack">
-                    <span>
-                      {viewingAsset.category === "Mutual Funds" ? "AMFI NAV" : "Current Market Price"} • Prev Close:{" "}
-                      {viewingAsset.currency === "USD" ? "$" : "₹"}
-                      {referencePrice.toFixed(2)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Unified Neo-Card Chart Container with Period Bar + Glowing Layers + Footer */}
-            <div className="stock-unified-chart-card">
-              {/* Top Bar matching screenshot */}
-              <div className="stock-chart-top-bar">
-                {/* Segmented Period Bar with glowing active dot */}
-                <div className="stock-period-segmented-bar">
-                  {PERIODS.map((period) => {
-                    const isActive = selectedPeriod === period;
-                    return (
-                      <button
-                        key={period}
-                        type="button"
-                        className={`stock-period-tab ${isActive ? "active" : ""}`}
-                        onClick={() => setSelectedPeriod(period)}
-                      >
-                        {isActive && <span className="stock-period-glow-dot" aria-hidden="true" />}
-                        <span>{period}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Right: Floating Change Badge */}
-                <div className={`stock-chart-return-badge ${isPositive ? "positive" : "negative"}`}>
-                  {isPositive ? <TrendingUp size={14} strokeWidth={2.6} /> : <TrendingDown size={14} />}
-                  <span>
-                    {isPositive ? "+" : ""}
-                    {activeChangePct.toFixed(1)}%
-                  </span>
-                </div>
-              </div>
-
-              <div className="stock-chart-svg-wrap">
-                {isLoadingChart && !chartData && (
-                  <div className="stock-chart-loading-overlay">
-                    <RefreshCw size={24} className="spin-icon" style={{ color: "#059669" }} />
-                    <span style={{ color: "#5e5e6e", fontWeight: 600 }}>Fetching real-time market data...</span>
-                  </div>
-                )}
-
-                {chartError && !chartData ? (
-                  <div className="stock-chart-error-banner">
-                    <p>{chartError}</p>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => fetchChart(selectedPeriod, false)}
-                      style={{ marginTop: "8px", padding: "4px 12px", fontSize: "12px" }}
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : (
-                  <svg
-                    ref={svgRef}
-                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                    className="stock-svg-chart"
-                    style={{ overflow: "visible", display: "block", width: "100%" }}
-                    onMouseMove={handleChartMouseMove}
-                    onMouseLeave={handleChartMouseLeave}
-                    onTouchMove={(e) => {
-                      if (e.touches[0] && svgRef.current) {
-                        const rect = svgRef.current.getBoundingClientRect();
-                        const relX = Math.max(0, Math.min(rect.width, e.touches[0].clientX - rect.left));
-                        const ratio = relX / rect.width;
-                        const idx = Math.min(coordinates.length - 1, Math.max(0, Math.round(ratio * (coordinates.length - 1))));
-                        const match = coordinates[idx];
-                        if (match) {
-                          setHoveredPoint(match.point);
-                          setHoverPosition({ x: match.x, y: match.y });
-                        }
-                      }
-                    }}
-                    onTouchEnd={handleChartMouseLeave}
-                  >
-                    <defs>
-                      <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
-                        <stop offset="75%" stopColor={strokeColor} stopOpacity="0.04" />
-                        <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-
-                    {/* Period Start Baseline Reference */}
-                    {firstCoordinate && (
-                      <line
-                        x1={0}
-                        y1={firstCoordinate.y}
-                        x2={chartWidth}
-                        y2={firstCoordinate.y}
-                        stroke="currentColor"
-                        strokeOpacity={0.14}
-                        strokeDasharray="3 5"
-                        strokeWidth="1"
-                      />
-                    )}
-
-                    {/* Clean Area Fill */}
-                    {areaD && <path d={areaD} fill={`url(#${gradientId})`} />}
-
-                    {/* Single Crisp Price Curve */}
-                    {pathD && (
-                      <path
-                        d={pathD}
-                        fill="none"
-                        stroke={strokeColor}
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    )}
-
-                    {/* Subtle Resting Endpoint Dot */}
-                    {lastCoordinate && !activeHoverCoord && (
-                      <g>
-                        <circle
-                          cx={lastCoordinate.x}
-                          cy={lastCoordinate.y}
-                          r="7"
-                          fill={strokeColor}
-                          opacity="0.18"
-                        />
-                        <circle
-                          cx={lastCoordinate.x}
-                          cy={lastCoordinate.y}
-                          r="3.8"
-                          fill={strokeColor}
-                        />
-                      </g>
-                    )}
-
-                    {/* Interactive Hover Crosshair & Tooltip */}
-                    {activeHoverCoord && (
-                      <g className="stock-chart-active-highlight">
-                        <line
-                          x1={activeHoverCoord.x}
-                          y1={10}
-                          x2={activeHoverCoord.x}
-                          y2={chartHeight}
-                          stroke="currentColor"
-                          strokeOpacity={0.22}
-                          strokeWidth="1"
-                          strokeDasharray="3 3"
-                        />
-
-                        <g transform={`translate(${Math.max(52, Math.min(chartWidth - 52, activeHoverCoord.x))}, ${Math.max(38, activeHoverCoord.y - 12)})`}>
-                          <rect
-                            x="-48"
-                            y="-28"
-                            width="96"
-                            height="24"
-                            rx="12"
-                            fill="#111827"
-                          />
-                          <text
-                            x="0"
-                            y="-15"
-                            textAnchor="middle"
-                            fill="#FFFFFF"
-                            fontSize="11.5"
-                            fontWeight="700"
-                            letterSpacing="-0.2px"
-                            dominantBaseline="middle"
-                          >
-                            {viewingAsset.currency === "USD" ? "$" : "₹"}
-                            {activeHoverCoord.point.price.toLocaleString(undefined, {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}
-                          </text>
-                        </g>
-
-                        <circle
-                          cx={activeHoverCoord.x}
-                          cy={activeHoverCoord.y}
-                          r="8"
-                          fill={strokeColor}
-                          opacity="0.22"
-                        />
-                        <circle
-                          cx={activeHoverCoord.x}
-                          cy={activeHoverCoord.y}
-                          r="4.5"
-                          fill={strokeColor}
-                          stroke="#FFFFFF"
-                          strokeWidth="2"
-                        />
-                      </g>
-                    )}
-                  </svg>
-                )}
-              </div>
-
-              {/* Chart Footer matching screenshot */}
-              {points.length > 0 && (
-                <div className="stock-chart-dates-footer">
-                  <div className="stock-chart-footer-item">
-                    <Calendar size={14} className="stock-chart-footer-icon" />
-                    <span>{points[0].date}</span>
-                  </div>
-
-                  <div className="stock-chart-footer-cmp-pill">
-                    <Briefcase size={14} className="stock-chart-footer-cmp-icon" />
-                    <span>
-                      {viewingAsset.category === "Mutual Funds" ? "NAV" : "CMP"}:{" "}
-                      <strong>
-                        {viewingAsset.currency === "USD" ? "$" : "₹"}
-                        {displayPrice.toFixed(viewingAsset.category === "Mutual Funds" ? 4 : 2)}
-                      </strong>
-                    </span>
-                  </div>
-
-                  <div className="stock-chart-footer-item">
-                    <span>{points[points.length - 1].date}</span>
-                    <Calendar size={14} className="stock-chart-footer-icon" />
-                  </div>
-                </div>
+        <div
+          className="ed-pop-apps"
+          style={{ gridTemplateColumns: activeBrokerApp ? "1fr" : "1fr 1fr" }}
+        >
+          {(activeBrokerApp ? [activeBrokerApp] : quickApps).map((appName) => (
+            <a
+              key={appName}
+              href={getBrokerDestinationUrl(
+                appName,
+                viewingAsset.name,
+                ticker,
+                viewingAsset.category
               )}
-            </div>
-          </div>
-
-          {/* Right Column: Outer Card Wrapping "Your Investment Position" */}
-          <div className="stock-modal-stats-col">
-            {isOwnedInPortfolio ? (
-              <div className="stock-position-outer-card">
-                <div className="stock-position-header-row">
-                  <h3 className="stock-position-title">
-                    <Wallet size={16} style={{ color: "#2563eb" }} /> Your Investment Position
-                  </h3>
-                  <span className="stock-ledger-pill">{viewingAsset.currency} LEDGER</span>
-                </div>
-
-                {/* Full-Width Broker Banner */}
-                {viewingAsset.brokerApp && (() => {
-                  const brokerUrl = getBrokerDestinationUrl(
-                    viewingAsset.brokerApp,
-                    viewingAsset.name,
-                    ticker,
-                    viewingAsset.category
-                  );
-                  return (
-                    <a
-                      href={brokerUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="stock-position-broker-banner"
-                      title={`Open ${viewingAsset.brokerApp} website in new tab`}
-                    >
-                      <div className="stock-position-broker-left">
-                        <span className="bento-label">Invested via App</span>
-                        <div className="stock-position-broker-brand">
-                          <BrokerLogoAvatar brokerName={viewingAsset.brokerApp} size={20} />
-                          <strong>{viewingAsset.brokerApp}</strong>
-                        </div>
-                      </div>
-                      <span className="stock-position-broker-link">
-                        Open {viewingAsset.brokerApp} site <ExternalLink size={12} />
-                      </span>
-                    </a>
-                  );
-                })()}
-
-                {/* 2x2 Bento Stat Grid */}
-                <div className="stock-bento-grid">
-                  <div className="stock-bento-card">
-                    <span className="bento-label">Holdings Quantity</span>
-                    <strong className="bento-value">
-                      {formatUnits(totalQuantity)}{" "}
-                      <span className="bento-unit">{viewingAsset.category === "Mutual Funds" ? "units" : "shares"}</span>
-                    </strong>
-                    <span className="bento-subtext">Registered in portfolio</span>
-                  </div>
-
-                  <div className="stock-bento-card">
-                    <span className="bento-label">Average Buy Price</span>
-                    <strong className="bento-value">
-                      {viewingAsset.currency === "USD" ? "$" : "₹"}
-                      {avgBuyPrice.toFixed(2)}
-                    </strong>
-                    <span className="bento-subtext">Cost basis per unit</span>
-                  </div>
-
-                  <div className="stock-bento-card">
-                    <span className="bento-label">Total Invested</span>
-                    <strong className="bento-value">{money(personalInvested, viewingAsset.currency)}</strong>
-                    <span className="bento-subtext">Principal committed</span>
-                  </div>
-
-                  <div className="stock-bento-card">
-                    <span className="bento-label">Current Valuation</span>
-                    <strong className="bento-value">{money(personalCurrentVal, viewingAsset.currency)}</strong>
-                    {viewingAsset.currency === "USD" && showUsdInRupees ? (
-                      <span className="bento-subtext">${personalCurrentVal.toFixed(2)} USD</span>
-                    ) : (
-                      <span className="bento-subtext">Live value at CMP</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Full-Width Total Net Return Banner */}
-                <div className={`stock-net-return-banner ${isPersonalPositive ? "gain" : "loss"}`}>
-                  <div className="stock-net-return-top">
-                    <div>
-                      <span className="bento-label">Total Net Return (P&L)</span>
-                      <div className="stock-net-return-amount">
-                        {isPersonalPositive ? "+" : ""}
-                        {money(personalPnl, viewingAsset.currency)}
-                      </div>
-                    </div>
-                    <span className={`stock-net-return-pill ${isPersonalPositive ? "positive" : "negative"}`}>
-                      {isPersonalPositive ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                      {isPersonalPositive ? "+" : ""}
-                      {personalPnlPct.toFixed(2)}%
-                    </span>
-                  </div>
-                  <span className="bento-subtext">
-                    Unrealized {isPersonalPositive ? "profit" : "loss"} across all {formatUnits(totalQuantity)} units
-                  </span>
-                </div>
-
-                {viewingAsset.isSip && (
-                  <div className="stock-bento-card sip-card" style={{ marginTop: "10px" }}>
-                    <div className="bento-pnl-header">
-                      <span className="bento-label">
-                        <Repeat size={13} /> Automated SIP Schedule
-                      </span>
-                      <span className={`apple-sip-pill ${viewingAsset.sipStatus === "paused" ? "paused" : "active"}`}>
-                        {viewingAsset.sipStatus === "paused" ? "Paused" : "Active Monthly SIP"}
-                      </span>
-                    </div>
-                    <div className="bento-sip-body">
-                      <div>
-                        <strong>{money(viewingAsset.sipAmount || 0, viewingAsset.currency)}</strong>
-                        <span> / month</span>
-                      </div>
-                      <div className="bento-sip-schedule-info">
-                        <span>Debit Day: <strong>{viewingAsset.sipDay || 5}th of month</strong></span>
-                        <span>Next Auto-Debit: <strong>{getNextSipDate(viewingAsset.sipDay || 5)}</strong></span>
-                        <span>Completed: <strong>{viewingAsset.sipInstallments || 1} installments</strong></span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div id="stock-invest-platforms-section" className="stock-bento-section stock-invest-now-section">
-                <div className="stock-invest-header">
-                  <div className="stock-invest-title-row">
-                    <h3 className="stock-bento-title" style={{ margin: 0 }}>
-                      <ExternalLink size={15} /> Want to invest now?
-                    </h3>
-                    <span className="stock-invest-badge">Direct Investment</span>
-                  </div>
-                  <p className="stock-invest-subtitle">
-                    Select a verified investment app to buy <strong>{ticker || viewingAsset.name}</strong> directly on their live platform:
-                  </p>
-                </div>
-
-                <div className="stock-invest-grid">
-                  {categoryBrokers.map((broker) => {
-                    const destUrl = broker.getUrl(viewingAsset.name, ticker, viewingAsset.category);
-                    return (
-                      <a
-                        key={broker.id}
-                        href={destUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="stock-invest-app-tile"
-                        title={`Invest in ${ticker || viewingAsset.name} via ${broker.name}`}
-                      >
-                        <div className="stock-invest-app-left">
-                          <BrokerLogoAvatar brokerName={broker.name} size={24} />
-                          <span className="stock-invest-app-name">{broker.name}</span>
-                        </div>
-                        <ExternalLink size={12} className="stock-invest-app-arrow" />
-                      </a>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                setSelectedApp(appName);
+                try {
+                  localStorage.setItem(`app:${ticker}`, appName);
+                } catch {}
+              }}
+            >
+              {activeBrokerApp ? `Open ${appName} ↗` : appName}
+            </a>
+          ))}
         </div>
 
-        <div className="stock-modal-header-divider" />
-
-        {/* Full-Width Bottom Section 1: Key Market Statistics */}
-        <div className="stock-market-stats-section">
-          <h3 className="stock-bento-title">
-            <Activity size={15} style={{ color: "#2563eb" }} /> Key Market Statistics
-          </h3>
-
-          <div className="stock-range-bars-container">
-            <div className="stock-range-card">
-              <div className="range-title-row">
-                <span>Day Range</span>
-                <span className="range-current">
-                  CMP: {viewingAsset.currency === "USD" ? "$" : "₹"}
-                  {activeCurrentPrice.toFixed(2)}
-                </span>
-              </div>
-              <div className="range-track-wrapper">
-                <div className="range-track gradient-track">
-                  <div
-                    className="range-pin"
-                    style={{ left: `${daySliderPct}%` }}
-                    title={`Current: ${activeCurrentPrice}`}
-                  />
-                </div>
-              </div>
-              <div className="range-labels-row">
-                <span>L: {viewingAsset.currency === "USD" ? "$" : "₹"}{dayLow.toFixed(2)}</span>
-                <span>H: {viewingAsset.currency === "USD" ? "$" : "₹"}{dayHigh.toFixed(2)}</span>
-              </div>
-            </div>
-
-            <div className="stock-range-card">
-              <div className="range-title-row">
-                <span>52-Week Range</span>
-                <span className="range-current">
-                  Pos: {fiftyTwoSliderPct.toFixed(0)}% of 52W High
-                </span>
-              </div>
-              <div className="range-track-wrapper">
-                <div className="range-track gradient-track">
-                  <div
-                    className="range-pin pin-blue"
-                    style={{ left: `${fiftyTwoSliderPct}%` }}
-                    title={`Current: ${activeCurrentPrice}`}
-                  />
-                </div>
-              </div>
-              <div className="range-labels-row">
-                <span>52W L: {viewingAsset.currency === "USD" ? "$" : "₹"}{fiftyTwoLow.toFixed(2)}</span>
-                <span>52W H: {viewingAsset.currency === "USD" ? "$" : "₹"}{fiftyTwoHigh.toFixed(2)}</span>
-              </div>
-            </div>
+        {/* Bottom Actions */}
+        {isOwnedInPortfolio && (
+          <div className="ed-pop-row">
+            <button
+              type="button"
+              className="ed-pop-btn"
+              onClick={() => {
+                const assetToEdit = viewingAsset;
+                setViewingAsset(null);
+                startEditing(assetToEdit);
+              }}
+            >
+              Edit holding
+            </button>
+            <button
+              type="button"
+              className="ed-pop-btn del"
+              onClick={() => {
+                const assetToDelete = viewingAsset;
+                setViewingAsset(null);
+                setDeletingAsset(assetToDelete);
+              }}
+            >
+              Delete holding
+            </button>
           </div>
-        </div>
-
-        {/* Full-Width Bottom Section 2: Exchange & Security Profile (or MF Profile) */}
-        {viewingAsset.category === "Mutual Funds" ? (
-          <div className="stock-bento-section">
-            <h3 className="stock-bento-title">
-              <Landmark size={15} style={{ color: "#2563eb" }} /> Mutual Fund Scheme Profile
-            </h3>
-            <div className="stock-bento-grid three-col">
-              <div className="stock-bento-card">
-                <span className="bento-label">Fund House / AMC</span>
-                <strong className="bento-value" style={{ fontSize: "13px" }}>
-                  {chartData?.fundHouse || "AMFI Recognized"}
-                </strong>
-                <span className="bento-subtext">Asset Management Co</span>
-              </div>
-              <div className="stock-bento-card">
-                <span className="bento-label">Scheme Category</span>
-                <strong className="bento-value" style={{ fontSize: "13px" }}>
-                  {chartData?.schemeCategory || "Growth / Equity"}
-                </strong>
-                <span className="bento-subtext">{chartData?.schemeType || "Open Ended"}</span>
-              </div>
-              <div className="stock-bento-card">
-                <span className="bento-label">AMFI Scheme Code</span>
-                <strong className="bento-value" style={{ fontSize: "13px" }}>
-                  {chartData?.schemeCode || "Registered"}
-                </strong>
-                <span className="bento-subtext">{chartData?.isin || "Growth Option"}</span>
-              </div>
-            </div>
-          </div>
-        ) : chartData?.exchange ? (
-          <div className="stock-bento-section">
-            <h3 className="stock-bento-title">
-              <Building2 size={15} style={{ color: "#2563eb" }} /> Exchange & Security Profile
-            </h3>
-            <div className="stock-bento-grid three-col">
-              <div className="stock-bento-card">
-                <span className="bento-label">Exchange</span>
-                <strong className="bento-value" style={{ fontSize: "14px" }}>
-                  {chartData.exchange}
-                </strong>
-                <span className="bento-subtext">Primary Listing</span>
-              </div>
-              <div className="stock-bento-card">
-                <span className="bento-label">Ticker Symbol</span>
-                <strong className="bento-value" style={{ fontSize: "14px" }}>
-                  {chartData.symbol || ticker}
-                </strong>
-                <span className="bento-subtext">{viewingAsset.category}</span>
-              </div>
-              <div className="stock-bento-card">
-                <span className="bento-label">Trading Session</span>
-                <strong className="bento-value" style={{ fontSize: "14px" }}>
-                  {chartData.marketState || "Regular Hours"}
-                </strong>
-                <span className="bento-subtext">Session Status</span>
-              </div>
-            </div>
-          </div>
-        ) : null}
+        )}
       </div>
     </div>
   );
