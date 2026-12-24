@@ -88,6 +88,7 @@ function AssetDetailModalInner({
     indianMarket,
     usMarket,
     openAddModalWithPrefill,
+    updateAsset,
     syncAssetCurrentPrice,
   } = usePortfolio();
 
@@ -100,6 +101,7 @@ function AssetDetailModalInner({
   const [hoverPosition, setHoverPosition] = useState<{ x: number; y: number } | null>(null);
 
   const [selectedApp, setSelectedApp] = useState<string>("");
+  const [isChangingApp, setIsChangingApp] = useState<boolean>(false);
   const prevPriceRef = useRef<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -115,6 +117,7 @@ function AssetDetailModalInner({
 
   useEffect(() => {
     if (!viewingAsset) return;
+    setIsChangingApp(false);
     if (viewingAsset.brokerApp) {
       setSelectedApp(viewingAsset.brokerApp);
       return;
@@ -348,7 +351,7 @@ function AssetDetailModalInner({
     return Number(q.toFixed(6)).toString();
   };
 
-  const activeBrokerApp = selectedApp || viewingAsset.brokerApp || "";
+  const activeBrokerApp = isChangingApp ? "" : (selectedApp || viewingAsset.brokerApp || "");
   const quickApps = getQuickBrokerOptions(viewingAsset.category).slice(0, 4);
   const currencySym = viewingAsset.currency === "USD" ? "$" : "₹";
   const decimals = viewingAsset.category === "Mutual Funds" ? 4 : 2;
@@ -575,6 +578,7 @@ function AssetDetailModalInner({
               type="button"
               className="ed-pop-btn"
               onClick={() => {
+                setIsChangingApp(true);
                 setSelectedApp("");
                 try {
                   localStorage.removeItem(`app:${ticker}`);
@@ -603,9 +607,15 @@ function AssetDetailModalInner({
               rel="noopener noreferrer"
               onClick={() => {
                 setSelectedApp(appName);
+                setIsChangingApp(false);
                 try {
                   localStorage.setItem(`app:${ticker}`, appName);
                 } catch {}
+                if (isOwnedInPortfolio && viewingAsset.brokerApp !== appName) {
+                  const updated = { ...viewingAsset, brokerApp: appName };
+                  setViewingAsset(updated);
+                  void updateAsset(updated);
+                }
               }}
             >
               {activeBrokerApp ? `Open ${appName} ↗` : appName}

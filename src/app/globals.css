@@ -14343,7 +14343,7 @@ html[data-theme="dark"] .fdrd-card:hover {
   position: relative;
   overflow: hidden;
   border-radius: 26px;
-  padding: 28px 34px 26px;
+  padding: 28px 34px 60px;
   background:
     radial-gradient(65% 110% at 88% 0%, rgba(167, 139, 250, 0.14) 0%, transparent 65%),
     radial-gradient(55% 95% at 15% 10%, rgba(45, 212, 191, 0.08) 0%, transparent 60%),
@@ -14464,7 +14464,7 @@ html[data-theme="dark"] .alloc-goal-remaining {
 
 @media (max-width: 860px) {
   .hero-terrain-stage {
-    padding: 20px 18px 18px;
+    padding: 20px 18px 56px;
   }
 
   .alloc-showcase-grid {
