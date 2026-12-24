@@ -14679,9 +14679,39 @@ html[data-theme="dark"] .ed-hero-refresh:hover:not(:disabled) {
 }
 
 @media (max-width: 640px) {
+  .ed-hero {
+    gap: 18px;
+    padding: 4px 0 54px;
+  }
+
+  .ed-hero-right {
+    width: 100%;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .ed-hero-stats {
+    gap: 16px 24px;
+  }
+
+  .apple-controls-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .apple-filter-group {
+    flex-wrap: wrap !important;
+  }
+
   .apple-toolbar-right {
     flex-wrap: wrap !important;
+    justify-content: flex-start !important;
     width: 100% !important;
+  }
+
+  .ed-sort-select {
+    flex: 1 1 140px !important;
+    max-width: none !important;
   }
 }
 
@@ -15150,6 +15180,12 @@ html[data-theme="dark"] .ed-table-wrap.grid .ed-item::after {
 @media (max-width: 520px) {
   .ed-spot-grid {
     grid-template-columns: 1fr;
+  }
+
+  .ed-trending-li {
+    grid-template-columns: 20px minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding: 10px 4px;
   }
 }
 
@@ -15692,6 +15728,33 @@ html[data-theme="dark"] .ed-pop-apps a:focus-visible {
 @media (max-width: 480px) {
   .investment-modal:not(.stock-detail-modal) .form-row {
     grid-template-columns: 1fr !important;
+  }
+
+  .investment-modal.ed-pop {
+    padding: 18px !important;
+    border-radius: 22px !important;
+  }
+
+  .ed-pop-price {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+
+  .ed-pop-tabs button {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+
+  .ed-form-out {
+    padding: 18px;
+  }
+
+  .ed-form-out b {
+    font-size: clamp(30px, 8vw, 42px);
+  }
+
+  .ed-seg button {
+    font-size: 12.5px;
+    padding: 8px 4px;
   }
 }
 
