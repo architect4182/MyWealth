@@ -530,15 +530,6 @@ export function HoldingsTableAndCards({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        openAssetDetail(item);
-                      }}
-                    >
-                      Inspect
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
                         startEditing(item);
                       }}
                     >

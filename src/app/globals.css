@@ -4471,7 +4471,7 @@ select:focus {
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
 }
 
@@ -4480,6 +4480,11 @@ select:focus {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.fdrd-section-block + .fdrd-section-block {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
 }
 
 .fdrd-section-head {
@@ -4710,7 +4715,7 @@ select:focus {
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
 }
 
@@ -4719,6 +4724,11 @@ select:focus {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.fdrd-section-block + .fdrd-section-block {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
 }
 
 .fdrd-section-head {
@@ -4828,7 +4838,7 @@ select:focus {
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
 }
 
@@ -4837,6 +4847,11 @@ select:focus {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.fdrd-section-block + .fdrd-section-block {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
 }
 
 .fdrd-section-head {
@@ -13114,7 +13129,7 @@ html[data-theme="dark"] .modal-price-loader-badge {
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
 }
 
@@ -13123,6 +13138,11 @@ html[data-theme="dark"] .modal-price-loader-badge {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.fdrd-section-block + .fdrd-section-block {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
 }
 
 .fdrd-section-head {
@@ -13353,7 +13373,7 @@ html[data-theme="dark"] .modal-price-loader-badge {
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
 }
 
@@ -13362,6 +13382,11 @@ html[data-theme="dark"] .modal-price-loader-badge {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.fdrd-section-block + .fdrd-section-block {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
 }
 
 .fdrd-section-head {
@@ -13471,7 +13496,7 @@ html[data-theme="dark"] .modal-price-loader-badge {
 .fdrd-sections-stack {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
 }
 
@@ -13480,6 +13505,11 @@ html[data-theme="dark"] .modal-price-loader-badge {
   flex-direction: column;
   gap: 12px;
   width: 100%;
+}
+
+.fdrd-section-block + .fdrd-section-block {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
 }
 
 .fdrd-section-head {
@@ -14832,6 +14862,7 @@ html[data-theme="dark"] .ed-hero-refresh:hover:not(:disabled) {
 }
 
 .ed-table-wrap.grid .ed-item {
+  position: relative;
   grid-template-columns: 1fr 1fr;
   align-content: start;
   align-items: start;
@@ -14841,6 +14872,17 @@ html[data-theme="dark"] .ed-hero-refresh:hover:not(:disabled) {
   border: 0;
   background: none;
   border-radius: 12px;
+}
+
+.ed-table-wrap.grid .ed-item:not(:nth-child(4n)):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  right: -16px;
+  width: 1px;
+  background: #e8eaf0;
+  pointer-events: none;
 }
 
 .ed-table-wrap.grid .ed-item:hover,
@@ -14878,11 +14920,21 @@ html[data-theme="dark"] .ed-hero-refresh:hover:not(:disabled) {
     grid-template-columns: 1fr 1fr;
     gap: 28px 20px;
   }
+  .ed-table-wrap.grid .ed-item:not(:nth-child(4n)):not(:last-child)::after {
+    display: none;
+  }
+  .ed-table-wrap.grid .ed-item:not(:nth-child(2n)):not(:last-child)::after {
+    display: block;
+    right: -10px;
+  }
 }
 
 @media (max-width: 560px) {
   .ed-table-wrap.grid .ed-rows {
     grid-template-columns: 1fr;
+  }
+  .ed-table-wrap.grid .ed-item::after {
+    display: none !important;
   }
 }
 
@@ -14928,6 +14980,10 @@ html[data-theme="dark"] .ed-item .down {
 
 html[data-theme="dark"] .ed-table-wrap.grid .ed-acts {
   border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .ed-table-wrap.grid .ed-item::after {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* Editorial Trending Section */

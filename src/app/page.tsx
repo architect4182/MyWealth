@@ -16,7 +16,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { PortfolioModals } from "@/components/Modals";
 import { MarketTimingBadge } from "@/components/MarketBadge";
-import { HeroTerrainMesh } from "@/components/HeroTerrainMesh";
+import { WebGLWaveCanvas } from "@/components/WebGLWaveCanvas";
 import { AllocationRing3D, AllocationSlice } from "@/components/AllocationRing3D";
 import { getNextSipDate } from "@/utils/sip";
 import { Footer } from "@/components/Footer";
@@ -235,9 +235,9 @@ export default function Home() {
             </div>
           ) : (
             <>
-              {/* HERO VALUATION STAGE WITH 3D WIREFRAME TERRAIN */}
+              {/* HERO VALUATION STAGE WITH WEBGL WAVES */}
               <section className="hero-terrain-stage">
-                <HeroTerrainMesh isDark={theme === "dark"} />
+                <WebGLWaveCanvas waves={2} height={48} className="ed-hero-wave" />
                 <div className="hero-terrain-content">
                   <div className="apple-wallet-header">
                     <div className="apple-eyebrow-row" style={{ flexWrap: "wrap", gap: "8px" }}>

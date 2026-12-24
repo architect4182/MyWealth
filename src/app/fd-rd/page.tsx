@@ -34,6 +34,17 @@ import {
   findBankByName,
 } from "@/lib/fd-rd-banks";
 
+function formatNiceDate(dateStr?: string): string {
+  if (!dateStr) return "—";
+  const parsed = new Date(dateStr.includes("T") ? dateStr : `${dateStr}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function getTodayStr() {
   const d = new Date();
   const y = d.getFullYear();
@@ -252,7 +263,7 @@ export default function FdRdPage() {
                     <div className="ed-who-text">
                       <b title={asset.name}>{asset.name}</b>
                       <span className="ed-mute">
-                        Started {startDate} · {meta.compounding}
+                        Started {formatNiceDate(startDate)} · {meta.compounding}
                       </span>
                     </div>
                   </div>
@@ -274,7 +285,7 @@ export default function FdRdPage() {
                 </div>
 
                 <div>
-                  <label>Maturity ({calc.maturityDate})</label>
+                  <label>Maturity ({formatNiceDate(calc.maturityDate)})</label>
                   {money(calc.maturityValue)}
                 </div>
 
@@ -412,7 +423,13 @@ export default function FdRdPage() {
 
           <div style={{ marginBottom: "18px" }}>
             {/* COLLAPSIBLE BANK INTEREST CALCULATOR */}
-            <div className="apple-allocation-card" style={{ padding: isCalcOpen ? "18px 20px" : "12px 18px" }}>
+            <div
+              className="apple-allocation-card"
+              style={{
+                padding: isCalcOpen ? "18px 20px" : "12px 18px",
+                minHeight: "auto",
+              }}
+            >
               <div
                 className="apple-alloc-header"
                 style={{ marginBottom: isCalcOpen ? "12px" : 0, cursor: "pointer" }}
@@ -574,7 +591,7 @@ export default function FdRdPage() {
                 </div>
                 <div>
                   <span className="fdrd-out-label">Matures On</span>
-                  <strong className="fdrd-out-val">{calcResult.maturityDate || "—"}</strong>
+                  <strong className="fdrd-out-val">{formatNiceDate(calcResult.maturityDate)}</strong>
                 </div>
                 <button
                   type="button"
