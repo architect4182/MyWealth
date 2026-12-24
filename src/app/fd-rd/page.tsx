@@ -58,6 +58,7 @@ export default function FdRdPage() {
   const [filterTab, setFilterTab] = useState<"all" | "fd" | "rd">("all");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [isCalcOpen, setIsCalcOpen] = useState<boolean>(false);
   const [calcType, setCalcType] = useState<DepositType>("FD");
   const [selectedBankName, setSelectedBankName] = useState<string>(TOP_BANKS[1].name); // HDFC Bank
   const [calcAmount, setCalcAmount] = useState<string>("100000");
@@ -173,8 +174,16 @@ export default function FdRdPage() {
   const displayedDeposits = useMemo(() => {
     if (filterTab === "fd") return fdList;
     if (filterTab === "rd") return rdList;
-    return enrichedDeposits;
-  }, [enrichedDeposits, fdList, rdList, filterTab]);
+    return [...fdList, ...rdList];
+  }, [fdList, rdList, filterTab]);
+
+  const colorById = useMemo(() => {
+    const map = new Map<string, string>();
+    displayedDeposits.forEach((d, idx) => {
+      map.set(d.asset.id, `hsl(${(215 + idx * 37) % 360} 52% 52%)`);
+    });
+    return map;
+  }, [displayedDeposits]);
 
   const totalFdRdAccrued = useMemo(
     () => displayedDeposits.reduce((sum, d) => sum + d.calc.accruedValue, 0),
@@ -215,7 +224,7 @@ export default function FdRdPage() {
 
         <div className="ed-rows">
           {list.map(({ asset, meta, calc, bankName, bankInfo, startDate }, idx) => {
-            const accentColor = `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
+            const accentColor = colorById.get(asset.id) || `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
             const isLit = highlightedId === asset.id;
             const sharePct =
               totalFdRdAccrued > 0 ? (calc.accruedValue / totalFdRdAccrued) * 100 : 0;
@@ -402,9 +411,13 @@ export default function FdRdPage() {
           </header>
 
           <div style={{ marginBottom: "18px" }}>
-            {/* BANK INTEREST CALCULATOR */}
-            <div className="apple-allocation-card" style={{ padding: "18px 20px" }}>
-              <div className="apple-alloc-header" style={{ marginBottom: "10px" }}>
+            {/* COLLAPSIBLE BANK INTEREST CALCULATOR */}
+            <div className="apple-allocation-card" style={{ padding: isCalcOpen ? "18px 20px" : "12px 18px" }}>
+              <div
+                className="apple-alloc-header"
+                style={{ marginBottom: isCalcOpen ? "12px" : 0, cursor: "pointer" }}
+                onClick={() => setIsCalcOpen((v) => !v)}
+              >
                 <div>
                   <h3 className="apple-alloc-title" style={{ display: "flex", alignItems: "center", gap: "7px" }}>
                     <Calculator size={16} style={{ color: "var(--apple-blue)" }} />
@@ -415,19 +428,20 @@ export default function FdRdPage() {
                   </p>
                 </div>
 
-                {/* FD / RD Segmented Toggle */}
-                <div className="add-stock-market-segmented" style={{ margin: 0, width: "auto", minWidth: "210px" }}>
-                  <div
-                    className={`segmented-sliding-glider ${calcType === "RD" ? "glider-us" : "glider-in"}`}
-                    aria-hidden="true"
-                  />
-                  <button
-                    type="button"
-                    className={`add-market-segmented-btn ${calcType === "FD" ? "active" : ""}`}
-                    style={{ padding: "0 12px" }}
-                    onClick={() => {
-                      setCalcType("FD");
-                      if (calcAmount === "5000") setCalcAmount("100000");
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }} onClick={(e) => e.stopPropagation()}>
+                  {isCalcOpen && (
+                    <div className="add-stock-market-segmented" style={{ margin: 0, width: "auto", minWidth: "210px" }}>
+                      <div
+                        className={`segmented-sliding-glider ${calcType === "RD" ? "glider-us" : "glider-in"}`}
+                        aria-hidden="true"
+                      />
+                      <button
+                        type="button"
+                        className={`add-market-segmented-btn ${calcType === "FD" ? "active" : ""}`}
+                        style={{ padding: "0 12px" }}
+                        onClick={() => {
+                          setCalcType("FD");
+                          if (calcAmount === "5000") setCalcAmount("100000");
                     }}
                   >
                     FD (Lump Sum)
@@ -443,8 +457,20 @@ export default function FdRdPage() {
                   >
                     RD (Monthly)
                   </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="ed-hero-refresh"
+                    onClick={() => setIsCalcOpen((v) => !v)}
+                  >
+                    {isCalcOpen ? "Hide" : "Open Calculator"}
+                  </button>
                 </div>
               </div>
+
+              {isCalcOpen && (
+                <>
 
               {/* Calculator Inputs */}
               <div className="fdrd-calc-grid">
@@ -560,6 +586,8 @@ export default function FdRdPage() {
                   <span>{isSavingCalc ? "Saving…" : "Save Deposit"}</span>
                 </button>
               </div>
+              </>
+              )}
             </div>
           </div>
 
@@ -568,7 +596,7 @@ export default function FdRdPage() {
             <div className="ed-alloc-band" aria-label="Allocation by deposit">
               {displayedDeposits.map((d, idx) => {
                 if (d.calc.accruedValue <= 0) return null;
-                const color = `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
+                const color = colorById.get(d.asset.id) || `hsl(${(215 + idx * 37) % 360} 52% 52%)`;
                 return (
                   <i
                     key={d.asset.id}

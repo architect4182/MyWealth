@@ -733,32 +733,26 @@ export function AddAssetModal() {
 
         {assetType === "fdrd" ? (
           <>
-            <div className="add-stock-market-segmented">
-              <div
-                className={`segmented-sliding-glider ${fdDepositType === "RD" ? "glider-us" : "glider-in"}`}
-                aria-hidden="true"
-              />
+            <div className="ed-seg">
               <button
                 type="button"
-                className={`add-market-segmented-btn ${fdDepositType === "FD" ? "active" : ""}`}
+                className={fdDepositType === "FD" ? "active" : ""}
                 onClick={() => setFdDepositType("FD")}
               >
-                <span className="market-name">Fixed Deposit (FD)</span>
-                <span className="market-curr-tag">Lump Sum</span>
+                Fixed deposit
               </button>
               <button
                 type="button"
-                className={`add-market-segmented-btn ${fdDepositType === "RD" ? "active" : ""}`}
+                className={fdDepositType === "RD" ? "active" : ""}
                 onClick={() => setFdDepositType("RD")}
               >
-                <span className="market-name">Recurring Deposit (RD)</span>
-                <span className="market-curr-tag">Monthly</span>
+                Recurring deposit
               </button>
             </div>
 
             <div className="form-row">
               <label>
-                Bank / Institution
+                Bank
                 <select
                   value={fdBank}
                   onChange={(e) => {
@@ -777,186 +771,134 @@ export function AddAssetModal() {
               </label>
 
               <label>
-                Deposit Label (Optional)
+                Label
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={`e.g. ${findBankByName(fdBank)?.shortName || "Bank"} ${fdDepositType}`}
+                  placeholder="Optional"
                 />
               </label>
             </div>
 
-            <div className="form-row-3">
+            <div className="form-row">
               <label>
-                <span>{fdDepositType === "FD" ? "Principal Amount" : "Monthly Installment"}</span>
-                <div className="input-affix-wrap">
-                  <span className="input-prefix-badge">₹</span>
-                  <input
-                    required
-                    type="number"
-                    min="100"
-                    step="any"
-                    value={fdAmount}
-                    onChange={(e) => setFdAmount(e.target.value)}
-                    placeholder={fdDepositType === "FD" ? "100000" : "5000"}
-                    className="input-with-prefix"
-                    style={{ paddingLeft: "30px" }}
-                  />
-                </div>
+                <span>{fdDepositType === "FD" ? "Deposit amount ₹" : "Monthly deposit ₹"}</span>
+                <input
+                  required
+                  type="number"
+                  min="1"
+                  step="any"
+                  value={fdAmount}
+                  onChange={(e) => setFdAmount(e.target.value)}
+                />
               </label>
 
               <label>
-                <span>Interest Rate</span>
-                <div className="input-affix-wrap">
-                  <input
-                    type="number"
-                    min="0.1"
-                    max="20"
-                    step="0.05"
-                    value={
-                      fdRate !== ""
-                        ? fdRate
-                        : String(getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior))
-                    }
-                    onChange={(e) => setFdRate(e.target.value)}
-                    className="input-with-suffix"
-                    style={{ paddingRight: "48px" }}
-                  />
-                  <span className="input-suffix-badge">% p.a.</span>
-                </div>
+                <span>Interest rate, % a year</span>
+                <input
+                  type="number"
+                  min="0.1"
+                  max="20"
+                  step="0.05"
+                  value={
+                    fdRate !== ""
+                      ? fdRate
+                      : String(getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior))
+                  }
+                  onChange={(e) => setFdRate(e.target.value)}
+                />
               </label>
+            </div>
 
+            <div className="ed-seg" style={{ marginTop: "2px" }}>
+              {[
+                { months: 6, label: "6M" },
+                { months: 12, label: "12M" },
+                { months: 18, label: "18M" },
+                { months: 24, label: "2Y" },
+                { months: 36, label: "3Y" },
+                { months: 60, label: "5Y" },
+              ].map((p) => (
+                <button
+                  key={p.months}
+                  type="button"
+                  className={fdTenureMonths === p.months ? "active" : ""}
+                  onClick={() => setFdTenureMonths(p.months)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="form-row">
               <label>
-                <span>Start Date</span>
+                <span>Start date</span>
                 <input
                   type="date"
                   value={fdStartDate}
                   onChange={(e) => setFdStartDate(e.target.value)}
                 />
               </label>
-            </div>
 
-            <div className="fdrd-controls-row" style={{ marginTop: "-4px" }}>
-              <div className="fdrd-tenure-pills">
-                {TENURE_PRESETS.map((p) => (
-                  <button
-                    key={p.months}
-                    type="button"
-                    className={`apple-filter-pill ${fdTenureMonths === p.months ? "active" : ""}`}
-                    onClick={() => setFdTenureMonths(p.months)}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-              <div className="fdrd-options-right">
-                <button
-                  type="button"
-                  className={`apple-filter-pill ${fdSenior ? "active" : ""}`}
-                  onClick={() => setFdSenior((v) => !v)}
-                >
-                  Senior (+0.5%)
-                </button>
+              <label>
+                <span>Compounding</span>
                 <select
-                  className="fdrd-comp-select"
                   value={fdCompounding}
                   onChange={(e) => setFdCompounding(e.target.value as CompoundingFrequency)}
-                  aria-label="Compounding frequency"
                 >
-                  <option value="quarterly">Compounding: Quarterly</option>
-                  <option value="monthly">Compounding: Monthly</option>
-                  <option value="yearly">Compounding: Yearly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
                 </select>
-              </div>
+              </label>
             </div>
 
-            {(() => {
-              const rate =
-                fdRate.trim() !== "" && Number(fdRate) > 0
-                  ? Number(fdRate)
-                  : getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
-              const parsedCustomMat =
-                fdCustomMaturity.trim() !== "" && Number(fdCustomMaturity) > 0
-                  ? Number(fdCustomMaturity)
-                  : undefined;
-              const preview = calculateFdRdReturns({
-                depositType: fdDepositType,
-                amount: Number(fdAmount) || 0,
-                annualRatePct: rate,
-                tenureMonths: fdTenureMonths,
-                startDate: fdStartDate,
-                compounding: fdCompounding,
-                customMaturity: parsedCustomMat,
-              });
-              return (
-                <>
-                  <label style={{ marginTop: "-4px" }}>
-                    <span>Bank Maturity Value (Optional — leave blank for auto)</span>
-                    <div className="input-affix-wrap">
-                      <span className="input-prefix-badge">₹</span>
-                      <input
-                        type="number"
-                        min="1"
-                        step="any"
-                        value={fdCustomMaturity}
-                        onChange={(e) => setFdCustomMaturity(e.target.value)}
-                        placeholder={`Auto: ${preview.maturityValue.toLocaleString("en-IN")}`}
-                        className="input-with-prefix"
-                        style={{ paddingLeft: "30px" }}
-                      />
-                    </div>
-                  </label>
-                <div className="modal-live-summary-card">
-                  <div className="summary-metric-col">
-                    <span className="summary-metric-label">Deposited</span>
-                    <span className="summary-metric-val">₹{preview.depositedSoFar.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="summary-card-divider" />
-                  <div className="summary-metric-col">
-                    <span className="summary-metric-label">Maturity ({preview.maturityDate})</span>
-                    <span className="summary-metric-val">₹{preview.maturityValue.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="summary-card-divider" />
-                  <div className="summary-metric-col">
-                    <span className="summary-metric-label">Est. Interest</span>
-                    <span className="summary-metric-val positive">
-                      +₹{preview.maturityInterest.toLocaleString("en-IN")} ({preview.effectiveYieldPct}%)
-                    </span>
-                  </div>
-                </div>
-                </>
-              );
-            })()}
+            <label className="ed-form-check" style={{ marginBottom: "10px" }}>
+              <input
+                type="checkbox"
+                checked={fdSenior}
+                onChange={(e) => setFdSenior(e.target.checked)}
+              />
+              <span>Senior citizen, adds 0.5%</span>
+            </label>
+
+            <label>
+              <span>Bank’s maturity value</span>
+              <input
+                type="number"
+                min="1"
+                step="any"
+                value={fdCustomMaturity}
+                onChange={(e) => setFdCustomMaturity(e.target.value)}
+                placeholder="Leave blank to calculate"
+              />
+            </label>
           </>
         ) : (
         <>
         {/* Sub-toggle for Stocks: India vs US */}
         {assetType === "stock" && (
-          <div className="add-stock-market-segmented">
-            <div
-              className={`segmented-sliding-glider ${category === "US Stocks" ? "glider-us" : "glider-in"}`}
-              aria-hidden="true"
-            />
+          <div className="ed-seg">
             <button
               type="button"
-              className={`add-market-segmented-btn ${category === "Indian Equities" ? "active" : ""}`}
+              className={category === "Indian Equities" ? "active" : ""}
               onClick={() => {
                 setCategory("Indian Equities");
                 setCurrency("INR");
               }}
             >
-              <span>India ₹</span>
+              India ₹
             </button>
             <button
               type="button"
-              className={`add-market-segmented-btn ${category === "US Stocks" ? "active" : ""}`}
+              className={category === "US Stocks" ? "active" : ""}
               onClick={() => {
                 setCategory("US Stocks");
                 setCurrency("USD");
               }}
             >
-              <span>US $</span>
+              US $
             </button>
           </div>
         )}
@@ -1431,17 +1373,7 @@ export function AddAssetModal() {
             className="modal-btn-save"
             disabled={isSubmitting}
           >
-            {isSubmitting ? (
-              <>
-                <IosMiniSpinner />
-                <span>Saving…</span>
-              </>
-            ) : (
-              <>
-                <Plus size={15} strokeWidth={2.5} />
-                <span>Save Asset</span>
-              </>
-            )}
+            {isSubmitting ? "Saving…" : "Save asset"}
           </button>
         </div>
       </form>
