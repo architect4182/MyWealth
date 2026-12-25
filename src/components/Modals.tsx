@@ -39,6 +39,7 @@ import { AssetDetailModal } from "@/components/AssetDetailModal";
 import { getQuickBrokerOptions } from "@/utils/brokers";
 import { BrokerLogoAvatar, getStockTicker } from "@/components/Logos";
 import { SearchResultItem } from "@/app/api/search-assets/route";
+import { syncMarketHolidaysWeekly } from "@/lib/market-status";
 
 function IosMiniSpinner() {
   return (
@@ -2617,10 +2618,179 @@ export function DbConfigModal() {
 }
 
 export function MarketSessionsModal() {
-  const { marketModal, setMarketModal, indianMarket, usMarket } = usePortfolio();
+  const { marketModal, setMarketModal } = usePortfolio();
   const { shouldRender, isClosing } = useAnimatedModal(marketModal, marketModal);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [holidays, setHolidays] = useState<{ in: Record<string, string>; us: Record<string, string> }>({
+    in: { "2026-12-25": "Christmas", "2027-01-26": "Republic Day" },
+    us: { "2026-12-25": "Christmas", "2027-01-01": "New Year’s Day" },
+  });
+
+  useEffect(() => {
+    if (!marketModal) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => setNowMs(Date.now()), 15000);
+    syncMarketHolidaysWeekly().then((map) => {
+      if (map) {
+        setHolidays((prev) => ({
+          in: { ...prev.in, ...(map.in || {}) },
+          us: { ...prev.us, ...(map.us || {}) },
+        }));
+      }
+    });
+    return () => window.clearInterval(id);
+  }, [marketModal]);
 
   if (!shouldRender) return null;
+
+  const T = (h: number, m = 0) => h * 60 + m;
+  type PhaseType = "ext" | "live";
+  type Phase = [string, number, number, PhaseType];
+  interface MarketDef {
+    name: string;
+    city: string;
+    tz: string;
+    hol: Record<string, string>;
+    early: Record<string, number>;
+    phases: (isEarly: boolean) => Phase[];
+  }
+
+  const markets: MarketDef[] = [
+    {
+      name: "NSE and BSE",
+      city: "Mumbai",
+      tz: "Asia/Kolkata",
+      hol: holidays.in,
+      early: {},
+      phases: () => [
+        ["Pre-open", T(9), T(9, 15), "ext"],
+        ["Open", T(9, 15), T(15, 30), "live"],
+        ["Closing auction", T(15, 30), T(15, 40), "ext"],
+        ["Post-close", T(15, 50), T(16), "ext"],
+      ],
+    },
+    {
+      name: "NYSE and NASDAQ",
+      city: "New York",
+      tz: "America/New_York",
+      hol: holidays.us,
+      early: { "2026-12-24": 1 },
+      phases: (e) => [
+        ["Pre-market", T(4), T(9, 30), "ext"],
+        ["Open", T(9, 30), e ? T(13) : T(16), "live"],
+        ["After hours", e ? T(13) : T(16), e ? T(17) : T(20), "ext"],
+      ],
+    },
+  ];
+
+  const getParts = (t: number, tz: string) =>
+    Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        hourCycle: "h23",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+        .formatToParts(t)
+        .map((p) => [p.type, Number(p.value)])
+    ) as Record<string, number>;
+
+  const at = (y: number, mo: number, d: number, min: number, tz: string) => {
+    const want = Date.UTC(y, mo - 1, d, 0, min);
+    let t = want;
+    for (let i = 0; i < 2; i++) {
+      const p = getParts(t, tz);
+      t += want - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    }
+    return t;
+  };
+
+  const getStatus = (m: MarketDef, now: number) => {
+    const n = getParts(now, m.tz);
+    const mins = n.hour * 60 + n.minute;
+    const day = (i: number) => {
+      const d = new Date(Date.UTC(n.year, n.month - 1, n.day + i));
+      const key = d.toISOString().slice(0, 10);
+      const weekend = d.getUTCDay() % 6 === 0;
+      const holiday = m.hol[key];
+      return {
+        d,
+        weekend,
+        holiday,
+        early: Boolean(m.early[key]),
+        trading: !weekend && !holiday,
+      };
+    };
+
+    const today = day(0);
+    const phases = today.trading ? m.phases(today.early) : [];
+    const phase = phases.find((p) => mins >= p[1] && mins < p[2]);
+    const instant = (x: ReturnType<typeof day>, min: number) =>
+      at(x.d.getUTCFullYear(), x.d.getUTCMonth() + 1, x.d.getUTCDate(), min, m.tz);
+
+    let target = now;
+    let what = "Opens in";
+    if (phase && phase[3] === "live") {
+      target = instant(today, phase[2]);
+      what = "Closes in";
+    } else {
+      for (let i = 0; i < 15; i++) {
+        const x = day(i);
+        if (!x.trading) continue;
+        const livePhase = m.phases(x.early).find((p) => p[3] === "live");
+        if (!livePhase) continue;
+        const o = instant(x, livePhase[1]);
+        if (o > now) {
+          target = o;
+          what = "Opens in";
+          break;
+        }
+      }
+    }
+
+    const type = phase
+      ? phase[3]
+      : today.holiday
+        ? "holiday"
+        : today.weekend
+          ? "weekend"
+          : "closed";
+    const label = phase
+      ? phase[0]
+      : today.holiday
+        ? `Holiday: ${today.holiday}`
+        : today.weekend
+          ? "Weekend"
+          : "Closed";
+
+    return { type, label, target, what, phases, mins, early: today.early, off: !today.trading };
+  };
+
+  const fmt = (t: number, tz: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(t);
+
+  const left = (ms: number) => {
+    const m = Math.max(0, Math.ceil(ms / 60000));
+    const d = Math.floor(m / 1440);
+    const h = Math.floor((m % 1440) / 60);
+    return `${d ? `${d}d ` : ""}${h ? `${h}h ` : ""}${m % 60}m`;
+  };
+
+  const hm = (x: number) =>
+    `${Math.floor(x / 60) % 12 || 12}:${String(x % 60).padStart(2, "0")} ${x < 720 ? "AM" : "PM"}`;
+
+  const IST = "Asia/Kolkata";
 
   return (
     <div
@@ -2628,200 +2798,102 @@ export function MarketSessionsModal() {
       onClick={() => setMarketModal(false)}
     >
       <div
-        className="investment-modal"
-        style={{ width: "min(100%, 560px)" }}
+        className="investment-modal ed-sess-dialog"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Market sessions"
       >
-        <div className="modal-heading">
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div
-              className="apple-brand-icon"
-              style={{ width: "34px", height: "34px", fontSize: "15px" }}
-            >
-              <Clock size={17} />
-            </div>
-            <div>
-              <h2>Stock Market Trading Sessions</h2>
-              <p>Real-time exchange clocks & active trading hours</p>
-            </div>
+        <header className="ed-sess-header">
+          <div>
+            <h2>Market sessions</h2>
+            <span className="ed-sess-mute">Live exchange hours &amp; countdown</span>
           </div>
           <button
             type="button"
-            className="icon-button"
+            className="ed-sess-x"
             onClick={() => setMarketModal(false)}
+            aria-label="Close"
           >
-            <X size={18} />
+            ✕
           </button>
-        </div>
+        </header>
 
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "14px",
-            marginTop: "8px",
-          }}
-        >
-          {/* Indian Markets */}
-          <div className="apple-market-timing-card">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <strong style={{ fontSize: "14px", color: "var(--foreground)" }}>
-                  🇮🇳 National Stock Exchange (NSE / BSE)
-                </strong>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    color: "var(--muted)",
-                    marginTop: "2px",
-                  }}
-                >
-                  Mumbai, India • {indianMarket.timeZone}
+        {markets.map((m) => {
+          const s = getStatus(m, nowMs);
+          const time = new Intl.DateTimeFormat("en-US", {
+            timeZone: m.tz,
+            hour: "numeric",
+            minute: "2-digit",
+          }).format(nowMs);
+          const date = new Intl.DateTimeFormat("en-US", {
+            timeZone: m.tz,
+            weekday: "long",
+            day: "numeric",
+            month: "short",
+          }).format(nowMs);
+          const live = s.phases.find((p) => p[3] === "live");
+
+          return (
+            <section key={m.name} className="ed-sess-sec">
+              <div className="ed-sess-row">
+                <div>
+                  <h3>{m.name}</h3>
+                  <span className="ed-sess-mute">{m.city}</span>
+                </div>
+                <span className={`ed-sess-chip ${s.type}`}>{s.label}</span>
+              </div>
+
+              {!s.off && live && (
+                <>
+                  <div className="ed-sess-clock">
+                    {time}
+                    <small>{date}</small>
+                  </div>
+                  <div className="ed-sess-day">
+                    {s.phases.map((p) => (
+                      <i
+                        key={p[0]}
+                        className={`${p[3]} ${s.mins >= p[1] && s.mins < p[2] ? "now" : ""}`}
+                        title={`${p[0]}: ${hm(p[1])} to ${hm(p[2])}`}
+                        style={{
+                          left: `${p[1] / 14.4}%`,
+                          width: `${(p[2] - p[1]) / 14.4}%`,
+                        }}
+                      />
+                    ))}
+                    <s style={{ left: `${s.mins / 14.4}%` }} />
+                  </div>
+                  <div className="ed-sess-row ed-sess-mute">
+                    <span>12 AM</span>
+                    <span>
+                      {s.early ? "Early close today. " : ""}
+                      Regular {hm(live[1])} to {hm(live[2])}
+                    </span>
+                    <span>12 AM</span>
+                  </div>
+                </>
+              )}
+
+              <div className="ed-sess-next">
+                <div>
+                  <span className="ed-sess-mute">{s.what}</span>
+                  <b>{left(s.target - nowMs)}</b>
+                </div>
+                <div>
+                  <span className="ed-sess-mute">
+                    {m.tz === IST
+                      ? s.what === "Closes in"
+                        ? "Closes"
+                        : "Next session"
+                      : `${fmt(s.target, m.tz)} local`}
+                  </span>
+                  <b>{fmt(s.target, IST)} IST</b>
                 </div>
               </div>
-              <MarketTimingBadge status={indianMarket} />
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "12px",
-                borderTop: "1px solid rgba(0,0,0,0.05)",
-                paddingTop: "8px",
-                marginTop: "4px",
-              }}
-            >
-              <span style={{ color: "var(--foreground-muted)" }}>
-                Current Time:
-              </span>
-              <strong style={{ color: "var(--foreground)" }}>
-                {indianMarket.currentTimeStr}
-              </strong>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "12px",
-              }}
-            >
-              <span style={{ color: "var(--foreground-muted)" }}>
-                Trading Hours:
-              </span>
-              <span>{indianMarket.tradingHoursStr}</span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "12px",
-              }}
-            >
-              <span style={{ color: "var(--foreground-muted)" }}>
-                {indianMarket.status === "HOLIDAY" ? "Market Holiday:" : "Next Session:"}
-              </span>
-              <span
-                style={{
-                  color: indianMarket.status === "HOLIDAY" ? "#c2410c" : "var(--apple-blue)",
-                  fontWeight: 600,
-                }}
-              >
-                {indianMarket.detail}
-              </span>
-            </div>
-          </div>
-
-          {/* US Markets */}
-          <div className="apple-market-timing-card">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <strong style={{ fontSize: "14px", color: "var(--foreground)" }}>
-                  🇺🇸 New York Stock Exchange & NASDAQ
-                </strong>
-                <div
-                  style={{
-                    fontSize: "11px",
-                    color: "var(--muted)",
-                    marginTop: "2px",
-                  }}
-                >
-                  New York, United States • {usMarket.timeZone}
-                </div>
-              </div>
-              <MarketTimingBadge status={usMarket} />
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "12px",
-                borderTop: "1px solid rgba(0,0,0,0.05)",
-                paddingTop: "8px",
-                marginTop: "4px",
-              }}
-            >
-              <span style={{ color: "var(--foreground-muted)" }}>
-                Current Time:
-              </span>
-              <strong style={{ color: "var(--foreground)" }}>
-                {usMarket.currentTimeStr}
-              </strong>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "12px",
-              }}
-            >
-              <span style={{ color: "var(--foreground-muted)" }}>
-                Trading Hours:
-              </span>
-              <span>{usMarket.tradingHoursStr}</span>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "12px",
-              }}
-            >
-              <span style={{ color: "var(--foreground-muted)" }}>
-                {usMarket.status === "HOLIDAY" ? "Market Holiday:" : "Next Session:"}
-              </span>
-              <span
-                style={{
-                  color: usMarket.status === "HOLIDAY" ? "#c2410c" : "var(--apple-blue)",
-                  fontWeight: 600,
-                }}
-              >
-                {usMarket.detail}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="modal-actions" style={{ marginTop: "16px" }}>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={() => setMarketModal(false)}
-          >
-            Close
-          </button>
-        </div>
+            </section>
+          );
+        })}
       </div>
     </div>
   );

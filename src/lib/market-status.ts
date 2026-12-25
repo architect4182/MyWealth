@@ -211,6 +211,8 @@ export function getUsMarketStatus(
   now: Date | null,
   usHolidays: Record<string, string> = dynamicHolidays.us
 ): MarketTimingStatus {
+  const usTradingHours = "9:30 AM – 4:00 PM ET · 24/5 Extended";
+
   if (!now) {
     return {
       isOpen: false,
@@ -220,7 +222,7 @@ export function getUsMarketStatus(
       exchange: "NYSE",
       timeZone: "EST/EDT (New York)",
       currentTimeStr: "--:--",
-      tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
+      tradingHoursStr: usTradingHours,
       detail: "Loading market session...",
     };
   }
@@ -252,21 +254,6 @@ export function getUsMarketStatus(
   const minute = parseInt(partMap.minute, 10);
   const minutes = hour * 60 + minute;
 
-  const isWeekend = weekday === "Sat" || weekday === "Sun";
-  if (isWeekend) {
-    return {
-      isOpen: false,
-      status: "CLOSED",
-      label: "Closed (Weekend)",
-      marketName: "NYSE & NASDAQ (USA)",
-      exchange: "NYSE",
-      timeZone: "EST/EDT (New York)",
-      currentTimeStr: timeStr,
-      tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
-      detail: "Opens Monday at 9:30 AM EST",
-    };
-  }
-
   // Holiday check (sourced dynamically from /api/market-holidays)
   const dateStr = getLocalDateStr(now, tz);
   const holidayName = usHolidays[dateStr];
@@ -279,13 +266,48 @@ export function getUsMarketStatus(
       exchange: "NYSE",
       timeZone: "EST/EDT (New York)",
       currentTimeStr: timeStr,
-      tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
+      tradingHoursStr: usTradingHours,
       detail: `NYSE closed for ${holidayName}`,
       holidayName,
     };
   }
 
-  // Pre-market: 4:00 AM - 9:30 AM EST (240 to 570)
+  // Weekend closed window: Fri >= 8:00 PM ET, all Sat, Sun < 8:00 PM ET
+  const isWeekendClosed =
+    weekday === "Sat" ||
+    (weekday === "Fri" && minutes >= 1200) ||
+    (weekday === "Sun" && minutes < 1200);
+
+  if (isWeekendClosed) {
+    return {
+      isOpen: false,
+      status: "CLOSED",
+      label: "Closed (Weekend)",
+      marketName: "NYSE & NASDAQ (USA)",
+      exchange: "NYSE",
+      timeZone: "EST/EDT (New York)",
+      currentTimeStr: timeStr,
+      tradingHoursStr: usTradingHours,
+      detail: "Overnight 24/5 opens Sun 8:00 PM ET",
+    };
+  }
+
+  // Sunday Overnight open (>= 8:00 PM ET)
+  if (weekday === "Sun" && minutes >= 1200) {
+    return {
+      isOpen: true,
+      status: "AFTER-HOURS",
+      label: "Overnight 24/5",
+      marketName: "NYSE & NASDAQ (USA)",
+      exchange: "NYSE",
+      timeZone: "EST/EDT (New York)",
+      currentTimeStr: timeStr,
+      tradingHoursStr: usTradingHours,
+      detail: "Pre-market opens 4:00 AM ET · Regular 9:30 AM ET",
+    };
+  }
+
+  // Pre-market: 4:00 AM - 9:30 AM ET (240 to 570)
   if (minutes >= 240 && minutes < 570) {
     return {
       isOpen: true,
@@ -295,12 +317,12 @@ export function getUsMarketStatus(
       exchange: "NYSE",
       timeZone: "EST/EDT (New York)",
       currentTimeStr: timeStr,
-      tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
-      detail: "Regular session opens 9:30 AM EST",
+      tradingHoursStr: usTradingHours,
+      detail: "Regular session opens 9:30 AM ET",
     };
   }
 
-  // Regular market: 9:30 AM - 4:00 PM EST (570 to 960)
+  // Regular market: 9:30 AM - 4:00 PM ET (570 to 960)
   if (minutes >= 570 && minutes < 960) {
     const hoursLeft = Math.floor((960 - minutes) / 60);
     const minsLeft = (960 - minutes) % 60;
@@ -312,12 +334,12 @@ export function getUsMarketStatus(
       exchange: "NYSE",
       timeZone: "EST/EDT (New York)",
       currentTimeStr: timeStr,
-      tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
-      detail: `Closes in ${hoursLeft > 0 ? `${hoursLeft}h ` : ""}${minsLeft}m (at 4:00 PM EST)`,
+      tradingHoursStr: usTradingHours,
+      detail: `Closes in ${hoursLeft > 0 ? `${hoursLeft}h ` : ""}${minsLeft}m (at 4:00 PM ET)`,
     };
   }
 
-  // After-hours: 4:00 PM - 8:00 PM EST (960 to 1200)
+  // After-hours: 4:00 PM - 8:00 PM ET (960 to 1200)
   if (minutes >= 960 && minutes < 1200) {
     return {
       isOpen: true,
@@ -327,20 +349,21 @@ export function getUsMarketStatus(
       exchange: "NYSE",
       timeZone: "EST/EDT (New York)",
       currentTimeStr: timeStr,
-      tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
-      detail: "After-hours session ends at 8:00 PM EST",
+      tradingHoursStr: usTradingHours,
+      detail: "Overnight 24/5 begins at 8:00 PM ET",
     };
   }
 
+  // Overnight 24/5 session: Mon–Thu 8:00 PM - 4:00 AM ET
   return {
-    isOpen: false,
-    status: "CLOSED",
-    label: "Market Closed",
+    isOpen: true,
+    status: "AFTER-HOURS",
+    label: "Overnight 24/5",
     marketName: "NYSE & NASDAQ (USA)",
     exchange: "NYSE",
     timeZone: "EST/EDT (New York)",
     currentTimeStr: timeStr,
-    tradingHoursStr: "9:30 AM – 4:00 PM EST (Mon–Fri)",
-    detail: minutes < 240 ? "Opens today at 9:30 AM EST" : "Opens tomorrow at 9:30 AM EST",
+    tradingHoursStr: usTradingHours,
+    detail: "Pre-market opens 4:00 AM ET · Regular 9:30 AM ET",
   };
 }
