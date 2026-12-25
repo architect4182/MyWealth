@@ -74,8 +74,8 @@ export function LaunchScreen() {
           setIsDone(true);
           unmountTimer = window.setTimeout(() => {
             setVisible(false);
-          }, 650);
-        }, 1600);
+          }, 820);
+        }, 1100);
       }
     };
 

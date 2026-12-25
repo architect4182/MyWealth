@@ -16185,13 +16185,18 @@ html[data-theme="dark"] .tide-acts button:hover {
   overflow: hidden;
   background: #062a24;
   color: #ffffff;
-  transition: opacity 0.6s, transform 0.6s, visibility 0.6s, color 0.5s;
+  will-change: opacity;
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1), color 0.5s ease;
 }
 
 #mywealth-launch.done {
   opacity: 0;
-  transform: scale(1.08);
-  visibility: hidden;
+  pointer-events: none;
+}
+
+#mywealth-launch.done .launch-mid {
+  opacity: 0;
+  transform: translateY(-10px) scale(1.03);
 }
 
 #mywealth-launch .launch-sea {
@@ -16258,6 +16263,7 @@ html[data-theme="dark"] .tide-acts button:hover {
   justify-content: center;
   gap: 22px;
   padding-bottom: 12vh;
+  transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #mywealth-launch .launch-lg {
