@@ -100,7 +100,57 @@ export const Header = React.memo(function Header({
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [isDockVisible, setIsDockVisible] = useState(true);
   const dockWrapRef = useRef<HTMLDivElement>(null);
+  const dockNavRef = useRef<HTMLElement>(null);
+  const dockMapRef = useRef<SVGFEImageElement>(null);
   const lastScrollYRef = useRef(0);
+
+  useEffect(() => {
+    const navEl = dockNavRef.current;
+    const mapEl = dockMapRef.current;
+    if (!navEl || !mapEl) return;
+    const isChromium = typeof window !== "undefined" && Boolean((window as unknown as { chrome?: unknown }).chrome);
+    if (!isChromium) return;
+
+    const updateDisplacementMap = () => {
+      const w = Math.max(1, Math.round(navEl.offsetWidth));
+      const h = Math.max(1, Math.round(navEl.offsetHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const img = ctx.createImageData(w, h);
+      const r = h / 2;
+      const bezel = 24;
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const dx = i + 0.5 - Math.min(Math.max(i + 0.5, r), w - r);
+          const dy = j + 0.5 - r;
+          const d = Math.hypot(dx, dy) || 1;
+          const t = Math.min(Math.max((d - (r - bezel)) / bezel, 0), 1);
+          const k = t * t;
+          const o = (j * w + i) * 4;
+          img.data[o] = Math.round(128 - (dx / d) * k * 127);
+          img.data[o + 1] = Math.round(128 - (dy / d) * k * 127);
+          img.data[o + 2] = 128;
+          img.data[o + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      mapEl.setAttribute("href", canvas.toDataURL());
+      mapEl.setAttribute("width", String(w));
+      mapEl.setAttribute("height", String(h));
+    };
+
+    const ro = new ResizeObserver(updateDisplacementMap);
+    ro.observe(navEl, { box: "border-box" });
+    updateDisplacementMap();
+    navEl.classList.add("has-refraction");
+
+    return () => {
+      ro.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     setAddMenuOpen(false);
@@ -173,8 +223,8 @@ export const Header = React.memo(function Header({
   const navigation = [
     { name: "Overview", href: "/", icon: LayoutDashboard },
     { name: "Stocks", href: "/stocks", icon: ChartNoAxesCombined },
-    { name: "Mutual Funds", href: "/mutual-funds", icon: Wallet },
-    { name: "FD / RD", href: "/fd-rd", icon: Landmark },
+    { name: "MF", href: "/mutual-funds", icon: Wallet },
+    { name: "FD/RD", href: "/fd-rd", icon: Landmark },
   ];
 
   return (
@@ -355,91 +405,108 @@ export const Header = React.memo(function Header({
         </div>
       </header>
 
-      {/* Bottom Floating iOS 26 Clear Liquid Glass Dock */}
+      {/* Bottom Floating Liquid Glass Dock */}
       <div
         ref={dockWrapRef}
-        className={`ios-dock-wrap ${!isDockVisible && !addMenuOpen ? "is-hidden" : ""}`}
+        className={`lg-dock-wrap ${!isDockVisible && !addMenuOpen ? "is-hidden" : ""}`}
       >
-        {addMenuOpen && (
-          <div className="ios-dock-add-menu" role="menu" aria-label="Add investment options">
-            <button
-              type="button"
-              role="menuitem"
-              className="ios-dock-add-item"
-              onClick={() => handleOpenAddType("Indian Equities")}
-            >
-              <span className="ios-dock-add-item-icon stocks">
-                <TrendingUp size={16} strokeWidth={2.3} />
-              </span>
-              <span className="ios-dock-add-item-text">
-                <strong>Stocks &amp; Equities</strong>
-                <small>NSE / BSE &amp; US Stocks</small>
-              </span>
-            </button>
+        <div
+          id="lg-dock-menu"
+          className={addMenuOpen ? "open" : ""}
+          role="menu"
+          aria-label="Add asset"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => handleOpenAddType("Indian Equities")}
+          >
+            <i style={{ background: "linear-gradient(135deg,#0f766e,#064e45)" }}>
+              <svg viewBox="0 0 24 24">
+                <path d="M7 3v3M7 16v5M17 3v5M17 18v3" />
+                <rect x="4.5" y="6" width="5" height="10" rx="1" />
+                <rect x="14.5" y="8" width="5" height="10" rx="1" />
+              </svg>
+            </i>
+            <span>
+              <b>Add My Shares</b>
+              <small>Shares you already own</small>
+            </span>
+          </button>
 
-            <button
-              type="button"
-              role="menuitem"
-              className="ios-dock-add-item"
-              onClick={() => handleOpenAddType("Mutual Funds")}
-            >
-              <span className="ios-dock-add-item-icon mf">
-                <Wallet size={16} strokeWidth={2.3} />
-              </span>
-              <span className="ios-dock-add-item-text">
-                <strong>Mutual Funds</strong>
-                <small>SIP &amp; Lumpsum AMFI</small>
-              </span>
-            </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => handleOpenAddType("Mutual Funds")}
+          >
+            <i style={{ background: "linear-gradient(135deg,#0ea5e9,#0369a1)" }}>
+              <svg viewBox="0 0 24 24">
+                <path d="M11 3a9 9 0 1010 10H11z" />
+                <path d="M15 3a7 7 0 016 6h-6z" />
+              </svg>
+            </i>
+            <span>
+              <b>Add My Funds</b>
+              <small>SIPs and lump sums you’ve made</small>
+            </span>
+          </button>
 
-            <button
-              type="button"
-              role="menuitem"
-              className="ios-dock-add-item"
-              onClick={() => handleOpenAddType("FD / RD")}
-            >
-              <span className="ios-dock-add-item-icon fdrd">
-                <Building2 size={16} strokeWidth={2.3} />
-              </span>
-              <span className="ios-dock-add-item-text">
-                <strong>FD / RD Deposits</strong>
-                <small>Fixed &amp; Recurring Bank Rates</small>
-              </span>
-            </button>
-          </div>
-        )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => handleOpenAddType("FD / RD")}
+          >
+            <i style={{ background: "linear-gradient(135deg,#f59e0b,#d97706)" }}>
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="15" rx="2" />
+                <circle cx="12" cy="11.5" r="3.5" />
+                <path d="M12 8v2M7 19v2M17 19v2" />
+              </svg>
+            </i>
+            <span>
+              <b>Add My Deposits</b>
+              <small>FDs and RDs you already have</small>
+            </span>
+          </button>
+        </div>
 
-        <nav className="ios-bottom-dock" aria-label="Main Navigation">
-          <span className="ios-dock-sheen" aria-hidden="true" />
+        <nav ref={dockNavRef} className="lg-dock" aria-label="Main Navigation">
           {navigation.map(({ name, href, icon: Icon }) => {
             const isTabActive = pathname === href;
             return (
               <Link
                 key={name}
                 href={href}
-                className={`ios-dock-pill ${isTabActive ? "active" : ""}`}
-                style={{ textDecoration: "none" }}
+                className="lg-dock-tab"
+                aria-current={isTabActive ? "page" : undefined}
                 aria-label={name}
                 title={name}
               >
-                <Icon size={18} strokeWidth={isTabActive ? 2.4 : 1.9} className="ios-dock-icon" />
-                <span className="ios-dock-label">{name}</span>
+                <Icon size={19} strokeWidth={1.9} className="lg-dock-i" />
+                <span>{name}</span>
               </Link>
             );
           })}
-          <span className="ios-dock-divider" aria-hidden="true" />
+          <hr className="lg-dock-hr" />
           <button
             type="button"
-            className={`ios-dock-pill ios-dock-add-btn ${addMenuOpen ? "is-open" : ""}`}
-            aria-label={addMenuOpen ? "Close Add Menu" : "Add Investment"}
+            className="lg-dock-add"
+            aria-label={addMenuOpen ? "Close add menu" : "Add asset"}
+            aria-haspopup="menu"
             aria-expanded={addMenuOpen}
             title="Add Investment"
             onClick={() => setAddMenuOpen((prev) => !prev)}
           >
-            <Plus size={18} strokeWidth={2.5} className="ios-dock-icon ios-dock-plus-icon" />
-            <span className="ios-dock-label">{addMenuOpen ? "Close" : "Add"}</span>
+            <Plus size={20} strokeWidth={2.2} className="lg-dock-i" />
           </button>
         </nav>
+
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+          <filter id="lg-dock-filter" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feImage ref={dockMapRef} x="0" y="0" preserveAspectRatio="none" result="m" />
+            <feDisplacementMap in="SourceGraphic" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
       </div>
     </>
   );

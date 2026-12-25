@@ -232,17 +232,8 @@ export default function FdRdPage() {
               <article
                 key={asset.id}
                 className={`tide-card ${isLit ? "lit" : ""}`}
-                onClick={() => startEditing(asset)}
                 onMouseEnter={() => setHighlightedId(asset.id)}
                 onMouseLeave={() => setHighlightedId(null)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    startEditing(asset);
-                  }
-                }}
               >
                 <div className="tide-water" style={{ height: `${waterHeight}%` }} aria-hidden="true">
                   <svg viewBox="0 0 400 100" preserveAspectRatio="none">

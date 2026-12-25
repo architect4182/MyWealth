@@ -4,6 +4,7 @@ import "./globals.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import { PersistentHeader } from "@/components/PersistentHeader";
 import { PageTransition } from "@/components/PageTransition";
+import { LaunchScreen } from "@/components/LaunchScreen";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -37,6 +38,7 @@ export default function RootLayout({
           </head>
           <body className="min-h-screen flex flex-col">
             <PortfolioProvider>
+              <LaunchScreen />
               <PersistentHeader />
               <PageTransition>{children}</PageTransition>
             </PortfolioProvider>

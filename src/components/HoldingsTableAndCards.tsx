@@ -431,17 +431,8 @@ export function HoldingsTableAndCards({
               <article
                 key={item.id}
                 className={`tide-card ${pnl < 0 ? "loss" : ""} ${isFlashed ? "flash-pulse" : ""} ${isUnsaved ? "unsaved-glow" : ""} ${isLit ? "lit" : ""}`}
-                onClick={() => openAssetDetail(item)}
                 onMouseEnter={() => setHighlightedId(item.id)}
                 onMouseLeave={() => setHighlightedId(null)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openAssetDetail(item);
-                  }
-                }}
               >
                 <div className="tide-water" style={{ height: `${waterHeight}%` }} aria-hidden="true">
                   <svg viewBox="0 0 400 100" preserveAspectRatio="none">
