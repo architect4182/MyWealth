@@ -16071,6 +16071,7 @@ html[data-theme="dark"] .ed-form-check {
   font-size: 13.5px;
   font-weight: 700;
   color: #121a2b;
+  overflow-wrap: anywhere;
 }
 
 .tide-acts {
@@ -16376,11 +16377,17 @@ html[data-theme="dark"] .tide-acts button:hover {
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(20px + env(safe-area-inset-bottom));
-  z-index: 950;
+  z-index: 90;
   display: flex;
   flex-direction: column;
   align-items: center;
   transition: transform 0.32s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.28s ease;
+}
+
+body:has(.modal-overlay) .lg-dock-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(24px);
 }
 
 .lg-dock-wrap.is-hidden {
@@ -16732,8 +16739,17 @@ main {
   }
 }
 
+@keyframes macRouteFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .apple-route-stage {
-  animation: macIn 0.55s var(--spring) both;
+  animation: macRouteFade 0.28s ease both;
 }
 
 .tide-card,

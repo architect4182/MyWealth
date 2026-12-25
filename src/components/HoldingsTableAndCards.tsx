@@ -478,7 +478,7 @@ export function HoldingsTableAndCards({
                   </div>
                   <div>
                     <span className="tide-mute">Units</span>
-                    <b>{formatQty(item.quantity)}</b>
+                    <b>{Number(item.quantity.toFixed(4))}</b>
                   </div>
                 </div>
 
