@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import {
   X,
@@ -3087,7 +3088,15 @@ export function IosLoaderModal() {
 }
 
 export function PortfolioModals() {
-  return (
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       <AddAssetModal />
       <EditAssetModal />
@@ -3097,6 +3106,7 @@ export function PortfolioModals() {
       <AssetDetailModal />
       <IosLoaderModal />
       <OperationResultModal />
-    </>
+    </>,
+    document.body
   );
 }
