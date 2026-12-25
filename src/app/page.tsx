@@ -235,120 +235,73 @@ export default function Home() {
             </div>
           ) : (
             <>
-              {/* HERO VALUATION STAGE WITH WEBGL WAVES */}
-              <section className="hero-terrain-stage">
+              {/* OPEN EDITORIAL PORTFOLIO HERO */}
+              <header className="ed-hero">
                 <WebGLWaveCanvas waves={2} height={48} className="ed-hero-wave" />
-                <div className="hero-terrain-content">
-                  <div className="apple-wallet-header">
-                    <div className="apple-eyebrow-row" style={{ flexWrap: "wrap", gap: "8px" }}>
-                      <span className="apple-hero-eyebrow">PORTFOLIO VALUATION</span>
+                <div className="ed-hero-left">
+                  <div className="ed-hero-label">Portfolio value</div>
+                  <h1 className="ed-hero-total">{money(totalCurrentINR)}</h1>
+                  {totalInvestedINR > 0 && (
+                    <div className={`ed-hero-ret ${totalPnlINR < 0 ? "down" : "up"}`}>
+                      {totalPnlINR < 0 ? "−" : "+"}
+                      {money(Math.abs(totalPnlINR))} ({Math.abs(totalReturnPct).toFixed(2)}%) total return
+                      {priceRefreshMessage ? ` · ${priceRefreshMessage}` : ""}
                     </div>
-                    <button
-                      type="button"
-                      className="apple-hero-refresh-btn"
-                      onClick={handleRefreshPrices}
-                      disabled={isRefreshingPrices || assets.length === 0}
-                      title="Fetch live market quotes for all holdings"
-                    >
-                      <RefreshCw
-                        size={13}
-                        className={isRefreshingPrices ? "refresh-spinning" : ""}
-                      />
-                      <span>
-                        {isRefreshingPrices ? "Updating…" : "Refresh Prices"}
-                      </span>
-                    </button>
-                  </div>
+                  )}
+                </div>
 
-                  <div className="apple-hero-main-val">
-                    <span className="apple-hero-val-text">
-                      {money(totalCurrentINR)}
-                    </span>
-                  </div>
-
-                  <div className="apple-hero-return-row">
-                    <div
-                      className={`apple-hero-return-badge ${totalPnlINR >= 0 ? "positive" : "negative"}`}
-                    >
-                      {totalPnlINR >= 0 ? (
-                        <TrendingUp size={15} />
-                      ) : (
-                        <TrendingDown size={15} />
-                      )}
-                      <span>
-                        {totalPnlINR >= 0 ? `+${money(totalPnlINR)}` : money(totalPnlINR)}{" "}
-                        (
-                        {totalReturnPct >= 0
-                          ? `+${totalReturnPct.toFixed(2)}%`
-                          : `${totalReturnPct.toFixed(2)}%`}
-                        ) All-Time Gain
-                      </span>
-                    </div>
-                    <span className="apple-hero-caption">
-                      {priceRefreshMessage || "Live valuations synced with market"}
-                    </span>
-                  </div>
-
-                  <div className="apple-hero-stat-chips hero-terrain-stats">
-                    <div className="apple-stat-chip">
-                      <span className="apple-stat-chip-label">Total Invested</span>
-                      <span className="apple-stat-chip-val">
-                        {money(totalInvestedINR)}
-                      </span>
+                <div className="ed-hero-right">
+                  <div className="ed-hero-stats">
+                    <div>
+                      <span>Invested</span>
+                      <b>{money(totalInvestedINR)}</b>
                     </div>
                     {totalMonthlySipINR > 0 && (
-                      <div className="apple-stat-chip">
-                        <span className="apple-stat-chip-label">Monthly SIP</span>
-                        <span className="apple-stat-chip-val" style={{ color: "var(--apple-blue)" }}>
-                          {money(totalMonthlySipINR)}/mo ({activeSipCount})
-                        </span>
+                      <div>
+                        <span>Monthly SIP</span>
+                        <b>{money(totalMonthlySipINR)}/mo ({activeSipCount})</b>
                       </div>
                     )}
-                    <div className="apple-stat-chip">
-                      <span className="apple-stat-chip-label">Active Holdings</span>
-                      <span className="apple-stat-chip-val">
-                        {assets.length} Assets
-                      </span>
+                    <div>
+                      <span>Indian P&amp;L</span>
+                      <b className={indianProfitsOnly < 0 ? "down" : indianProfitsOnly > 0 ? "up" : ""}>
+                        {indianProfitsOnly < 0
+                          ? `−${money(Math.abs(indianProfitsOnly), "INR")}`
+                          : indianProfitsOnly > 0
+                            ? `+${money(indianProfitsOnly, "INR")}`
+                            : money(0, "INR")}
+                      </b>
                     </div>
-                    <div className="apple-stat-chip">
-                      <span className="apple-stat-chip-label">Indian P&L</span>
-                      <span
-                        className="apple-stat-chip-val"
-                        style={{
-                          color:
-                            indianProfitsOnly > 0
-                              ? "#16a34a"
-                              : indianProfitsOnly < 0
-                                ? "#dc2626"
-                                : undefined,
-                        }}
-                      >
-                        {indianProfitsOnly > 0
-                          ? `+${money(indianProfitsOnly, "INR")}`
-                          : money(indianProfitsOnly, "INR")}
-                      </span>
+                    <div>
+                      <span>US P&amp;L</span>
+                      <b className={usProfitsOnly < 0 ? "down" : usProfitsOnly > 0 ? "up" : ""}>
+                        {usProfitsOnly < 0
+                          ? `−${money(Math.abs(usProfitsOnly), "USD")}`
+                          : usProfitsOnly > 0
+                            ? `+${money(usProfitsOnly, "USD")}`
+                            : money(0, "USD")}
+                      </b>
                     </div>
-                    <div className="apple-stat-chip">
-                      <span className="apple-stat-chip-label">US P&L</span>
-                      <span
-                        className="apple-stat-chip-val"
-                        style={{
-                          color:
-                            usProfitsOnly > 0
-                              ? "#16a34a"
-                              : usProfitsOnly < 0
-                                ? "#dc2626"
-                                : undefined,
-                        }}
-                      >
-                        {usProfitsOnly > 0
-                          ? `+${money(usProfitsOnly, "USD")}`
-                          : money(usProfitsOnly, "USD")}
-                      </span>
+                    <div>
+                      <span>Holdings</span>
+                      <b>{assets.length}</b>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    className="ed-hero-refresh"
+                    onClick={handleRefreshPrices}
+                    disabled={isRefreshingPrices || assets.length === 0}
+                    title="Fetch live market quotes for all holdings"
+                  >
+                    <RefreshCw
+                      size={12}
+                      className={isRefreshingPrices ? "refresh-spinning" : ""}
+                    />
+                    <span>{isRefreshingPrices ? "Updating…" : "Refresh"}</span>
+                  </button>
                 </div>
-              </section>
+              </header>
 
               {/* 2-COLUMN ALLOCATION SHOWCASE: 3D Ring (Left) + Asset Allocation List (Right) */}
               <section className="alloc-showcase-grid">
@@ -499,190 +452,7 @@ export default function Home() {
                     <Plus size={15} /> Add your first investment
                   </button>
                 </div>
-              ) : (
-                <div className="overview-insights-stack">
-                  {/* Row 1: 3-Column Macro Intelligence Cards */}
-                  <div className="overview-insights-grid">
-                    {/* Card 1: Portfolio Health & Quality Index */}
-                    <div className="overview-insight-card">
-                      <div className="overview-card-head">
-                        <div className="overview-card-title-row">
-                          <span className="overview-card-icon cyprus">
-                            <ShieldCheck size={16} />
-                          </span>
-                          <div>
-                            <h3 className="overview-card-title">Portfolio Health</h3>
-                            <p className="overview-card-sub">Diversification & risk balance</p>
-                          </div>
-                        </div>
-                        <span className="overview-chip-badge ok">
-                          {macroInsights.healthLabel}
-                        </span>
-                      </div>
-
-                      <div className="overview-metric-hero">
-                        <div className="overview-metric-val">
-                          <span>{macroInsights.healthScore}</span>
-                          <span className="overview-metric-unit">/ 100</span>
-                        </div>
-                        <div className="overview-meter-bar">
-                          <div
-                            className="overview-meter-fill"
-                            style={{ width: `${macroInsights.healthScore}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="overview-kv-list">
-                        <div className="overview-kv-row">
-                          <span>Single-Asset Concentration</span>
-                          <strong>
-                            {macroInsights.maxWeightPct}% max position
-                            <small
-                              style={{
-                                marginLeft: "5px",
-                                color: macroInsights.isConcentrated ? "#b45309" : "#004643",
-                                fontWeight: 500,
-                              }}
-                            >
-                              ({macroInsights.isConcentrated ? "Watch risk" : "Safe < 30%"})
-                            </small>
-                          </strong>
-                        </div>
-                        <div className="overview-kv-row">
-                          <span>Asset Classes</span>
-                          <strong>
-                            {macroInsights.categoriesCount} categories across {assets.length} holdings
-                          </strong>
-                        </div>
-                        <div className="overview-kv-row">
-                          <span>Custody Accounts</span>
-                          <strong>
-                            Segregated across {macroInsights.brokerCount}{" "}
-                            {macroInsights.brokerCount === 1 ? "broker" : "brokers"}
-                          </strong>
-                        </div>
-                      </div>
-
-                      <div className="overview-note-box">
-                        {macroInsights.usdPct > 0
-                          ? "Healthy international exposure cushions overall returns against domestic single-stock swings."
-                          : "Consider global or mutual fund exposure to balance single-market volatility."}
-                      </div>
-                    </div>
-
-                    {/* Card 2: Global Currency & FX Exposure */}
-                    <div className="overview-insight-card">
-                      <div className="overview-card-head">
-                        <div className="overview-card-title-row">
-                          <span className="overview-card-icon cyprus">
-                            <Globe size={16} />
-                          </span>
-                          <div>
-                            <h3 className="overview-card-title">Currency & FX Mix</h3>
-                            <p className="overview-card-sub">Domestic vs global purchasing power</p>
-                          </div>
-                        </div>
-                        <span className="overview-chip-badge">
-                          {macroInsights.usdPct > 0 ? "Global Hedged" : "Domestic"}
-                        </span>
-                      </div>
-
-                      <div className="overview-split-display">
-                        <div className="overview-split-item">
-                          <span className="overview-split-label">Domestic (INR)</span>
-                          <span className="overview-split-val">{money(macroInsights.inrTotal)}</span>
-                          <span className="overview-split-pct">{macroInsights.inrPct}% share</span>
-                        </div>
-                        <div className="overview-split-divider" />
-                        <div className="overview-split-item">
-                          <span className="overview-split-label">Global (USD)</span>
-                          <span className="overview-split-val">
-                            ${macroInsights.usdTotalNative.toLocaleString("en-US", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}
-                          </span>
-                          <span className="overview-split-pct">{macroInsights.usdPct}% share</span>
-                        </div>
-                      </div>
-
-                      <div className="overview-kv-list">
-                        <div className="overview-kv-row">
-                          <span>Live USD / INR Benchmark</span>
-                          <strong>1 USD = ₹{usdInrRate.toFixed(2)}</strong>
-                        </div>
-                        <div className="overview-kv-row">
-                          <span>Converted USD Value</span>
-                          <strong>{money(macroInsights.usdTotalInr)}</strong>
-                        </div>
-                      </div>
-
-                      <div className="overview-note-box">
-                        Offshore holdings preserve capital purchasing power against long-term rupee inflation.
-                      </div>
-                    </div>
-
-                    {/* Card 3: Wealth Velocity & Milestones */}
-                    <div className="overview-insight-card">
-                      <div className="overview-card-head">
-                        <div className="overview-card-title-row">
-                          <span className="overview-card-icon cyprus">
-                            <Target size={16} />
-                          </span>
-                          <div>
-                            <h3 className="overview-card-title">Wealth Velocity</h3>
-                            <p className="overview-card-sub">Capital momentum & next milestone</p>
-                          </div>
-                        </div>
-                        <span className="overview-chip-badge ok">
-                          {macroInsights.milestoneProgressPct}% Complete
-                        </span>
-                      </div>
-
-                      <div className="overview-metric-hero">
-                        <div className="overview-metric-val">
-                          <span>{money(macroInsights.nextMilestone)}</span>
-                          <span className="overview-metric-unit">Next Target</span>
-                        </div>
-                        <div className="overview-meter-bar">
-                          <div
-                            className="overview-meter-fill"
-                            style={{ width: `${macroInsights.milestoneProgressPct}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="overview-kv-list">
-                        <div className="overview-kv-row">
-                          <span>Distance to Target</span>
-                          <strong>{money(macroInsights.milestoneRemaining)} to go</strong>
-                        </div>
-                        <div className="overview-kv-row">
-                          <span>Active SIP Momentum</span>
-                          <strong>
-                            {macroInsights.activeSips > 0
-                              ? `${macroInsights.activeSips} systematic investments`
-                              : "No active SIPs"}
-                          </strong>
-                        </div>
-                        {macroInsights.nextSipDateStr && (
-                          <div className="overview-kv-row">
-                            <span>Next Scheduled Debit</span>
-                            <strong>{macroInsights.nextSipDateStr}</strong>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="overview-note-box">
-                        {macroInsights.activeSips > 0
-                          ? "Disciplined monthly dollar-cost averaging accelerates your compounding curve."
-                          : "Starting systematic investments compounds principal effortlessly over market cycles."}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              ) : null}
             </>
           )}
         </section>

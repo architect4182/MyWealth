@@ -220,7 +220,104 @@ export default function FdRdPage() {
         </span>
       </div>
 
-      <div className={`ed-table-wrap ${viewMode === "cards" ? "grid" : ""}`}>
+      {viewMode === "cards" ? (
+        <div className="tide-grid">
+          {list.map(({ asset, meta, calc, bankName, bankInfo, startDate }) => {
+            const isLit = highlightedId === asset.id;
+            const interestPct =
+              calc.depositedSoFar > 0 ? (calc.accruedInterest / calc.depositedSoFar) * 100 : 0;
+            const waterHeight = Math.max(18, Math.min(80, 40 + interestPct * 1.8));
+
+            return (
+              <article
+                key={asset.id}
+                className={`tide-card ${isLit ? "lit" : ""}`}
+                onClick={() => startEditing(asset)}
+                onMouseEnter={() => setHighlightedId(asset.id)}
+                onMouseLeave={() => setHighlightedId(null)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    startEditing(asset);
+                  }
+                }}
+              >
+                <div className="tide-water" style={{ height: `${waterHeight}%` }} aria-hidden="true">
+                  <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                    <path d="M0 12Q50 0 100 12T200 12T300 12T400 12V100H0Z" />
+                  </svg>
+                  <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                    <path d="M0 12Q50 0 100 12T200 12T300 12T400 12V100H0Z" />
+                  </svg>
+                </div>
+
+                <div className="tide-top">
+                  <span className="tide-logo">
+                    <StockLogoAvatar
+                      name={bankName}
+                      ticker={bankInfo?.shortName || ""}
+                      category="FD / RD"
+                    />
+                  </span>
+                  <div className="tide-ident">
+                    <b title={asset.name}>{asset.name}</b>
+                    <span className="tide-mute">
+                      Started {formatNiceDate(startDate)} · {meta.compounding}
+                    </span>
+                  </div>
+                  <span className="tide-pill">+{interestPct.toFixed(2)}%</span>
+                </div>
+
+                <div className="tide-value">{money(calc.accruedValue)}</div>
+                <div className="tide-gain">+{money(calc.accruedInterest)}</div>
+
+                <div className="tide-trio">
+                  <div>
+                    <span className="tide-mute">{principalLabel}</span>
+                    <b>{money(calc.depositedSoFar)}</b>
+                  </div>
+                  <div>
+                    <span className="tide-mute">Maturity ({formatNiceDate(calc.maturityDate)})</span>
+                    <b>{money(calc.maturityValue)}</b>
+                  </div>
+                  <div>
+                    <span className="tide-mute">Rate</span>
+                    <b>{meta.rate.toFixed(2)}%</b>
+                  </div>
+                </div>
+
+                <div className="tide-acts">
+                  <button
+                    type="button"
+                    title="Edit"
+                    aria-label={`Edit ${asset.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      startEditing(asset);
+                    }}
+                  >
+                    <Pencil size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete"
+                    aria-label={`Delete ${asset.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeletingAsset(asset);
+                    }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+      <div className="ed-table-wrap">
         <div className="ed-head">
           <span>Deposit</span>
           <span>Rate</span>
@@ -323,6 +420,7 @@ export default function FdRdPage() {
           })}
         </div>
       </div>
+      )}
     </div>
   );
 

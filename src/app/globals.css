@@ -154,7 +154,23 @@ pre {
 .apple-holdings-tag,
 .apple-cost-tag,
 .apple-inv-tag,
-.apple-ticker-pill {
+.apple-ticker-pill,
+.ed-hero-total,
+.ed-hero-ret,
+.ed-hero-stats b,
+.ed-val b,
+.ed-item,
+.tide-value,
+.tide-gain,
+.tide-trio b,
+.tide-pill,
+.ed-trending-price,
+.ed-spot-card strong,
+.ed-pop-price,
+.ed-pop-pos .ed-pop-v,
+.ed-form-out b,
+.fdrd-out-val,
+.alloc-ring-pct {
   font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
   font-variant-numeric: tabular-nums !important;
   font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1 !important;
@@ -8675,7 +8691,7 @@ select:focus {
   font-size: 18px !important;
   font-weight: 800 !important;
   color: #0E2422 !important;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif !important;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
   letter-spacing: -0.4px !important;
   line-height: 1.15 !important;
   font-variant-numeric: tabular-nums !important;
@@ -15838,4 +15854,278 @@ html[data-theme="dark"] .investment-modal:not(.stock-detail-modal) .modal-btn-sa
 
 html[data-theme="dark"] .ed-form-check {
   color: #F1F5F9 !important;
+}
+
+/* ==========================================================================
+   Tide Wave Holding Cards (Stocks, Mutual Funds, FD / RD)
+   ========================================================================== */
+.tide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1000px) {
+  .tide-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .tide-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tide-card {
+  --t: #087f5b;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #121a2b;
+  box-shadow: 0 14px 30px -22px rgba(18, 26, 43, 0.35);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tide-card:hover,
+.tide-card.lit {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -20px rgba(18, 26, 43, 0.45);
+}
+
+.tide-card.loss {
+  --t: #c92a45;
+}
+
+.tide-water {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.tide-water svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  fill: var(--t);
+  opacity: 0.11;
+  animation: tideWave 8s linear infinite;
+}
+
+.tide-water svg + svg {
+  animation-duration: 13s;
+  animation-delay: -6.5s;
+}
+
+@keyframes tideWave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tide-water svg {
+    animation: none;
+  }
+}
+
+.tide-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.tide-logo {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 10px;
+  background: #f1f3f7;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.tide-ident {
+  min-width: 0;
+  flex: 1;
+}
+
+.tide-ident b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #121a2b;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.3;
+}
+
+.tide-mute {
+  display: block;
+  color: #6b7385;
+  font-size: 12px;
+}
+
+.tide-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--t);
+  background: color-mix(in srgb, var(--t) 10%, #ffffff);
+}
+
+.tide-value {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-top: 18px;
+  color: #121a2b;
+}
+
+.tide-gain {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--t);
+  margin-top: 2px;
+}
+
+.tide-trio {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.tide-trio > div {
+  min-width: 0;
+}
+
+.tide-trio b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #121a2b;
+}
+
+.tide-acts {
+  position: absolute;
+  top: 22px;
+  right: 16px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.tide-card:hover .tide-acts,
+.tide-card:focus-within .tide-acts {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tide-card:hover .tide-pill,
+.tide-card:focus-within .tide-pill {
+  display: none;
+}
+
+.tide-card:hover .tide-top,
+.tide-card:focus-within .tide-top {
+  padding-right: 114px;
+}
+
+.tide-acts button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8eaf0;
+  background: #ffffff;
+  color: #121a2b;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tide-acts button:hover {
+  background: #f4f5f8;
+  border-color: #cfd5e0;
+}
+
+@media (hover: none) {
+  .tide-acts {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .tide-card:hover .tide-pill,
+  .tide-card:focus-within .tide-pill {
+    display: inline-block;
+  }
+
+  .tide-card:hover .tide-top,
+  .tide-card:focus-within .tide-top {
+    padding-right: 0;
+  }
+}
+
+html[data-theme="dark"] .tide-card {
+  background: #111111;
+  color: #f8fafc;
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.85);
+}
+
+html[data-theme="dark"] .tide-ident b,
+html[data-theme="dark"] .tide-value,
+html[data-theme="dark"] .tide-trio b {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .tide-mute {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .tide-logo {
+  background: #1a1a1a;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .tide-pill {
+  background: color-mix(in srgb, var(--t) 18%, #111111);
+}
+
+html[data-theme="dark"] .tide-acts button {
+  background: #1a1a1a;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .tide-acts button:hover {
+  background: #262626;
 }

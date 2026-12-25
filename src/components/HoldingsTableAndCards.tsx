@@ -15,6 +15,7 @@ import {
   Repeat,
   Clock,
   Pencil,
+  Eye,
   Trash2,
 } from "lucide-react";
 import { AssetPosition, AssetCategory } from "@/types/portfolio";
@@ -399,9 +400,139 @@ export function HoldingsTableAndCards({
             <Plus size={15} /> Add investment
           </button>
         </div>
+      ) : viewMode === "cards" ? (
+        /* WAVE-FILLED TIDE HOLDING CARDS */
+        <div className="tide-grid">
+          {displayedAssets.map((item) => {
+            const ticker = getStockTicker(item.name, item.category);
+            const isUnsaved = unsavedAssetIds.has(item.id);
+            const isUpdatingPrice = updatingPriceAssetIds.has(item.id);
+            const isFlashed = flashAssetId === item.id;
+            const investedVal =
+              item.investedAmount !== undefined && item.investedAmount > 0
+                ? item.investedAmount
+                : item.quantity * item.buyPrice;
+            const currentVal = item.quantity * item.currentPrice;
+            const rawPnl = currentVal - investedVal;
+            const pnl = Math.abs(rawPnl) < 0.005 ? 0 : rawPnl;
+            const rawPnlPct = investedVal > 0 ? (pnl / investedVal) * 100 : 0;
+            const pnlPct = Math.abs(rawPnlPct) < 0.005 ? 0 : rawPnlPct;
+
+            const cmpStr =
+              item.currency === "USD"
+                ? `$${item.currentPrice.toFixed(2)}`
+                : `₹${item.category === "Mutual Funds" ? item.currentPrice.toFixed(4) : item.currentPrice.toFixed(2)}`;
+
+            const isLit = highlightedId === item.id;
+            const signStr = pnl < 0 ? "−" : "+";
+            const waterHeight = Math.max(18, Math.min(80, 40 + pnlPct * 1.8));
+
+            return (
+              <article
+                key={item.id}
+                className={`tide-card ${pnl < 0 ? "loss" : ""} ${isFlashed ? "flash-pulse" : ""} ${isUnsaved ? "unsaved-glow" : ""} ${isLit ? "lit" : ""}`}
+                onClick={() => openAssetDetail(item)}
+                onMouseEnter={() => setHighlightedId(item.id)}
+                onMouseLeave={() => setHighlightedId(null)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openAssetDetail(item);
+                  }
+                }}
+              >
+                <div className="tide-water" style={{ height: `${waterHeight}%` }} aria-hidden="true">
+                  <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                    <path d="M0 12Q50 0 100 12T200 12T300 12T400 12V100H0Z" />
+                  </svg>
+                  <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                    <path d="M0 12Q50 0 100 12T200 12T300 12T400 12V100H0Z" />
+                  </svg>
+                </div>
+
+                <div className="tide-top">
+                  <span className="tide-logo">
+                    <StockLogoAvatar name={item.name} ticker={ticker} category={item.category} />
+                  </span>
+                  <div className="tide-ident">
+                    <b title={item.name}>{item.name}</b>
+                    <span className="tide-mute">
+                      <ResolvedTickerText name={item.name} category={item.category} />
+                      {item.isSip ? " · SIP" : ""}
+                      {item.brokerApp ? ` · ${item.brokerApp}` : ""}
+                    </span>
+                  </div>
+                  <span className="tide-pill">
+                    {signStr}
+                    {Math.abs(pnlPct).toFixed(2)}%
+                  </span>
+                </div>
+
+                <div className="tide-value">{money(currentVal, item.currency)}</div>
+                <div className="tide-gain">
+                  {signStr}
+                  {money(Math.abs(pnl), item.currency)}
+                </div>
+
+                <div className="tide-trio">
+                  <div>
+                    <span className="tide-mute">Invested</span>
+                    <b>{money(investedVal, item.currency)}</b>
+                  </div>
+                  <div>
+                    <span className="tide-mute">{item.category === "Mutual Funds" ? "NAV" : "CMP"}</span>
+                    <b>{isUpdatingPrice ? <IosPriceSyncInline /> : cmpStr}</b>
+                  </div>
+                  <div>
+                    <span className="tide-mute">Units</span>
+                    <b>{formatQty(item.quantity)}</b>
+                  </div>
+                </div>
+
+                <div className="tide-acts">
+                  <button
+                    type="button"
+                    title="Edit"
+                    aria-label={`Edit ${item.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      startEditing(item);
+                    }}
+                  >
+                    <Pencil size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Inspect"
+                    aria-label={`Inspect ${item.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openAssetDetail(item);
+                    }}
+                  >
+                    <Eye size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete"
+                    aria-label={`Delete ${item.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeletingAsset(item);
+                    }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       ) : (
-        /* UNIFIED EDITORIAL GRID / LIST VIEW (Exact Prototype Structure) */
-        <div className={`ed-table-wrap ${viewMode === "cards" ? "grid" : ""}`}>
+        /* UNIFIED EDITORIAL LIST VIEW */
+        <div className="ed-table-wrap">
           <div className="ed-head">
             <span>Holding</span>
             <span>CMP</span>
