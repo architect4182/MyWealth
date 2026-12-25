@@ -425,7 +425,7 @@ export function HoldingsTableAndCards({
 
             const isLit = highlightedId === item.id;
             const signStr = pnl < 0 ? "−" : "+";
-            const waterHeight = Math.max(18, Math.min(80, 40 + pnlPct * 1.8));
+            const waterHeight = Math.max(6, Math.min(100, Math.abs(pnlPct)));
 
             return (
               <article

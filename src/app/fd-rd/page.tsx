@@ -226,7 +226,7 @@ export default function FdRdPage() {
             const isLit = highlightedId === asset.id;
             const interestPct =
               calc.depositedSoFar > 0 ? (calc.accruedInterest / calc.depositedSoFar) * 100 : 0;
-            const waterHeight = Math.max(18, Math.min(80, 40 + interestPct * 1.8));
+            const waterHeight = Math.max(6, Math.min(100, Math.abs(interestPct)));
 
             return (
               <article
