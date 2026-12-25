@@ -1605,8 +1605,13 @@ function EditAssetModalInner({
       >
         <div className="modal-heading">
           <div>
-            <h2>Edit investment</h2>
-            <p>Update your holding units, cost basis, and broker app.</p>
+            <h2>
+              {editingAsset.category === "FD / RD"
+                ? "Edit deposit"
+                : editingAsset.category === "Mutual Funds"
+                  ? "Edit mutual fund"
+                  : "Edit stock"}
+            </h2>
           </div>
           <button
             type="button"
@@ -1876,119 +1881,256 @@ function EditAssetModalInner({
               </>
             );
           })()
-        ) : (
+        ) : editingAsset.category === "Mutual Funds" ? (
         <>
-
-        {/* Asset / Fund Name (Locked for Market Integrity) */}
-        <div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "6px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <span
-                style={{
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  color: "var(--foreground-muted)",
-                }}
-              >
-                {editingAsset.category === "Mutual Funds"
-                  ? "Mutual Fund Scheme"
-                  : "Stock / Company Name"}
-              </span>
-              <span
-                style={{
-                  fontSize: "10px",
-                  color: "var(--foreground-muted)",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "2px",
-                }}
-              >
-                🔒 Prefilled Stock
-              </span>
-            </div>
-            <span
-              style={{
-                fontSize: "11px",
-                color: "var(--foreground-muted)",
-                display: "flex",
-                alignItems: "center",
-                gap: "3px",
-              }}
+          <div className="ed-seg">
+            <button
+              type="button"
+              className={editingAsset.isSip ? "active" : ""}
+              onClick={() =>
+                setEditingAsset({
+                  ...editingAsset,
+                  isSip: true,
+                  sipAmount: editingAsset.sipAmount || editingAsset.investedAmount || "",
+                })
+              }
             >
-              🔒 Market Value Protected
-            </span>
+              Monthly SIP
+            </button>
+            <button
+              type="button"
+              className={!editingAsset.isSip ? "active" : ""}
+              onClick={() =>
+                setEditingAsset({
+                  ...editingAsset,
+                  isSip: false,
+                })
+              }
+            >
+              Lump sum
+            </button>
           </div>
 
-          <input
-            required
-            value={editingAsset.name}
-            readOnly
-            disabled
-            style={{
-              background: "rgba(0, 0, 0, 0.04)",
-              color: "var(--foreground)",
-              cursor: "not-allowed",
-              fontWeight: 600,
-            }}
-          />
-        </div>
-
-        <div className="form-row">
-          <label>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span>Category</span>
-              <span style={{ fontSize: "10px", color: "var(--foreground-muted)", display: "flex", alignItems: "center", gap: "2px" }}>
-                🔒 Prefilled
-              </span>
-            </div>
-            <select
-              value={editingAsset.category}
-              disabled
-              style={{ background: "rgba(0, 0, 0, 0.04)", cursor: "not-allowed" }}
-            >
-              <option value="Indian Equities">Indian Equities (NSE/BSE)</option>
-              <option value="US Stocks">US Stocks (NASDAQ/NYSE)</option>
-              <option value="Mutual Funds">Mutual Funds (AMFI)</option>
-              <option value="Gold & Fixed Income">Gold & Fixed Income</option>
-              <option value="Crypto">Crypto</option>
-            </select>
+          <label style={{ marginBottom: "12px" }}>
+            <span>Scheme</span>
+            <input required value={editingAsset.name} readOnly disabled />
           </label>
 
-          <label>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span>Currency</span>
-              <span style={{ fontSize: "10px", color: "var(--foreground-muted)", display: "flex", alignItems: "center", gap: "2px" }}>
-                🔒 Prefilled
-              </span>
-            </div>
-            <select
-              value={editingAsset.currency}
-              disabled
-              style={{ background: "rgba(0, 0, 0, 0.04)", cursor: "not-allowed" }}
-            >
-              <option value="INR">INR — Indian Rupee (₹)</option>
-              <option value="USD">USD — US Dollar ($)</option>
-            </select>
-          </label>
-        </div>
+          {editingAsset.isSip ? (
+            <>
+              <div className="form-row">
+                <label>
+                  <span>Monthly amount ₹</span>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    step="any"
+                    value={editingAsset.sipAmount || ""}
+                    onChange={(e) =>
+                      setEditingAsset({
+                        ...editingAsset,
+                        sipAmount: e.target.value,
+                      })
+                    }
+                    placeholder="0.00"
+                  />
+                </label>
 
-        <div>
+                <label>
+                  <span>Start date</span>
+                  <input
+                    required
+                    type="date"
+                    value={editingAsset.sipStartDate || ""}
+                    onChange={(e) =>
+                      setEditingAsset({
+                        ...editingAsset,
+                        sipStartDate: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+              </div>
+
+              <div className="form-row">
+                <label>
+                  <span>Debit day each month</span>
+                  <select
+                    value={editingAsset.sipDay || "5"}
+                    onChange={(e) =>
+                      setEditingAsset({
+                        ...editingAsset,
+                        sipDay: e.target.value,
+                      })
+                    }
+                  >
+                    {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  <span>Current NAV ₹</span>
+                  <input
+                    type="number"
+                    min="0.0001"
+                    step="any"
+                    value={editingAsset.currentPrice || editingAsset.buyPrice}
+                    readOnly
+                    disabled
+                  />
+                </label>
+              </div>
+
+              <div className="form-row">
+                <label>
+                  <span>Total invested ₹</span>
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="any"
+                    value={editingAsset.investedAmount}
+                    onChange={(e) => {
+                      const invStr = e.target.value;
+                      const numInv = Number(invStr);
+                      const cp = Number(editingAsset.currentPrice) || Number(editingAsset.buyPrice);
+                      if (numInv > 0 && cp > 0) {
+                        const rawQ = numInv / cp;
+                        const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
+                        setEditingAsset({
+                          ...editingAsset,
+                          investedAmount: invStr,
+                          quantity: String(cleanQ),
+                          currentValue: (cleanQ * cp).toFixed(2),
+                        });
+                      } else {
+                        setEditingAsset({
+                          ...editingAsset,
+                          investedAmount: invStr,
+                        });
+                      }
+                    }}
+                  />
+                </label>
+
+                <label>
+                  <span>SIP status</span>
+                  <select
+                    value={editingAsset.sipStatus || "active"}
+                    onChange={(e) =>
+                      setEditingAsset({
+                        ...editingAsset,
+                        sipStatus: e.target.value as "active" | "paused",
+                      })
+                    }
+                  >
+                    <option value="active">Active</option>
+                    <option value="paused">Paused</option>
+                  </select>
+                </label>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="form-row">
+                <label>
+                  <span>Amount ₹</span>
+                  <input
+                    required
+                    type="number"
+                    min="0.01"
+                    step="any"
+                    value={editingAsset.investedAmount}
+                    onChange={(e) => {
+                      const invStr = e.target.value;
+                      const numInv = Number(invStr);
+                      const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
+                      const cp = Number(editingAsset.currentPrice);
+                      if (numInv > 0 && bp > 0) {
+                        const rawQ = numInv / bp;
+                        const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
+                        setEditingAsset({
+                          ...editingAsset,
+                          investedAmount: invStr,
+                          quantity: String(cleanQ),
+                          currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
+                        });
+                      } else {
+                        setEditingAsset({
+                          ...editingAsset,
+                          investedAmount: invStr,
+                        });
+                      }
+                    }}
+                  />
+                </label>
+
+                <label>
+                  <span>Start date</span>
+                  <input
+                    type="date"
+                    max={formatLocalDate()}
+                    value={editingAsset.tradeDate || ""}
+                    onChange={(e) =>
+                      setEditingAsset({
+                        ...editingAsset,
+                        tradeDate: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+              </div>
+
+              <div className="form-row">
+                <label>
+                  <span>Units</span>
+                  <input
+                    required
+                    type="number"
+                    min="0.0001"
+                    step="any"
+                    value={editingAsset.quantity || ""}
+                    onChange={(e) => {
+                      const q = e.target.value;
+                      const numQ = Number(q);
+                      const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
+                      const cp = Number(editingAsset.currentPrice);
+                      setEditingAsset({
+                        ...editingAsset,
+                        quantity: q,
+                        investedAmount: numQ > 0 && bp > 0 ? (numQ * bp).toFixed(2) : editingAsset.investedAmount,
+                        currentValue: numQ > 0 && cp > 0 ? (numQ * cp).toFixed(2) : editingAsset.currentValue,
+                      });
+                    }}
+                  />
+                </label>
+
+                <label>
+                  <span>Current NAV ₹</span>
+                  <input
+                    type="number"
+                    min="0.0001"
+                    step="any"
+                    value={editingAsset.currentPrice || editingAsset.buyPrice}
+                    readOnly
+                    disabled
+                  />
+                </label>
+              </div>
+            </>
+          )}
+
           <label>
-            Investing via App / Broker
+            <span>App or broker</span>
             <select
               value={
                 isEditCustomBroker ||
                   (editingAsset.brokerApp &&
-                    !getQuickBrokerOptions(editingAsset.category).includes(
-                      editingAsset.brokerApp
-                    ))
+                    !getQuickBrokerOptions(editingAsset.category).includes(editingAsset.brokerApp))
                   ? "__custom__"
                   : (editingAsset.brokerApp || "")
               }
@@ -1998,465 +2140,212 @@ function EditAssetModalInner({
                   setEditingAsset({ ...editingAsset, brokerApp: "" });
                 } else {
                   setIsEditCustomBroker(false);
-                  setEditingAsset({
-                    ...editingAsset,
-                    brokerApp: e.target.value,
-                  });
+                  setEditingAsset({ ...editingAsset, brokerApp: e.target.value });
                 }
               }}
             >
-              <option value="">-- Select Investing App / Broker (Optional) --</option>
+              <option value="">Optional</option>
               {getQuickBrokerOptions(editingAsset.category).map((app) => (
                 <option key={app} value={app}>
                   {app}
                 </option>
               ))}
-              <option value="__custom__">Other / Custom Broker…</option>
+              <option value="__custom__">Other</option>
             </select>
           </label>
           {(isEditCustomBroker ||
             (editingAsset.brokerApp &&
-              !getQuickBrokerOptions(editingAsset.category).includes(
-                editingAsset.brokerApp
-              ))) && (
+              !getQuickBrokerOptions(editingAsset.category).includes(editingAsset.brokerApp))) && (
+            <input
+              style={{ marginTop: "8px" }}
+              required
+              value={editingAsset.brokerApp || ""}
+              onChange={(e) => setEditingAsset({ ...editingAsset, brokerApp: e.target.value })}
+              placeholder="Broker name"
+            />
+          )}
+        </>
+        ) : (
+        <>
+          <label style={{ marginBottom: "10px" }}>
+            <span>Stock or company</span>
+            <input required value={editingAsset.name} readOnly disabled />
+          </label>
+
+          <label className="ed-form-check" style={{ marginBottom: "12px" }}>
+            <input
+              type="checkbox"
+              checked={editingAsset.isSip}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setEditingAsset({
+                  ...editingAsset,
+                  isSip: next,
+                  sipAmount: next && !editingAsset.sipAmount ? (editingAsset.investedAmount || "") : editingAsset.sipAmount,
+                });
+              }}
+            />
+            <span>Repeat as a monthly SIP</span>
+          </label>
+
+          <div className="form-row">
+            <label>
+              <span>Quantity</span>
               <input
-                style={{ marginTop: "8px" }}
                 required
-                value={editingAsset.brokerApp || ""}
+                type="number"
+                min="0.0001"
+                step="any"
+                value={editingAsset.quantity || ""}
+                onChange={(e) => {
+                  const q = e.target.value;
+                  const numQ = Number(q);
+                  const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
+                  const cp = Number(editingAsset.currentPrice);
+                  setEditingAsset({
+                    ...editingAsset,
+                    quantity: q,
+                    investedAmount: numQ > 0 && bp > 0 ? (numQ * bp).toFixed(2) : editingAsset.investedAmount,
+                    currentValue: numQ > 0 && cp > 0 ? (numQ * cp).toFixed(2) : editingAsset.currentValue,
+                  });
+                }}
+              />
+            </label>
+
+            <label>
+              <span>Buy price per share</span>
+              <input
+                type="number"
+                min="0.0001"
+                step="any"
+                value={editingAsset.buyPrice || ""}
+                onChange={(e) => {
+                  const bpStr = e.target.value;
+                  const numBp = Number(bpStr);
+                  const existingQ = Number(editingAsset.quantity);
+                  const existingInv = Number(editingAsset.investedAmount);
+                  const cp = Number(editingAsset.currentPrice);
+                  if (numBp > 0 && existingInv > 0) {
+                    const rawQ = existingInv / numBp;
+                    const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
+                    setEditingAsset({
+                      ...editingAsset,
+                      buyPrice: bpStr,
+                      quantity: String(cleanQ),
+                      currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
+                    });
+                  } else if (numBp > 0 && existingQ > 0) {
+                    setEditingAsset({
+                      ...editingAsset,
+                      buyPrice: bpStr,
+                      investedAmount: (existingQ * numBp).toFixed(2),
+                      currentValue: cp > 0 ? (existingQ * cp).toFixed(2) : editingAsset.currentValue,
+                    });
+                  } else {
+                    setEditingAsset({
+                      ...editingAsset,
+                      buyPrice: bpStr,
+                    });
+                  }
+                }}
+              />
+            </label>
+          </div>
+
+          <label style={{ marginBottom: "12px" }}>
+            <span>
+              {editingAsset.isSip ? "Monthly amount " : "Total invested "}
+              {editingAsset.currency === "USD" ? "$" : "₹"}
+            </span>
+            <input
+              required
+              type="number"
+              min="0.01"
+              step="any"
+              value={editingAsset.isSip ? (editingAsset.sipAmount || editingAsset.investedAmount) : editingAsset.investedAmount}
+              onChange={(e) => {
+                const invStr = e.target.value;
+                const numInv = Number(invStr);
+                const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
+                const cp = Number(editingAsset.currentPrice);
+                if (numInv > 0 && bp > 0) {
+                  const rawQ = numInv / bp;
+                  const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
+                  setEditingAsset({
+                    ...editingAsset,
+                    investedAmount: invStr,
+                    sipAmount: editingAsset.isSip ? invStr : editingAsset.sipAmount,
+                    quantity: String(cleanQ),
+                    currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
+                  });
+                } else {
+                  setEditingAsset({
+                    ...editingAsset,
+                    investedAmount: invStr,
+                    sipAmount: editingAsset.isSip ? invStr : editingAsset.sipAmount,
+                  });
+                }
+              }}
+            />
+          </label>
+
+          <div className="form-row">
+            <label>
+              <span>App or broker</span>
+              <select
+                value={
+                  isEditCustomBroker ||
+                    (editingAsset.brokerApp &&
+                      !getQuickBrokerOptions(editingAsset.category).includes(editingAsset.brokerApp))
+                    ? "__custom__"
+                    : (editingAsset.brokerApp || "")
+                }
+                onChange={(e) => {
+                  if (e.target.value === "__custom__") {
+                    setIsEditCustomBroker(true);
+                    setEditingAsset({ ...editingAsset, brokerApp: "" });
+                  } else {
+                    setIsEditCustomBroker(false);
+                    setEditingAsset({ ...editingAsset, brokerApp: e.target.value });
+                  }
+                }}
+              >
+                <option value="">Optional</option>
+                {getQuickBrokerOptions(editingAsset.category).map((app) => (
+                  <option key={app} value={app}>
+                    {app}
+                  </option>
+                ))}
+                <option value="__custom__">Other</option>
+              </select>
+            </label>
+
+            <label>
+              <span>Trade date</span>
+              <input
+                type="date"
+                max={formatLocalDate()}
+                value={editingAsset.tradeDate || ""}
                 onChange={(e) =>
                   setEditingAsset({
                     ...editingAsset,
-                    brokerApp: e.target.value,
+                    tradeDate: e.target.value,
                   })
                 }
-                placeholder="e.g. Zerodha, Groww, Upstox, SBI Securities, ICICI Direct"
-                autoFocus
               />
-            )}
-        </div>
-
-        {/* Authentic Apple iOS Switch for SIP Check */}
-        <div className={`apple-ios-sip-toggle-card ${editingAsset.isSip ? "active" : ""}`}>
-          <div className="apple-ios-sip-info">
-            <div className="apple-ios-sip-label-row">
-              <Repeat size={14} style={{ color: editingAsset.isSip ? "#34c759" : "var(--foreground-muted)" }} />
-              <strong className="apple-ios-sip-title">Is this a SIP (Recurring Investment)?</strong>
-            </div>
-            <span className="apple-ios-sip-desc">
-              {editingAsset.isSip
-                ? "Auto-executes monthly on payment date & recalculates P/L"
-                : "Standard one-time lump sum investment"}
-            </span>
+            </label>
           </div>
-          <button
-            type="button"
-            className={`ios-switch ${editingAsset.isSip ? "active" : ""}`}
-            onClick={() => {
-              const next = !editingAsset.isSip;
-              setEditingAsset({
-                ...editingAsset,
-                isSip: next,
-                sipAmount: next && !editingAsset.sipAmount ? (editingAsset.investedAmount || "") : editingAsset.sipAmount,
-              });
-            }}
-            role="switch"
-            aria-checked={editingAsset.isSip}
-            aria-label="Toggle SIP"
-          >
-            <span className="ios-switch-knob" />
-          </button>
-        </div>
-
-        {editingAsset.isSip ? (
-          <>
-            <div className="form-row">
-              <label>
-                Monthly SIP Amount ({editingAsset.currency === "USD" ? "$" : "₹"})
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  step="any"
-                  value={editingAsset.sipAmount || ""}
-                  onChange={(e) =>
-                    setEditingAsset({
-                      ...editingAsset,
-                      sipAmount: e.target.value,
-                    })
-                  }
-                  placeholder="0.00"
-                />
-              </label>
-
-              <label>
-                SIP Start Date
-                <input
-                  required
-                  type="date"
-                  value={editingAsset.sipStartDate || ""}
-                  onChange={(e) =>
-                    setEditingAsset({
-                      ...editingAsset,
-                      sipStartDate: e.target.value,
-                    })
-                  }
-                />
-              </label>
-            </div>
-
-            <div className="form-row">
-              <label>
-                Payment / Debit Date of Month
-                <select
-                  value={editingAsset.sipDay || "5"}
-                  onChange={(e) =>
-                    setEditingAsset({
-                      ...editingAsset,
-                      sipDay: e.target.value,
-                    })
-                  }
-                >
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28].map((d) => (
-                    <option key={d} value={d}>
-                      {d}{d === 1 ? "st" : d === 2 ? "nd" : d === 3 ? "rd" : "th"} of each month {d === 5 ? "• Recommended" : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label>
-                SIP Status
-                <select
-                  value={editingAsset.sipStatus || "active"}
-                  onChange={(e) =>
-                    setEditingAsset({
-                      ...editingAsset,
-                      sipStatus: e.target.value as "active" | "paused",
-                    })
-                  }
-                >
-                  <option value="active">Active (Auto-invests each month)</option>
-                  <option value="paused">Paused</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="form-row">
-              <label>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>Current Price / NAV ({editingAsset.currency === "USD" ? "$" : "₹"})</span>
-                  <span style={{ fontSize: "10px", color: "var(--foreground-muted)", display: "flex", alignItems: "center", gap: "2px" }}>
-                    🔒 Live AMFI / Market NAV
-                  </span>
-                </div>
-                <div className="modal-price-field-wrap">
-                  <input
-                    required
-                    type="number"
-                    min="0.0001"
-                    step="any"
-                    value={editingAsset.currentPrice || editingAsset.buyPrice}
-                    readOnly
-                    disabled
-                    style={{
-                      background: "rgba(0, 0, 0, 0.04)",
-                      color: "var(--foreground)",
-                      cursor: "not-allowed",
-                      paddingRight: isFetchingEditLivePrice ? "170px" : undefined,
-                    }}
-                    placeholder="e.g. 85.50"
-                  />
-                  {isFetchingEditLivePrice && (
-                    <span className="modal-price-loader-badge">
-                      <IosMiniSpinner />
-                      <span>Updating real-time price…</span>
-                    </span>
-                  )}
-                </div>
-              </label>
-
-              <label>
-                Total Amount Invested ({editingAsset.currency === "USD" ? "$" : "₹"})
-                <input
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  value={editingAsset.investedAmount}
-                  onChange={(e) => {
-                    const invStr = e.target.value;
-                    const numInv = Number(invStr);
-                    const cp = Number(editingAsset.currentPrice) || Number(editingAsset.buyPrice);
-                    if (numInv > 0 && cp > 0) {
-                      const rawQ = numInv / cp;
-                      const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                      setEditingAsset({
-                        ...editingAsset,
-                        investedAmount: invStr,
-                        quantity: String(cleanQ),
-                        currentValue: (cleanQ * cp).toFixed(2),
-                      });
-                    } else {
-                      setEditingAsset({
-                        ...editingAsset,
-                        investedAmount: invStr,
-                      });
-                    }
-                  }}
-                />
-              </label>
-            </div>
-
-            <div className="apple-sip-schedule-card">
-              <div className="sip-schedule-header">
-                <div className="sip-schedule-icon-squircle">
-                  <CalendarClock size={18} strokeWidth={2.2} />
-                </div>
-                <div className="sip-schedule-info">
-                  <div className="sip-schedule-title-row">
-                    <span className="sip-schedule-title">Next Scheduled Payment</span>
-                    <span className="sip-schedule-date-badge">
-                      {getNextSipDate(Number(editingAsset.sipDay) || 5)}
-                    </span>
-                  </div>
-                  <p className="sip-schedule-desc">
-                    On this day each month, MyWealth will automatically record this installment and update your returns.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="form-row-3">
-              <label>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
-                  <span>Trade Date (Optional)</span>
-                  {editingAsset.tradeDate && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingAsset({
-                          ...editingAsset,
-                          tradeDate: "",
-                        })
-                      }
-                      style={{
-                        border: "none",
-                        background: "none",
-                        color: "var(--apple-blue)",
-                        fontSize: "10.5px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-                <input
-                  type="date"
-                  max={formatLocalDate()}
-                  value={editingAsset.tradeDate || ""}
-                  onChange={(e) =>
-                    setEditingAsset({
-                      ...editingAsset,
-                      tradeDate: e.target.value,
-                    })
-                  }
-                />
-              </label>
-
-              <label>
-                Quantity (Shares / Units)
-                <input
-                  required
-                  type="number"
-                  min="0.0001"
-                  step="any"
-                  value={editingAsset.quantity || ""}
-                  onChange={(e) => {
-                    const q = e.target.value;
-                    const numQ = Number(q);
-                    const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
-                    const cp = Number(editingAsset.currentPrice);
-                    setEditingAsset({
-                      ...editingAsset,
-                      quantity: q,
-                      investedAmount: numQ > 0 && bp > 0 ? (numQ * bp).toFixed(2) : editingAsset.investedAmount,
-                      currentValue: numQ > 0 && cp > 0 ? (numQ * cp).toFixed(2) : editingAsset.currentValue,
-                    });
-                  }}
-                  placeholder="e.g. 10"
-                />
-              </label>
-
-              <label>
-                Total Amount Invested ({editingAsset.currency === "USD" ? "$" : "₹"})
-                <input
-                  required
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  value={editingAsset.investedAmount}
-                  onChange={(e) => {
-                    const invStr = e.target.value;
-                    const numInv = Number(invStr);
-                    const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
-                    const cp = Number(editingAsset.currentPrice);
-                    if (numInv > 0 && bp > 0) {
-                      const rawQ = numInv / bp;
-                      const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                      setEditingAsset({
-                        ...editingAsset,
-                        investedAmount: invStr,
-                        quantity: String(cleanQ),
-                        currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
-                      });
-                    } else {
-                      setEditingAsset({
-                        ...editingAsset,
-                        investedAmount: invStr,
-                      });
-                    }
-                  }}
-                  placeholder="e.g. 5000"
-                />
-              </label>
-            </div>
-
-            <div className="form-row-3">
-              <label>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>Avg Buy Price ({editingAsset.currency === "USD" ? "$" : "₹"})</span>
-                  <span style={{ fontSize: "9.5px", color: "var(--foreground-muted)" }}>
-                    Updates Qty automatically
-                  </span>
-                </div>
-                <input
-                  type="number"
-                  min="0.0001"
-                  step="any"
-                  value={editingAsset.buyPrice || ""}
-                  onChange={(e) => {
-                    const bpStr = e.target.value;
-                    const numBp = Number(bpStr);
-                    const existingQ = Number(editingAsset.quantity);
-                    const existingInv = Number(editingAsset.investedAmount);
-                    const cp = Number(editingAsset.currentPrice);
-                    if (numBp > 0 && existingInv > 0) {
-                      const rawQ = existingInv / numBp;
-                      const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                      setEditingAsset({
-                        ...editingAsset,
-                        buyPrice: bpStr,
-                        quantity: String(cleanQ),
-                        currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
-                      });
-                    } else if (numBp > 0 && existingQ > 0) {
-                      setEditingAsset({
-                        ...editingAsset,
-                        buyPrice: bpStr,
-                        investedAmount: (existingQ * numBp).toFixed(2),
-                        currentValue: cp > 0 ? (existingQ * cp).toFixed(2) : editingAsset.currentValue,
-                      });
-                    } else {
-                      setEditingAsset({
-                        ...editingAsset,
-                        buyPrice: bpStr,
-                      });
-                    }
-                  }}
-                  placeholder="e.g. 314.01"
-                />
-              </label>
-
-              <label>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>Market Price ({editingAsset.currency === "USD" ? "$" : "₹"})</span>
-                  <span style={{ fontSize: "9.5px", color: "var(--foreground-muted)" }}>
-                    🔒 Live CMP
-                  </span>
-                </div>
-                <div className="modal-price-field-wrap">
-                  <input
-                    type="number"
-                    min="0.0001"
-                    step="any"
-                    value={editingAsset.currentPrice}
-                    readOnly
-                    disabled
-                    style={{
-                      background: "rgba(0, 0, 0, 0.04)",
-                      color: "var(--foreground)",
-                      cursor: "not-allowed",
-                      paddingRight: isFetchingEditLivePrice ? "170px" : undefined,
-                    }}
-                    placeholder="Live quote auto-fills"
-                  />
-                  {isFetchingEditLivePrice && (
-                    <span className="modal-price-loader-badge">
-                      <IosMiniSpinner />
-                      <span>Updating real-time price…</span>
-                    </span>
-                  )}
-                </div>
-              </label>
-
-              <label>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span>Valuation ({editingAsset.currency === "USD" ? "$" : "₹"})</span>
-                  <span style={{ fontSize: "9.5px", color: "var(--foreground-muted)" }}>
-                    🔒 Units × CMP
-                  </span>
-                </div>
-                <div className="modal-price-field-wrap">
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="any"
-                    value={
-                      (Number(editingAsset.quantity) || computedEditHoldings) > 0 && Number(editingAsset.currentPrice || editingAsset.buyPrice) > 0
-                        ? ((Number(editingAsset.quantity) || computedEditHoldings) * Number(editingAsset.currentPrice || editingAsset.buyPrice)).toFixed(2)
-                        : editingAsset.currentValue
-                    }
-                    readOnly
-                    disabled
-                    style={{
-                      background: "rgba(0, 0, 0, 0.04)",
-                      color: "var(--foreground)",
-                      cursor: "not-allowed",
-                      paddingRight: isFetchingEditLivePrice ? "132px" : undefined,
-                    }}
-                    placeholder="0.00"
-                  />
-                  {isFetchingEditLivePrice && (
-                    <span className="modal-price-loader-badge">
-                      <IosMiniSpinner />
-                      <span>Refreshing total…</span>
-                    </span>
-                  )}
-                </div>
-              </label>
-            </div>
-
-            {((Number(editingAsset.quantity) || computedEditHoldings) > 0) && (
-              <div className="holdings-preview-banner">
-                <Sparkles
-                  size={14}
-                  style={{ color: "var(--apple-blue)", flexShrink: 0 }}
-                />
-                <span>
-                  Holdings: <strong>{(Number(editingAsset.quantity) || computedEditHoldings).toFixed((Number(editingAsset.quantity) || computedEditHoldings) % 1 === 0 ? 0 : 4)} units</strong>
-                  <span style={{ opacity: 0.85, marginLeft: "8px", fontSize: "11px" }}>
-                    • Exact Live Valuation: {editingAsset.currency === "USD" ? "$" : "₹"}
-                    {((Number(editingAsset.quantity) || computedEditHoldings) * (Number(editingAsset.currentPrice) || Number(editingAsset.buyPrice) || 0)).toFixed(2)}
-                  </span>
-                </span>
-              </div>
-            )}
-          </>
-        )}
+          {(isEditCustomBroker ||
+            (editingAsset.brokerApp &&
+              !getQuickBrokerOptions(editingAsset.category).includes(editingAsset.brokerApp))) && (
+            <input
+              style={{ marginTop: "4px" }}
+              required
+              value={editingAsset.brokerApp || ""}
+              onChange={(e) => setEditingAsset({ ...editingAsset, brokerApp: e.target.value })}
+              placeholder="Broker name"
+            />
+          )}
         </>
         )}
 

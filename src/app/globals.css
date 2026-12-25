@@ -87,6 +87,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
@@ -3424,11 +3425,11 @@ select:focus {
 /* RESPONSIVE BREAKPOINTS */
 @media (max-width: 640px) {
   .investment-modal {
-    width: 100vw !important;
-    max-width: 100vw !important;
+    width: 100% !important;
+    max-width: 100% !important;
     max-height: 92dvh !important;
     border-radius: 22px 22px 0 0 !important;
-    padding: 16px 16px 20px !important;
+    padding: 18px 18px max(20px, env(safe-area-inset-bottom)) !important;
     gap: 12px !important;
     margin: auto 0 0 0 !important;
   }
@@ -3860,6 +3861,44 @@ select:focus {
   .apple-trending-section {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Real-Device Mobile Browser Safeguards (iOS Safari & Android Chrome)
+   ========================================================================== */
+.ed-hero-left,
+.ed-hero-right,
+.alloc-showcase-ring-col,
+.alloc-showcase-list-col,
+.fdrd-section-block {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (hover: none), (max-width: 1024px) {
+  body {
+    background-attachment: scroll !important;
+  }
+}
+
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .apple-portfolio-app {
+    min-height: 100dvh !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .ed-stock-popup {
+    border-radius: 22px 22px 0 0 !important;
+    padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
   }
 }
 
@@ -5443,6 +5482,7 @@ select:focus {
 .apple-auth-canvas {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8062,11 +8102,11 @@ select:focus {
 
 @media (max-width: 640px) {
   .modal-overlay {
-    padding: 10px 8px !important;
-    align-items: center !important;
+    padding: max(12px, env(safe-area-inset-top)) 0 0 0 !important;
+    align-items: flex-end !important;
     justify-content: center !important;
     overflow-x: hidden !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
   }
 
   .stock-detail-modal,
@@ -8074,7 +8114,7 @@ select:focus {
     width: 100% !important;
     max-width: 100% !important;
     max-height: 92dvh !important;
-    padding: 18px 18px 20px !important;
+    padding: 18px 18px max(20px, env(safe-area-inset-bottom)) !important;
     border-radius: 22px 22px 0 0 !important;
     margin: auto 0 0 0 !important;
     gap: 12px !important;
@@ -8083,6 +8123,11 @@ select:focus {
     box-sizing: border-box !important;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
+  }
+
+  .ed-form-out {
+    margin: 0 -18px !important;
+    padding: 18px !important;
   }
 
   .add-asset-type-selector {
@@ -16584,8 +16629,14 @@ html[data-theme="dark"] .tide-acts button:hover {
 }
 
 @media (max-width: 350px) {
-  .lg-dock {
-    zoom: 0.9;
+  .lg-dock-tab {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+
+  .lg-dock-add {
+    width: 42px;
+    height: 42px;
   }
 }
 
@@ -16781,5 +16832,43 @@ button:active {
   .flash-pulse {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Real-Device Mobile Browser Safeguards (iOS Safari & Android Chrome)
+   ========================================================================== */
+.ed-hero-left,
+.ed-hero-right,
+.alloc-showcase-ring-col,
+.alloc-showcase-list-col,
+.fdrd-section-block {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (hover: none), (max-width: 1024px) {
+  body {
+    background-attachment: scroll !important;
+  }
+}
+
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .apple-portfolio-app {
+    min-height: 100dvh !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .ed-stock-popup {
+    border-radius: 22px 22px 0 0 !important;
+    padding-bottom: max(20px, env(safe-area-inset-bottom)) !important;
   }
 }
