@@ -16400,6 +16400,17 @@ html[data-theme="dark"] .tide-acts button:hover {
 /* ==========================================================================
    MyWealth Launch Screen
    ========================================================================== */
+html.launch-pending,
+html.launch-pending body {
+  background: #062a24 !important;
+}
+
+html.launch-pending .apple-island-header,
+html.launch-pending .apple-route-stage,
+html.launch-pending .lg-dock-wrap {
+  opacity: 0 !important;
+}
+
 #mywealth-launch {
   position: fixed;
   inset: 0;

@@ -41,11 +41,15 @@ export function LaunchScreen() {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
-    if (pathname === "/login") return;
+    if (pathname === "/login") {
+      document.documentElement.classList.remove("launch-pending");
+      return;
+    }
     if (!currentUserId) return;
 
     try {
       if (sessionStorage.getItem("mywealth_launched") === "1") {
+        document.documentElement.classList.remove("launch-pending");
         return;
       }
       sessionStorage.setItem("mywealth_launched", "1");
@@ -58,9 +62,14 @@ export function LaunchScreen() {
     setIsDone(false);
 
     let rafId = 0;
+    let clearPendingRaf = 0;
     let doneTimer = 0;
     let unmountTimer = 0;
     const t0 = performance.now();
+
+    clearPendingRaf = requestAnimationFrame(() => {
+      document.documentElement.classList.remove("launch-pending");
+    });
 
     const tick = (t: number) => {
       const p = Math.min(Math.max((t - t0) / 3400, 0), 1);
@@ -83,6 +92,7 @@ export function LaunchScreen() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(clearPendingRaf);
       clearTimeout(doneTimer);
       clearTimeout(unmountTimer);
     };

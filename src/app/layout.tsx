@@ -34,11 +34,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-        <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
+        <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} antialiased`} suppressHydrationWarning>
           <head>
             <script
               dangerouslySetInnerHTML={{
-                __html: `(function(){try{var t=localStorage.getItem('mywealth_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.documentElement.classList.add('dark');}else{document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.remove('dark');}}catch(e){}})();`,
+                __html: `(function(){try{var t=localStorage.getItem('mywealth_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.documentElement.classList.add('dark');}else{document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.remove('dark');}if(location.pathname!=='/login'&&!sessionStorage.getItem('mywealth_launched')&&localStorage.getItem('mywealth_current_user')){document.documentElement.classList.add('launch-pending');}}catch(e){}})();`,
               }}
             />
           </head>

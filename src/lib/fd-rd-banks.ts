@@ -8,6 +8,13 @@ export interface BankRateSlab {
   rdRate: number; // % p.a. regular
 }
 
+export interface BankSpecialScheme {
+  id: string;
+  name: string;
+  days: number;
+  fdRate: number;
+}
+
 export interface TopBankInfo {
   id: string;
   name: string;
@@ -17,6 +24,7 @@ export interface TopBankInfo {
   seniorBonus: number; // extra % p.a. for senior citizens
   defaultCompounding: CompoundingFrequency;
   slabs: BankRateSlab[];
+  schemes?: BankSpecialScheme[];
   highlightRate: number; // best regular rate for quick display
 }
 
@@ -29,7 +37,11 @@ export const TOP_BANKS: TopBankInfo[] = [
     badgeColor: "#1D4ED8",
     seniorBonus: 0.5,
     defaultCompounding: "quarterly",
-    highlightRate: 7.0,
+    highlightRate: 7.25,
+    schemes: [
+      { id: "sbi-400", name: "Amrit Kalash (400 Days)", days: 400, fdRate: 7.1 },
+      { id: "sbi-444", name: "Amrit Vrishti (444 Days)", days: 444, fdRate: 7.25 },
+    ],
     slabs: [
       { minMonths: 1, maxMonths: 6, fdRate: 5.5, rdRate: 5.5 },
       { minMonths: 7, maxMonths: 11, fdRate: 6.25, rdRate: 6.25 },
@@ -197,6 +209,26 @@ export const TOP_BANKS: TopBankInfo[] = [
     ],
   },
   {
+    id: "kvb",
+    name: "Karur Vysya Bank (KVB)",
+    shortName: "KVB",
+    type: "Private Bank",
+    badgeColor: "#047857",
+    seniorBonus: 0.5,
+    defaultCompounding: "quarterly",
+    highlightRate: 7.5,
+    schemes: [
+      { id: "kvb-samriddhi-400", name: "Samriddhi (400 Days)", days: 400, fdRate: 7.5 },
+    ],
+    slabs: [
+      { minMonths: 1, maxMonths: 6, fdRate: 6.0, rdRate: 6.0 },
+      { minMonths: 7, maxMonths: 11, fdRate: 6.5, rdRate: 6.5 },
+      { minMonths: 12, maxMonths: 17, fdRate: 7.0, rdRate: 7.0 },
+      { minMonths: 18, maxMonths: 35, fdRate: 7.25, rdRate: 7.1 },
+      { minMonths: 36, maxMonths: 120, fdRate: 6.75, rdRate: 6.75 },
+    ],
+  },
+  {
     id: "bajaj",
     name: "Bajaj Finance",
     shortName: "Bajaj Fin",
@@ -274,6 +306,17 @@ function getCompoundingPeriodsPerYear(comp: CompoundingFrequency): number {
   return 4;
 }
 
+export function addDaysToDateStr(startDateStr: string, days: number): string {
+  const base = startDateStr ? new Date(`${startDateStr}T00:00:00`) : new Date();
+  if (Number.isNaN(base.getTime())) return "";
+  const d = new Date(base);
+  d.setDate(d.getDate() + days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export function addMonthsToDateStr(startDateStr: string, months: number): string {
   const base = startDateStr ? new Date(`${startDateStr}T00:00:00`) : new Date();
   if (Number.isNaN(base.getTime())) return "";
@@ -305,6 +348,7 @@ export function calculateFdRdReturns(params: {
   amount: number; // Lump sum principal for FD; monthly installment for RD
   annualRatePct: number;
   tenureMonths: number;
+  tenureDays?: number;
   startDate?: string;
   compounding?: CompoundingFrequency;
   customMaturity?: number;
@@ -314,26 +358,29 @@ export function calculateFdRdReturns(params: {
     amount,
     annualRatePct,
     tenureMonths,
+    tenureDays,
     startDate,
     compounding = "quarterly",
     customMaturity,
   } = params;
 
   const safeAmount = Math.max(0, Number(amount) || 0);
+  const hasDays = depositType === "FD" && Number(tenureDays) > 0;
+  const safeDays = hasDays ? Math.max(1, Math.round(Number(tenureDays))) : 0;
   const safeMonths = Math.max(1, Math.round(Number(tenureMonths) || 12));
   const r = Math.max(0, Number(annualRatePct) || 0) / 100;
   const n = getCompoundingPeriodsPerYear(compounding);
 
   if (!startDate) {
-    const tTotal = safeMonths / 12;
+    const tTotal = hasDays ? safeDays / 365 : safeMonths / 12;
+    const isSimple = hasDays ? safeDays <= 180 : safeMonths <= 6;
     const totalPrincipalMaturity = depositType === "FD" ? safeAmount : safeAmount * safeMonths;
     let maturityValue = 0;
     if (depositType === "FD") {
-      // Indian banks pay simple interest for FDs <= 6 months, quarterly/periodic compound for > 6 months
-      maturityValue =
-        safeMonths <= 6
-          ? safeAmount * (1 + r * tTotal)
-          : safeAmount * Math.pow(1 + r / n, n * tTotal);
+      // Indian banks pay simple interest for FDs <= 6 months / 180 days, quarterly/periodic compound for longer
+      maturityValue = isSimple
+        ? safeAmount * (1 + r * tTotal)
+        : safeAmount * Math.pow(1 + r / n, n * tTotal);
     } else {
       for (let k = 1; k <= safeMonths; k++) {
         maturityValue += safeAmount * Math.pow(1 + r / n, n * ((safeMonths - k + 1) / 12));
@@ -370,11 +417,13 @@ export function calculateFdRdReturns(params: {
   const startStr = `${validStart.getFullYear()}-${String(validStart.getMonth() + 1).padStart(2, "0")}-${String(
     validStart.getDate()
   ).padStart(2, "0")}`;
-  const maturityDate = addMonthsToDateStr(startStr, safeMonths);
+  const maturityDate = hasDays
+    ? addDaysToDateStr(startStr, safeDays)
+    : addMonthsToDateStr(startStr, safeMonths);
 
   const elapsedMs = Math.max(0, today.getTime() - validStart.getTime());
   const elapsedDays = elapsedMs / (1000 * 60 * 60 * 24);
-  const totalDays = Math.max(1, (safeMonths / 12) * 365);
+  const totalDays = hasDays ? Math.max(1, safeDays) : Math.max(1, (safeMonths / 12) * 365);
   const clampedElapsedDays = Math.min(totalDays, elapsedDays);
 
   const rawElapsedMonths =
@@ -385,17 +434,16 @@ export function calculateFdRdReturns(params: {
   const progressPct = Math.min(100, Math.max(0, Number(((clampedElapsedDays / totalDays) * 100).toFixed(1))));
 
   if (depositType === "FD") {
-    const tTotal = safeMonths / 12;
+    const tTotal = hasDays ? safeDays / 365 : safeMonths / 12;
     const tElapsed = clampedElapsedDays / 365;
-    // Indian banks pay simple interest for FDs <= 6 months
-    const maturityValue =
-      safeMonths <= 6
-        ? safeAmount * (1 + r * tTotal)
-        : safeAmount * Math.pow(1 + r / n, n * tTotal);
-    const accruedValue =
-      safeMonths <= 6
-        ? safeAmount * (1 + r * tElapsed)
-        : safeAmount * Math.pow(1 + r / n, n * tElapsed);
+    const isSimple = hasDays ? safeDays <= 180 : safeMonths <= 6;
+    // Indian banks pay simple interest for FDs <= 6 months / 180 days
+    const maturityValue = isSimple
+      ? safeAmount * (1 + r * tTotal)
+      : safeAmount * Math.pow(1 + r / n, n * tTotal);
+    const accruedValue = isSimple
+      ? safeAmount * (1 + r * tElapsed)
+      : safeAmount * Math.pow(1 + r / n, n * tElapsed);
     const roundedMaturity =
       customMaturity && customMaturity > 0 ? customMaturity : Math.ceil(maturityValue);
     const maturityInterest = Math.max(0, roundedMaturity - safeAmount);
@@ -464,6 +512,8 @@ export interface FdRdMeta {
   depositType: DepositType;
   rate: number;
   tenureMonths: number;
+  tenureDays?: number;
+  schemeName?: string;
   isSenior: boolean;
   compounding: CompoundingFrequency;
   customMaturity?: number;
@@ -471,7 +521,13 @@ export interface FdRdMeta {
 
 export function encodeFdRdMeta(meta: FdRdMeta): string {
   const t = meta.depositType === "RD" ? "rd" : "fd";
-  const base = `${t}|rate=${meta.rate}|tenure=${meta.tenureMonths}|senior=${meta.isSenior ? 1 : 0}|comp=${meta.compounding}`;
+  let base = `${t}|rate=${meta.rate}|tenure=${meta.tenureMonths}|senior=${meta.isSenior ? 1 : 0}|comp=${meta.compounding}`;
+  if (meta.tenureDays && meta.tenureDays > 0) {
+    base += `|days=${Math.round(meta.tenureDays)}`;
+  }
+  if (meta.schemeName && meta.schemeName.trim()) {
+    base += `|scheme=${meta.schemeName.trim().replace(/[|=]/g, "")}`;
+  }
   return meta.customMaturity && meta.customMaturity > 0
     ? `${base}|maturity=${meta.customMaturity}`
     : base;
@@ -496,6 +552,8 @@ export function parseFdRdMeta(
     parts[0]?.toLowerCase() === "rd" ? "RD" : parts[0]?.toLowerCase() === "fd" ? "FD" : defaultType;
   let rate = 7.0;
   let tenureMonths = 12;
+  let tenureDays: number | undefined;
+  let schemeName: string | undefined;
   let isSenior = false;
   let compounding: CompoundingFrequency = "quarterly";
   let customMaturity: number | undefined;
@@ -504,6 +562,8 @@ export function parseFdRdMeta(
     const [k, v] = p.split("=");
     if (k === "rate" && Number.isFinite(Number(v))) rate = Number(v);
     if (k === "tenure" && Number.isFinite(Number(v))) tenureMonths = Math.max(1, Number(v));
+    if (k === "days" && Number.isFinite(Number(v)) && Number(v) > 0) tenureDays = Math.round(Number(v));
+    if (k === "scheme" && v) schemeName = v;
     if (k === "senior") isSenior = v === "1" || v === "true";
     if (k === "comp" && (v === "quarterly" || v === "monthly" || v === "yearly")) {
       compounding = v;
@@ -513,5 +573,5 @@ export function parseFdRdMeta(
     }
   }
 
-  return { depositType, rate, tenureMonths, isSenior, compounding, customMaturity };
+  return { depositType, rate, tenureMonths, tenureDays, schemeName, isSenior, compounding, customMaturity };
 }

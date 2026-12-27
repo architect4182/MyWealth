@@ -14,7 +14,6 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { PortfolioModals } from "@/components/Modals";
 import { HoldingsTableAndCards } from "@/components/HoldingsTableAndCards";
-import { TrendingSection } from "@/components/TrendingSection";
 import { WebGLWaveCanvas } from "@/components/WebGLWaveCanvas";
 import { Footer } from "@/components/Footer";
 
@@ -191,8 +190,6 @@ export default function MutualFundsPage() {
             defaultAddCategory="Mutual Funds"
           />
 
-          {/* TOP TRENDING MUTUAL FUNDS (TOP 10 LIVE SCHEMES) */}
-          <TrendingSection type="mf" />
         </section>
       </div>
 

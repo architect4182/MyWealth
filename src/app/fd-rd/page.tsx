@@ -122,6 +122,7 @@ export default function FdRdPage() {
         amount,
         annualRatePct: meta.rate,
         tenureMonths: meta.tenureMonths,
+        tenureDays: meta.tenureDays,
         startDate,
         compounding: meta.compounding,
         customMaturity: meta.customMaturity,
@@ -140,6 +141,8 @@ export default function FdRdPage() {
 
   const totals = useMemo(() => {
     let deposited = 0;
+    let fdDeposited = 0;
+    let rdDeposited = 0;
     let accrued = 0;
     let maturity = 0;
     let weightedRateSum = 0;
@@ -153,8 +156,13 @@ export default function FdRdPage() {
       accrued += acc;
       maturity += item.calc.maturityValue || acc;
       weightedRateSum += item.meta.rate * dep;
-      if (item.meta.depositType === "RD") rdCount += 1;
-      else fdCount += 1;
+      if (item.meta.depositType === "RD") {
+        rdCount += 1;
+        rdDeposited += dep;
+      } else {
+        fdCount += 1;
+        fdDeposited += dep;
+      }
     }
 
     const interest = accrued - deposited;
@@ -163,6 +171,8 @@ export default function FdRdPage() {
 
     return {
       deposited,
+      fdDeposited,
+      rdDeposited,
       accrued,
       maturity,
       interest,
@@ -227,6 +237,11 @@ export default function FdRdPage() {
             const interestPct =
               calc.depositedSoFar > 0 ? (calc.accruedInterest / calc.depositedSoFar) * 100 : 0;
             const waterHeight = Math.max(6, Math.min(100, Math.abs(interestPct)));
+            const tenureLabel = meta.tenureDays
+              ? `${meta.tenureDays}d`
+              : meta.tenureMonths >= 12 && meta.tenureMonths % 12 === 0
+                ? `${meta.tenureMonths / 12}Y`
+                : `${meta.tenureMonths}M`;
 
             return (
               <article
@@ -255,7 +270,12 @@ export default function FdRdPage() {
                   <div className="tide-ident">
                     <b title={asset.name}>{asset.name}</b>
                     <span className="tide-mute">
-                      Started {formatNiceDate(startDate)} · {meta.compounding}
+                      Started {formatNiceDate(startDate)} ·{" "}
+                      {meta.depositType === "RD"
+                        ? `${calc.elapsedMonths}/${meta.tenureMonths} installments`
+                        : meta.tenureDays
+                          ? `${meta.tenureDays} days`
+                          : meta.compounding}
                     </span>
                   </div>
                   <span className="tide-pill">+{interestPct.toFixed(2)}%</span>
@@ -266,11 +286,17 @@ export default function FdRdPage() {
 
                 <div className="tide-trio">
                   <div>
-                    <span className="tide-mute">{principalLabel}</span>
+                    <span className="tide-mute">
+                      {meta.depositType === "RD"
+                        ? `Deposited (${calc.elapsedMonths}/${meta.tenureMonths})`
+                        : principalLabel}
+                    </span>
                     <b>{money(calc.depositedSoFar)}</b>
                   </div>
                   <div>
-                    <span className="tide-mute">Maturity ({formatNiceDate(calc.maturityDate)})</span>
+                    <span className="tide-mute">
+                      Maturity · {tenureLabel} ({formatNiceDate(calc.maturityDate)})
+                    </span>
                     <b>{money(calc.maturityValue)}</b>
                   </div>
                   <div>
@@ -364,7 +390,11 @@ export default function FdRdPage() {
 
                 <div>
                   <label>Tenure</label>
-                  {meta.tenureMonths} mo ({calc.progressPct}%)
+                  {meta.depositType === "RD"
+                    ? `${calc.elapsedMonths}/${meta.tenureMonths} installments (${calc.progressPct}%)`
+                    : meta.tenureDays
+                      ? `${meta.tenureDays} days (${calc.progressPct}%)`
+                      : `${meta.tenureMonths} mo (${calc.progressPct}%)`}
                 </div>
 
                 <div>
@@ -480,8 +510,12 @@ export default function FdRdPage() {
             <div className="ed-hero-right">
               <div className="ed-hero-stats">
                 <div>
-                  <span>Deposited</span>
-                  <b>{money(totals.deposited)}</b>
+                  <span>FD Deposited</span>
+                  <b>{money(totals.fdDeposited)}</b>
+                </div>
+                <div>
+                  <span>RD Deposited</span>
+                  <b>{money(totals.rdDeposited)}</b>
                 </div>
                 <div>
                   <span>Maturity</span>

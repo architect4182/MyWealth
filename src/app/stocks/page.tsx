@@ -13,9 +13,13 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { DynamicIsland } from "@/components/DynamicIsland";
 import { PortfolioModals } from "@/components/Modals";
 import { HoldingsTableAndCards } from "@/components/HoldingsTableAndCards";
-import { TrendingSection } from "@/components/TrendingSection";
 import { WebGLWaveCanvas } from "@/components/WebGLWaveCanvas";
-import { getStockTicker } from "@/components/Logos";
+import { useResolvedStockTicker } from "@/components/Logos";
+
+function ResolvedTicker({ name, category }: { name: string; category: string }) {
+  const ticker = useResolvedStockTicker(name, category);
+  return <>{ticker}</>;
+}
 import { Footer } from "@/components/Footer";
 
 export default function StocksPage() {
@@ -68,9 +72,14 @@ export default function StocksPage() {
           : a.quantity * a.buyPrice;
       const val = a.quantity * a.currentPrice;
       const pct = inv > 0 ? ((val - inv) / inv) * 100 : 0;
-      return { ticker: getStockTicker(a.name, a.category), pct };
+      return { asset: a, pct };
     });
     scored.sort((a, b) => b.pct - a.pct);
+    if (scored.length === 1) {
+      return scored[0].pct >= 0
+        ? { best: scored[0], weakest: null }
+        : { best: null, weakest: scored[0] };
+    }
     return { best: scored[0], weakest: scored[scored.length - 1] };
   }, [equities]);
 
@@ -127,38 +136,36 @@ export default function StocksPage() {
                   <span>Invested</span>
                   <b>{money(stocksInvested)}</b>
                 </div>
-                <div>
-                  <span>Best</span>
-                  <b>
-                    {bestAndWeakest.best ? (
-                      <>
-                        {bestAndWeakest.best.ticker}{" "}
-                        <em className={bestAndWeakest.best.pct < 0 ? "down" : "up"}>
-                          {bestAndWeakest.best.pct < 0 ? "−" : "+"}
-                          {Math.abs(bestAndWeakest.best.pct).toFixed(1)}%
-                        </em>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </b>
-                </div>
-                <div>
-                  <span>Weakest</span>
-                  <b>
-                    {bestAndWeakest.weakest ? (
-                      <>
-                        {bestAndWeakest.weakest.ticker}{" "}
-                        <em className={bestAndWeakest.weakest.pct < 0 ? "down" : "up"}>
-                          {bestAndWeakest.weakest.pct < 0 ? "−" : "+"}
-                          {Math.abs(bestAndWeakest.weakest.pct).toFixed(1)}%
-                        </em>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </b>
-                </div>
+                {bestAndWeakest.best && (
+                  <div>
+                    <span>Best</span>
+                    <b>
+                      <ResolvedTicker
+                        name={bestAndWeakest.best.asset.name}
+                        category={bestAndWeakest.best.asset.category}
+                      />{" "}
+                      <em className={bestAndWeakest.best.pct < 0 ? "down" : "up"}>
+                        {bestAndWeakest.best.pct < 0 ? "−" : "+"}
+                        {Math.abs(bestAndWeakest.best.pct).toFixed(1)}%
+                      </em>
+                    </b>
+                  </div>
+                )}
+                {bestAndWeakest.weakest && (
+                  <div>
+                    <span>Weakest</span>
+                    <b>
+                      <ResolvedTicker
+                        name={bestAndWeakest.weakest.asset.name}
+                        category={bestAndWeakest.weakest.asset.category}
+                      />{" "}
+                      <em className={bestAndWeakest.weakest.pct < 0 ? "down" : "up"}>
+                        {bestAndWeakest.weakest.pct < 0 ? "−" : "+"}
+                        {Math.abs(bestAndWeakest.weakest.pct).toFixed(1)}%
+                      </em>
+                    </b>
+                  </div>
+                )}
                 <div>
                   <span>Holdings</span>
                   <b>{equities.length}</b>
@@ -192,8 +199,6 @@ export default function StocksPage() {
             }
           />
 
-          {/* TRENDING STOCKS TODAY (TOP 10 LIVE MOVERS) */}
-          <TrendingSection type="stocks" />
         </section>
       </div>
 

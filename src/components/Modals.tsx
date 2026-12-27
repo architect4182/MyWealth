@@ -83,6 +83,9 @@ export function AddAssetModal() {
   const [fdDepositType, setFdDepositType] = useState<DepositType>("FD");
   const [fdBank, setFdBank] = useState<string>(TOP_BANKS[1].name);
   const [fdTenureMonths, setFdTenureMonths] = useState<number>(12);
+  const [fdUseCustomDays, setFdUseCustomDays] = useState<boolean>(false);
+  const [fdTenureDays, setFdTenureDays] = useState<string>("");
+  const [fdSchemeName, setFdSchemeName] = useState<string>("");
   const [fdRate, setFdRate] = useState<string>("");
   const [fdSenior, setFdSenior] = useState<boolean>(false);
   const [fdCompounding, setFdCompounding] = useState<CompoundingFrequency>("quarterly");
@@ -480,12 +483,17 @@ export function AddAssetModal() {
       }
       const autoRate = getBankInterestRate(fdBank, fdDepositType, fdTenureMonths, fdSenior);
       const rate = fdRate.trim() !== "" && Number(fdRate) > 0 ? Number(fdRate) : autoRate;
+      const parsedDays =
+        fdDepositType === "FD" && fdUseCustomDays && Number(fdTenureDays) > 0
+          ? Math.round(Number(fdTenureDays))
+          : undefined;
       const parsedCustomMat = fdCustomMaturity.trim() !== "" && Number(fdCustomMaturity) > 0 ? Number(fdCustomMaturity) : undefined;
       const calc = calculateFdRdReturns({
         depositType: fdDepositType,
         amount: amt,
         annualRatePct: rate,
         tenureMonths: fdTenureMonths,
+        tenureDays: parsedDays,
         startDate: fdStartDate,
         compounding: fdCompounding,
         customMaturity: parsedCustomMat,
@@ -493,7 +501,10 @@ export function AddAssetModal() {
       const bankObj = findBankByName(fdBank);
       const shortBank = bankObj?.shortName || fdBank;
       const depositName =
-        trimmedName || `${shortBank} ${fdDepositType === "FD" ? "Fixed Deposit" : "Recurring Deposit"}`;
+        trimmedName ||
+        (fdSchemeName
+          ? `${shortBank} ${fdSchemeName}`
+          : `${shortBank} ${fdDepositType === "FD" ? "Fixed Deposit" : "Recurring Deposit"}`);
 
       setIsSubmitting(true);
       setModal(false);
@@ -517,6 +528,8 @@ export function AddAssetModal() {
             depositType: fdDepositType,
             rate,
             tenureMonths: fdTenureMonths,
+            tenureDays: parsedDays,
+            schemeName: fdSchemeName || undefined,
             isSenior: fdSenior,
             compounding: fdCompounding,
             customMaturity: parsedCustomMat,
@@ -673,11 +686,16 @@ export function AddAssetModal() {
               fdCustomMaturity.trim() !== "" && Number(fdCustomMaturity) > 0
                 ? Number(fdCustomMaturity)
                 : undefined;
+            const parsedDays =
+              fdDepositType === "FD" && fdUseCustomDays && Number(fdTenureDays) > 0
+                ? Math.round(Number(fdTenureDays))
+                : undefined;
             const preview = calculateFdRdReturns({
               depositType: fdDepositType,
               amount: Number(fdAmount) || 0,
               annualRatePct: rate,
               tenureMonths: fdTenureMonths,
+              tenureDays: parsedDays,
               startDate: fdStartDate,
               compounding: fdCompounding,
               customMaturity: parsedCustomMat,
@@ -746,7 +764,12 @@ export function AddAssetModal() {
               <button
                 type="button"
                 className={fdDepositType === "RD" ? "active" : ""}
-                onClick={() => setFdDepositType("RD")}
+                onClick={() => {
+                  setFdDepositType("RD");
+                  setFdUseCustomDays(false);
+                  setFdTenureDays("");
+                  setFdSchemeName("");
+                }}
               >
                 Recurring deposit
               </button>
@@ -760,6 +783,9 @@ export function AddAssetModal() {
                   onChange={(e) => {
                     setFdBank(e.target.value);
                     setFdRate("");
+                    setFdSchemeName("");
+                    setFdUseCustomDays(false);
+                    setFdTenureDays("");
                     const bank = findBankByName(e.target.value);
                     if (bank) setFdCompounding(bank.defaultCompounding);
                   }}
@@ -825,13 +851,88 @@ export function AddAssetModal() {
                 <button
                   key={p.months}
                   type="button"
-                  className={fdTenureMonths === p.months ? "active" : ""}
-                  onClick={() => setFdTenureMonths(p.months)}
+                  className={!fdUseCustomDays && fdTenureMonths === p.months ? "active" : ""}
+                  onClick={() => {
+                    setFdUseCustomDays(false);
+                    setFdTenureDays("");
+                    setFdSchemeName("");
+                    setFdTenureMonths(p.months);
+                  }}
                 >
                   {p.label}
                 </button>
               ))}
+              {fdDepositType === "FD" && (
+                <button
+                  type="button"
+                  className={fdUseCustomDays ? "active" : ""}
+                  onClick={() => {
+                    setFdUseCustomDays(true);
+                    if (!fdTenureDays) setFdTenureDays("400");
+                  }}
+                >
+                  Days
+                </button>
+              )}
             </div>
+
+            {fdDepositType === "FD" && ((findBankByName(fdBank)?.schemes?.length ?? 0) > 0 || fdUseCustomDays) && (
+              <div className="form-row">
+                {(findBankByName(fdBank)?.schemes?.length ?? 0) > 0 && (
+                  <label>
+                    <span>Bank scheme (optional)</span>
+                    <select
+                      value={fdSchemeName}
+                      onChange={(e) => {
+                        const schemeName = e.target.value;
+                        const bankObj = findBankByName(fdBank);
+                        const scheme = bankObj?.schemes?.find((s) => s.name === schemeName);
+                        if (scheme) {
+                          setFdSchemeName(scheme.name);
+                          setFdUseCustomDays(true);
+                          setFdTenureDays(String(scheme.days));
+                          setFdRate(
+                            String(
+                              Number((scheme.fdRate + (fdSenior ? (bankObj?.seniorBonus ?? 0.5) : 0)).toFixed(2))
+                            )
+                          );
+                        } else {
+                          setFdSchemeName("");
+                          setFdUseCustomDays(false);
+                          setFdTenureDays("");
+                          setFdRate("");
+                        }
+                      }}
+                    >
+                      <option value="">Standard tenure</option>
+                      {findBankByName(fdBank)?.schemes?.map((s) => (
+                        <option key={s.id} value={s.name}>
+                          {s.name} · {s.fdRate}%
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                {fdUseCustomDays && (
+                  <label>
+                    <span>Tenure (days)</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="3650"
+                      step="1"
+                      value={fdTenureDays}
+                      onChange={(e) => {
+                        setFdTenureDays(e.target.value);
+                        setFdSchemeName("");
+                      }}
+                      placeholder="e.g. 400"
+                    />
+                  </label>
+                )}
+              </div>
+            )}
 
             <div className="form-row">
               <label>
@@ -1639,6 +1740,7 @@ function EditAssetModalInner({
                 amount: Number(amtStr) || 0,
                 annualRatePct: meta.rate,
                 tenureMonths: meta.tenureMonths,
+                tenureDays: meta.tenureDays,
                 startDate,
                 compounding: meta.compounding,
                 customMaturity: meta.customMaturity,
@@ -1799,7 +1901,7 @@ function EditAssetModalInner({
                     <button
                       key={p.months}
                       type="button"
-                      className={meta.tenureMonths === p.months ? "active" : ""}
+                      className={!(meta.tenureDays && meta.tenureDays > 0) && meta.tenureMonths === p.months ? "active" : ""}
                       onClick={() => {
                         const nextRate = getBankInterestRate(
                           bankName,
@@ -1807,13 +1909,77 @@ function EditAssetModalInner({
                           p.months,
                           meta.isSenior
                         );
-                        updateMeta({ tenureMonths: p.months, rate: nextRate });
+                        updateMeta({ tenureMonths: p.months, tenureDays: undefined, schemeName: undefined, rate: nextRate });
                       }}
                     >
                       {p.label}
                     </button>
                   ))}
+                  {meta.depositType === "FD" && (
+                    <button
+                      type="button"
+                      className={meta.tenureDays && meta.tenureDays > 0 ? "active" : ""}
+                      onClick={() =>
+                        updateMeta({ tenureDays: meta.tenureDays && meta.tenureDays > 0 ? meta.tenureDays : 400 })
+                      }
+                    >
+                      Days
+                    </button>
+                  )}
                 </div>
+
+                {meta.depositType === "FD" && ((findBankByName(bankName)?.schemes?.length ?? 0) > 0 || (meta.tenureDays && meta.tenureDays > 0)) && (
+                  <div className="form-row">
+                    {(findBankByName(bankName)?.schemes?.length ?? 0) > 0 && (
+                      <label>
+                        <span>Bank scheme (optional)</span>
+                        <select
+                          value={meta.schemeName || ""}
+                          onChange={(e) => {
+                            const schemeName = e.target.value;
+                            const bankObj = findBankByName(bankName);
+                            const scheme = bankObj?.schemes?.find((s) => s.name === schemeName);
+                            if (scheme) {
+                              updateMeta({
+                                schemeName: scheme.name,
+                                tenureDays: scheme.days,
+                                rate: Number((scheme.fdRate + (meta.isSenior ? (bankObj?.seniorBonus ?? 0.5) : 0)).toFixed(2)),
+                              });
+                            } else {
+                              const nextRate = getBankInterestRate(bankName, meta.depositType, meta.tenureMonths, meta.isSenior);
+                              updateMeta({ schemeName: undefined, tenureDays: undefined, rate: nextRate });
+                            }
+                          }}
+                        >
+                          <option value="">Standard tenure</option>
+                          {findBankByName(bankName)?.schemes?.map((s) => (
+                            <option key={s.id} value={s.name}>
+                              {s.name} · {s.fdRate}%
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {meta.tenureDays && meta.tenureDays > 0 && (
+                      <label>
+                        <span>Tenure (days)</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="3650"
+                          step="1"
+                          value={String(meta.tenureDays)}
+                          onChange={(e) =>
+                            updateMeta({
+                              tenureDays: Math.max(1, Math.round(Number(e.target.value) || 1)),
+                              schemeName: undefined,
+                            })
+                          }
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
 
                 <div className="form-row">
                   <label>
