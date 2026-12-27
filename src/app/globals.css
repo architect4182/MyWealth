@@ -15988,17 +15988,25 @@ html[data-theme="dark"] .ed-pop-apps a:focus-visible {
   font-weight: 500 !important;
   color: #647570 !important;
   align-content: start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .investment-modal:not(.stock-detail-modal) input:not([type="checkbox"]):not([type="radio"]),
 .investment-modal:not(.stock-detail-modal) select {
   width: 100%;
-  padding: 11px 12px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 44px !important;
+  line-height: 1.4 !important;
+  padding: 10px 12px !important;
   border: 1px solid #e3eae8 !important;
   border-radius: 10px !important;
   background: #FFFFFF !important;
   color: #10231f !important;
   font-size: 14px !important;
+  box-sizing: border-box !important;
 }
 
 .investment-modal:not(.stock-detail-modal) .form-row {
