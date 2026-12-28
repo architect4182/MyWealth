@@ -11849,6 +11849,145 @@ tbody tr.flash-pulse td {
   font-size: 12px;
 }
 
+/* ==========================================================================
+   Eclipse Theme Toggle (Procedural Moon + Glowing Sun + Dusk Swirl)
+   ========================================================================== */
+.eclipse-dusk,
+.eclipse-swirl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.eclipse-dusk {
+  opacity: 0;
+  background: radial-gradient(circle at 60% 50%, #d9b7a4, #8d8496 40%, #5d6379);
+}
+
+.eclipse-toggle {
+  --ew: 64px;
+  --et: 2s cubic-bezier(0.65, 0, 0.25, 1);
+  position: relative;
+  width: var(--ew);
+  height: calc(var(--ew) * 0.467);
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  background: #fdf9f0;
+  box-shadow:
+    inset 1.5px 2px 4px rgba(95, 80, 55, 0.28),
+    inset -1px -1.5px 3px #ffffff,
+    0 0 8px rgba(255, 255, 255, 0.8);
+  transition: background var(--et), box-shadow var(--et);
+}
+
+.eclipse-toggle.is-dark {
+  background: #151518;
+  box-shadow:
+    inset 1.5px 2px 4px rgba(0, 0, 0, 0.65),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.06);
+}
+
+.eclipse-toggle:focus-visible {
+  outline: 2px solid #c9a44c;
+  outline-offset: 3px;
+}
+
+.eclipse-sun,
+.eclipse-moon {
+  position: absolute;
+  border-radius: 50%;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.eclipse-sun {
+  width: calc(var(--ew) * 0.394);
+  aspect-ratio: 1;
+  left: calc(var(--ew) * 0.575);
+  background: radial-gradient(circle, #fffef4 45%, #fffbd8 62%, #ffeb92 100%);
+  box-shadow:
+    0 0 4px 1px #fff1ae,
+    0 0 14px 3px rgba(255, 226, 140, 0.55);
+  transition: box-shadow var(--et), opacity var(--et);
+}
+
+.eclipse-toggle.is-dark .eclipse-sun {
+  box-shadow: 0 0 2px 0 #ffffff;
+  opacity: 0.5;
+}
+
+.eclipse-moon {
+  width: calc(var(--ew) * 0.418);
+  aspect-ratio: 1;
+  left: calc(var(--ew) * 0.024);
+  overflow: hidden;
+  box-shadow: 1.5px 2px 5px rgba(70, 60, 45, 0.35);
+  transition: left var(--et), box-shadow var(--et), scale 0.2s;
+}
+
+.eclipse-toggle.is-dark .eclipse-moon {
+  left: calc(var(--ew) * 0.558);
+  box-shadow:
+    0 0 1px 1px rgba(255, 255, 255, 0.75),
+    0 0 6px 1px rgba(255, 248, 225, 0.35),
+    0 0 14px 3px rgba(220, 225, 255, 0.16);
+}
+
+.eclipse-toggle:active .eclipse-moon {
+  scale: 0.96;
+}
+
+.eclipse-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-size: cover;
+  background-color: #c8c4bc;
+  transition: rotate var(--et), filter var(--et);
+}
+
+.eclipse-toggle.is-dark .eclipse-surface {
+  rotate: 55deg;
+  filter: brightness(0.17) saturate(0);
+}
+
+.eclipse-light-side {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 76% 32%, rgba(255, 252, 240, 0.75), transparent 48%),
+    linear-gradient(100deg, rgba(40, 38, 36, 0.42) 30%, transparent 68%);
+  box-shadow:
+    inset -2px -2px 5px rgba(0, 0, 0, 0.18),
+    inset 1px 1px 3px rgba(255, 255, 255, 0.3);
+  transition: opacity var(--et);
+}
+
+.eclipse-toggle.is-dark .eclipse-light-side {
+  opacity: 0.12;
+}
+
+@media (max-width: 768px) {
+  .eclipse-toggle {
+    --ew: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eclipse-toggle,
+  .eclipse-toggle * {
+    transition-duration: 0.01s !important;
+  }
+}
+
 /* Native iOS Theme Switch */
 .liquid-glass-theme-toggle {
   position: relative;
