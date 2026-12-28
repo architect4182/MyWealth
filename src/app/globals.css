@@ -11854,7 +11854,7 @@ tbody tr.flash-pulse td {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 76px;
+  width: 56px;
   height: 30px;
   border-radius: 9999px;
   cursor: pointer;
@@ -11911,15 +11911,15 @@ tbody tr.flash-pulse td {
 }
 
 .liquid-glass-theme-toggle.is-dark .liquid-glass-orb {
-  transform: translateX(46px);
-  background: #FFFFFF;
+  transform: translateX(26px);
+  background: #1c1c2e;
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.35),
-    0 1px 1px rgba(0, 0, 0, 0.2);
+    0 3px 8px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
 }
 
 .liquid-glass-theme-toggle.is-dark .liquid-glass-orb-icon {
-  color: #1C1C1E;
+  color: #f8fafc;
 }
 
 html[data-theme="dark"] .liquid-glass-theme-toggle {
@@ -11930,7 +11930,7 @@ html[data-theme="dark"] .liquid-glass-theme-toggle {
 
 @media (max-width: 768px) {
   .liquid-glass-theme-toggle {
-    width: 68px;
+    width: 52px;
     height: 28px;
   }
 
@@ -11940,19 +11940,7 @@ html[data-theme="dark"] .liquid-glass-theme-toggle {
   }
 
   .liquid-glass-theme-toggle.is-dark .liquid-glass-orb {
-    transform: translateX(40px);
-  }
-
-  .liquid-glass-track-label {
-    font-size: 10.5px;
-  }
-
-  .liquid-glass-theme-toggle.is-light .liquid-glass-track-label {
-    right: 9px;
-  }
-
-  .liquid-glass-theme-toggle.is-dark .liquid-glass-track-label {
-    left: 10px;
+    transform: translateX(24px);
   }
 }
 

@@ -75,14 +75,43 @@ function IosThemeToggle({
       aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       suppressHydrationWarning
     >
-      <span className="liquid-glass-track-label">
-        {isDark ? "Dark" : "Light"}
-      </span>
       <span className="liquid-glass-orb">
         {isDark ? (
-          <Moon size={13} strokeWidth={2.2} fill="currentColor" className="liquid-glass-orb-icon" />
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" className="liquid-glass-orb-icon">
+            <defs>
+              <linearGradient id="moonGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#f8fafc" />
+                <stop offset="100%" stopColor="#cbd5e1" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"
+              fill="url(#moonGrad)"
+            />
+            <circle cx="17.5" cy="5.5" r="1.1" fill="#fde68a" />
+            <circle cx="20" cy="9" r="0.7" fill="#fef3c7" />
+          </svg>
         ) : (
-          <Sun size={14} strokeWidth={2.3} className="liquid-glass-orb-icon" />
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" className="liquid-glass-orb-icon">
+            <defs>
+              <radialGradient id="sunGrad" cx="45%" cy="40%" r="60%">
+                <stop offset="0%" stopColor="#fde047" />
+                <stop offset="65%" stopColor="#f59e0b" />
+                <stop offset="100%" stopColor="#d97706" />
+              </radialGradient>
+            </defs>
+            <circle cx="12" cy="12" r="5" fill="url(#sunGrad)" />
+            <g stroke="#f59e0b" strokeWidth="2" strokeLinecap="round">
+              <line x1="12" y1="2.2" x2="12" y2="4.4" />
+              <line x1="12" y1="19.6" x2="12" y2="21.8" />
+              <line x1="2.2" y1="12" x2="4.4" y2="12" />
+              <line x1="19.6" y1="12" x2="21.8" y2="12" />
+              <line x1="5.1" y1="5.1" x2="6.6" y2="6.6" />
+              <line x1="17.4" y1="17.4" x2="18.9" y2="18.9" />
+              <line x1="5.1" y1="18.9" x2="6.6" y2="17.4" />
+              <line x1="17.4" y1="6.6" x2="18.9" y2="5.1" />
+            </g>
+          </svg>
         )}
       </span>
     </div>
