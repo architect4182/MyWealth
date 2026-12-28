@@ -2213,27 +2213,12 @@ function EditAssetModalInner({
                     min="0.01"
                     step="any"
                     value={editingAsset.investedAmount}
-                    onChange={(e) => {
-                      const invStr = e.target.value;
-                      const numInv = Number(invStr);
-                      const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
-                      const cp = Number(editingAsset.currentPrice);
-                      if (numInv > 0 && bp > 0) {
-                        const rawQ = numInv / bp;
-                        const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                        setEditingAsset({
-                          ...editingAsset,
-                          investedAmount: invStr,
-                          quantity: String(cleanQ),
-                          currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
-                        });
-                      } else {
-                        setEditingAsset({
-                          ...editingAsset,
-                          investedAmount: invStr,
-                        });
-                      }
-                    }}
+                    onChange={(e) =>
+                      setEditingAsset({
+                        ...editingAsset,
+                        investedAmount: e.target.value,
+                      })
+                    }
                   />
                 </label>
 
@@ -2265,12 +2250,10 @@ function EditAssetModalInner({
                     onChange={(e) => {
                       const q = e.target.value;
                       const numQ = Number(q);
-                      const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
                       const cp = Number(editingAsset.currentPrice);
                       setEditingAsset({
                         ...editingAsset,
                         quantity: q,
-                        investedAmount: numQ > 0 && bp > 0 ? (numQ * bp).toFixed(2) : editingAsset.investedAmount,
                         currentValue: numQ > 0 && cp > 0 ? (numQ * cp).toFixed(2) : editingAsset.currentValue,
                       });
                     }}
@@ -2368,12 +2351,10 @@ function EditAssetModalInner({
                 onChange={(e) => {
                   const q = e.target.value;
                   const numQ = Number(q);
-                  const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
                   const cp = Number(editingAsset.currentPrice);
                   setEditingAsset({
                     ...editingAsset,
                     quantity: q,
-                    investedAmount: numQ > 0 && bp > 0 ? (numQ * bp).toFixed(2) : editingAsset.investedAmount,
                     currentValue: numQ > 0 && cp > 0 ? (numQ * cp).toFixed(2) : editingAsset.currentValue,
                   });
                 }}
@@ -2387,35 +2368,12 @@ function EditAssetModalInner({
                 min="0.0001"
                 step="any"
                 value={editingAsset.buyPrice || ""}
-                onChange={(e) => {
-                  const bpStr = e.target.value;
-                  const numBp = Number(bpStr);
-                  const existingQ = Number(editingAsset.quantity);
-                  const existingInv = Number(editingAsset.investedAmount);
-                  const cp = Number(editingAsset.currentPrice);
-                  if (numBp > 0 && existingInv > 0) {
-                    const rawQ = existingInv / numBp;
-                    const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                    setEditingAsset({
-                      ...editingAsset,
-                      buyPrice: bpStr,
-                      quantity: String(cleanQ),
-                      currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
-                    });
-                  } else if (numBp > 0 && existingQ > 0) {
-                    setEditingAsset({
-                      ...editingAsset,
-                      buyPrice: bpStr,
-                      investedAmount: (existingQ * numBp).toFixed(2),
-                      currentValue: cp > 0 ? (existingQ * cp).toFixed(2) : editingAsset.currentValue,
-                    });
-                  } else {
-                    setEditingAsset({
-                      ...editingAsset,
-                      buyPrice: bpStr,
-                    });
-                  }
-                }}
+                onChange={(e) =>
+                  setEditingAsset({
+                    ...editingAsset,
+                    buyPrice: e.target.value,
+                  })
+                }
               />
             </label>
           </div>
@@ -2433,26 +2391,11 @@ function EditAssetModalInner({
               value={editingAsset.isSip ? (editingAsset.sipAmount || editingAsset.investedAmount) : editingAsset.investedAmount}
               onChange={(e) => {
                 const invStr = e.target.value;
-                const numInv = Number(invStr);
-                const bp = Number(editingAsset.buyPrice) > 0 ? Number(editingAsset.buyPrice) : Number(editingAsset.currentPrice);
-                const cp = Number(editingAsset.currentPrice);
-                if (numInv > 0 && bp > 0) {
-                  const rawQ = numInv / bp;
-                  const cleanQ = Math.abs(rawQ - Math.round(rawQ)) < 1e-8 ? Math.round(rawQ) : parseFloat(rawQ.toFixed(8));
-                  setEditingAsset({
-                    ...editingAsset,
-                    investedAmount: invStr,
-                    sipAmount: editingAsset.isSip ? invStr : editingAsset.sipAmount,
-                    quantity: String(cleanQ),
-                    currentValue: cp > 0 ? (cleanQ * cp).toFixed(2) : editingAsset.currentValue,
-                  });
-                } else {
-                  setEditingAsset({
-                    ...editingAsset,
-                    investedAmount: invStr,
-                    sipAmount: editingAsset.isSip ? invStr : editingAsset.sipAmount,
-                  });
-                }
+                setEditingAsset({
+                  ...editingAsset,
+                  investedAmount: invStr,
+                  sipAmount: editingAsset.isSip ? invStr : editingAsset.sipAmount,
+                });
               }}
             />
           </label>
