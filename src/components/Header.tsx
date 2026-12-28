@@ -8,7 +8,6 @@ import {
   ChartNoAxesCombined,
   Wallet,
   Landmark,
-  Database,
   LogOut,
   User,
   Loader2,
@@ -240,7 +239,6 @@ export const Header = React.memo(function Header({
     theme,
     toggleTheme,
     usdInrRate,
-    setDbModal,
     setMarketModal,
     setModal,
     setDefaultCategory,
@@ -372,14 +370,6 @@ export const Header = React.memo(function Header({
             onToggle={toggleUsdInRupees}
             rate={usdInrRate}
           />
-          <button
-            type="button"
-            className="apple-circle-icon-btn"
-            title="PostgreSQL Configuration"
-            onClick={() => setDbModal(true)}
-          >
-            <Database size={15} />
-          </button>
           {currentUserId ? (
             <div
               className="apple-user-combo-pill"

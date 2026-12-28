@@ -2501,25 +2501,17 @@ export function DeleteAssetModal() {
           <div>
             <h2>Delete asset</h2>
             <p>
-              Are you sure you want to remove <strong>{deletingAsset.name}</strong> from your portfolio?
+              Remove <strong>{deletingAsset.name}</strong> permanently from your portfolio?
             </p>
           </div>
           <button
             type="button"
             className="icon-button"
             onClick={() => setDeletingAsset(null)}
+            aria-label="Close"
           >
             <X size={18} />
           </button>
-        </div>
-        <div
-          style={{
-            padding: "12px 0",
-            fontSize: "13px",
-            color: "var(--foreground-muted)",
-          }}
-        >
-          This will remove the position permanently.
         </div>
         <div className="modal-actions">
           <button
@@ -3282,7 +3274,6 @@ export function PortfolioModals() {
       <AddAssetModal />
       <EditAssetModal />
       <DeleteAssetModal />
-      <DbConfigModal />
       <MarketSessionsModal />
       <AssetDetailModal />
       <IosLoaderModal />

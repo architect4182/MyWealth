@@ -16199,6 +16199,21 @@ html[data-theme="dark"] .ed-pop-apps a:focus-visible {
   font-weight: 600 !important;
 }
 
+.investment-modal:not(.stock-detail-modal) .modal-btn-delete {
+  background: #c92a45 !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  padding: 11px 20px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.investment-modal:not(.stock-detail-modal) .modal-btn-delete:hover {
+  background: #b02139 !important;
+  box-shadow: none !important;
+}
+
 html[data-theme="dark"] .investment-modal:not(.stock-detail-modal),
 html[data-theme="dark"] .investment-modal:not(.stock-detail-modal) .modal-heading h2 {
   color: #F8FAFC !important;
