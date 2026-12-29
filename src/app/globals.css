@@ -4124,6 +4124,124 @@ html[data-theme="dark"] .ed-sess-chip {
   background: color-mix(in srgb, var(--c) 22%, #111111);
 }
 
+/* ==========================================================================
+   MyWealth Editorial Footer
+   ========================================================================== */
+.mw-footer-wrap {
+  max-width: 1280px;
+  width: 100%;
+  margin: 28px auto 0;
+  padding: 24px 16px 0;
+  color: #111111;
+}
+
+.mw-footer {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 28px;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 48px) 0;
+}
+
+.mw-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.mw-footer h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  max-width: 16ch;
+  margin: 0;
+  color: #111111;
+}
+
+.mw-footer h2 span {
+  color: #999999;
+}
+
+.mw-footer-info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+  padding: 18px 0;
+  border-block: 1px solid #eeeeee;
+  font-size: 0.85rem;
+  color: #666666;
+}
+
+.mw-footer-info a {
+  color: #111111;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mw-footer-info a:hover {
+  text-decoration: underline;
+}
+
+.mw-footer-note {
+  font-size: 0.78rem;
+  color: #777777;
+  margin: 16px 0 0;
+}
+
+.mw-footer-word {
+  font-size: clamp(3.4rem, 18.5vw, 14.5rem);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.78;
+  text-align: center;
+  margin-top: 28px;
+  margin-bottom: -0.06em;
+  background: linear-gradient(#111111, rgba(17, 17, 17, 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+html[data-theme="dark"] .mw-footer-wrap {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .mw-footer {
+  background: #0c0c0c;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .mw-footer h2,
+html[data-theme="dark"] .mw-footer-info a {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .mw-footer h2 span {
+  color: #64748b;
+}
+
+html[data-theme="dark"] .mw-footer-info {
+  border-block-color: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .mw-footer-note {
+  color: #64748b;
+}
+
+html[data-theme="dark"] .mw-footer-word {
+  background: linear-gradient(#f8fafc, rgba(248, 250, 252, 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .apple-holdings-card {
   animation: appleSectionFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.07s both;
   will-change: opacity, transform;
@@ -17502,4 +17620,122 @@ html[data-theme="dark"] .ed-sess-next {
 
 html[data-theme="dark"] .ed-sess-chip {
   background: color-mix(in srgb, var(--c) 22%, #111111);
+}
+
+/* ==========================================================================
+   MyWealth Editorial Footer
+   ========================================================================== */
+.mw-footer-wrap {
+  max-width: 1280px;
+  width: 100%;
+  margin: 28px auto 0;
+  padding: 24px 16px 0;
+  color: #111111;
+}
+
+.mw-footer {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 28px;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 48px) clamp(24px, 4vw, 48px) 0;
+}
+
+.mw-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.mw-footer h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  max-width: 16ch;
+  margin: 0;
+  color: #111111;
+}
+
+.mw-footer h2 span {
+  color: #999999;
+}
+
+.mw-footer-info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 40px;
+  padding: 18px 0;
+  border-block: 1px solid #eeeeee;
+  font-size: 0.85rem;
+  color: #666666;
+}
+
+.mw-footer-info a {
+  color: #111111;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mw-footer-info a:hover {
+  text-decoration: underline;
+}
+
+.mw-footer-note {
+  font-size: 0.78rem;
+  color: #777777;
+  margin: 16px 0 0;
+}
+
+.mw-footer-word {
+  font-size: clamp(3.4rem, 18.5vw, 14.5rem);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.78;
+  text-align: center;
+  margin-top: 28px;
+  margin-bottom: -0.06em;
+  background: linear-gradient(#111111, rgba(17, 17, 17, 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+html[data-theme="dark"] .mw-footer-wrap {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .mw-footer {
+  background: #0c0c0c;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .mw-footer h2,
+html[data-theme="dark"] .mw-footer-info a {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .mw-footer h2 span {
+  color: #64748b;
+}
+
+html[data-theme="dark"] .mw-footer-info {
+  border-block-color: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .mw-footer-note {
+  color: #64748b;
+}
+
+html[data-theme="dark"] .mw-footer-word {
+  background: linear-gradient(#f8fafc, rgba(248, 250, 252, 0));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
